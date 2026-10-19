@@ -52,7 +52,10 @@ CommandInbox 接受输入 → 现有 deferred 提升 → publishCurrentSummaryTo
 | FSV06 | 左上角新建、选择目标项目，项目及外层分区均收起，再首发 | 自动展开并滚动，项目标题与新会话完整可见、选中；手动收起后不再次展开          | pending E2E |
 | FSV07 | 按分组视图内新建，发送前收起目标分组                   | 等真实分组归属，自动展开并定位实际成员，不切换视图                            | pending E2E |
 
-文本与附件共用首发回调，分别保留 prewarm 与 createSession(firstInput) 原路径。移动端用共享组件与身份单测覆盖接线，实机回归结果单独记录。codegraph 查询因 unresolved_refs 表缺失失败，影响面按源码追踪，未完成图扫描。
+文本与附件共用首发回调。2026-10 的草稿 owner 收口后，首发等待同一预热会话创建并在其上发送；
+`binding=null` 不再另建 `createSession(firstInput)`，创建失败保留草稿且不发命令，详见
+[项目草稿生命周期](ui/project-task-draft-lifecycle.md)。移动端用共享组件与身份单测覆盖接线，
+实机回归结果单独记录。codegraph 查询因 unresolved_refs 表缺失失败，影响面按源码追踪，未完成图扫描。
 
 ## 验证记录（2026-09-15）
 
