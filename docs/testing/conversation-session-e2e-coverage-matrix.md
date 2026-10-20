@@ -4800,7 +4800,7 @@ VP-MORE-01（accepted/pending，2026-09-15）：侧栏“显示更多”与任�
 
 ## 草稿首发可见性（FSV，2026-09-15）
 
-FSV01–FSV05 的 accepted 语义与覆盖边界见 [首发可见性 spec](../task-first-submit-visibility.md)。FSV05 对应 `conversation-session-first-submit-visibility.test.ts`，位于 conversation-session/manual-review/pending；`desktop-e2e-20260915132619485-p5768-b01dc2cd458ba130` 全局/项目入口 2/2 通过（逐帧同步 + 正文/回复/idle），不自动转正。
+FSV01–FSV06 的 accepted 语义与覆盖边界见 [首发可见性 spec](../task-first-submit-visibility.md)。FSV05 对应 `conversation-session-first-submit-visibility.test.ts`，位于 conversation-session/manual-review/pending；`desktop-e2e-20260915132619485-p5768-b01dc2cd458ba130` 全局/项目入口 2/2 通过（逐帧同步 + 正文/回复/idle），不自动转正。FSV06 由 `packages/codex-bridge/test/bridge-runtime.test.ts` 覆盖（`desktop-continuous` 与 `web-remote-replayable` 下首轮 running 期间 `sessions-index` 刷新收敛）。
 
 FSV06/07（pending）：Linux Electron `desktop-e2e-20261125041529180-p12781-38ab1f2c2175e0a1` 联合回放 2/2 通过；FSV06 先前独立通过 `desktop-e2e-20261125041226432-p9491-d0be3d387eae1bc3`。实际构造七个项目使目标位于视口外，折叠项目分区和目标项目，经全局新建切换项目后首发，验证真实滚动、标题/选中行可见与手动收起后不重定位；FSV07 验证分组内首发后的真实分组归属、自动展开与选中行可见。保留 pending，不据此宣称其他平台或远控已验收。
 
