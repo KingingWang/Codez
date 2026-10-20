@@ -10,6 +10,7 @@ import {
   MissingInlineImageContentError,
   MissingInlinePdfContentError,
   OversizedInlineImageAttachmentError,
+  OversizedInlineFileAttachmentError,
   OversizedInlinePdfAttachmentError,
   OversizedInlineVideoAttachmentError,
   UnreadableAttachmentError,
@@ -19,13 +20,13 @@ import {
   countClipboardTextLines,
   createClipboardTextAttachmentFilename,
   inferAttachmentMimeType,
-  isTextLikeAttachment,
 } from "@/lib/chatAttachmentMetadata.js";
 
 export {
   MissingInlineImageContentError,
   MissingInlinePdfContentError,
   OversizedInlineImageAttachmentError,
+  OversizedInlineFileAttachmentError,
   OversizedInlinePdfAttachmentError,
   OversizedInlineVideoAttachmentError,
   UnreadableAttachmentError,
@@ -44,7 +45,6 @@ const INLINE_VIDEO_ATTACHMENT_MAX_BYTES = Math.min(
   VIDEO_INPUT_MAX_BYTES,
   PROTOCOL_V4_LIMITS.attachmentMaxBytes,
 );
-const INLINE_TEXT_ATTACHMENT_MAX_CHARS = 64 * 1024;
 
 export type ChatComposerAttachmentSourceKind = "clipboard-text" | "topic-history";
 
@@ -75,7 +75,7 @@ function normalizeComposerMimeType(mimeType: string, filename: string): string {
   if (normalized.startsWith("video/") && TYPESCRIPT_SOURCE_EXTENSION.test(filename)) {
     return inferAttachmentMimeType(filename);
   }
-  return mimeType;
+  return normalized || "application/octet-stream";
 }
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -446,16 +446,22 @@ export async function serializeChatComposerAttachment(
     };
   }
 
-  const textContent =
-    attachment.file && isTextLikeAttachment(attachment)
-      ? await readAttachmentText(attachment.file)
-      : undefined;
+  if (!attachment.file) throw new Error("附件缺少可读取内容");
+  if (attachment.sizeBytes > PROTOCOL_V4_LIMITS.attachmentMaxBytes) {
+    // 原因：过去仅把文本前 64K 字符上传，超出的内容既不在模型上下文，也没有可读文件。
+    // 始终上传完整原始字节；不能完整上传时明确拒绝，绝不生成半份附件。
+    throw new OversizedInlineFileAttachmentError({
+      filename: attachment.filename,
+      maxSizeBytes: PROTOCOL_V4_LIMITS.attachmentMaxBytes,
+      sizeBytes: attachment.sizeBytes,
+    });
+  }
   return {
     kind: "file",
     filename: attachment.filename,
     mimeType,
     sizeBytes: attachment.sizeBytes,
-    ...(textContent !== undefined ? { textContent } : {}),
+    dataBase64: await readAttachmentBase64(attachment),
     ...(attachment.sourceKind
       ? { sourceKind: attachment.sourceKind, messageCount: attachment.messageCount }
       : {}),
@@ -502,11 +508,4 @@ export function isPdfChatComposerAttachment(attachment: ChatComposerAttachment):
 /** 图片与视频同属媒体组：输入框与消息流统一按媒体卡片渲染。 */
 export function isMediaChatComposerAttachment(attachment: ChatComposerAttachment): boolean {
   return isImageChatComposerAttachment(attachment) || isVideoChatComposerAttachment(attachment);
-}
-
-async function readAttachmentText(file: File): Promise<string> {
-  const text = await file.text();
-  return text.length > INLINE_TEXT_ATTACHMENT_MAX_CHARS
-    ? `${text.slice(0, INLINE_TEXT_ATTACHMENT_MAX_CHARS)}\n\n[内容过长，已截断]`
-    : text;
 }

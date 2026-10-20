@@ -16,6 +16,8 @@ export interface GitCommandExecutionOptions {
   env?: NodeJS.ProcessEnv;
   /** 逐块回调原始输出（例如受管 worktree 创建进度）；不影响 stdout/stderr 的收集与截断。 */
   onOutput?: (chunk: { stream: "stdout" | "stderr"; text: string }) => void;
+  /** 指纹必须基于原始 blob；UTF-8 解码会丢失二进制字节。 */
+  binaryOutput?: boolean;
 }
 
 export interface GitCommandExecutionResult {
@@ -23,6 +25,7 @@ export interface GitCommandExecutionResult {
   cwd: string;
   args: string[];
   stdout: string;
+  stdoutBuffer?: Buffer;
   stderr: string;
   exitCode: number | null;
   signal: NodeJS.Signals | null;
@@ -345,11 +348,13 @@ export function createGitCommandProvider(options?: {
     timeoutMs: number;
     maxOutputBytes: number;
     onOutput?: (chunk: { stream: "stdout" | "stderr"; text: string }) => void;
+    binaryOutput?: boolean;
   }): Promise<GitCommandExecutionResult> {
     const startedAt = Date.now();
 
     return await new Promise<GitCommandExecutionResult>((resolve) => {
       let stdout = "";
+      const stdoutChunks: Buffer[] = [];
       let stderr = "";
       let stdoutBytes = 0;
       let stderrBytes = 0;
@@ -377,6 +382,7 @@ export function createGitCommandProvider(options?: {
           cwd: params.cwd,
           args: params.logicalArgs,
           stdout,
+          stdoutBuffer: params.binaryOutput ? Buffer.concat(stdoutChunks) : undefined,
           stderr,
           exitCode,
           signal,
@@ -459,7 +465,8 @@ export function createGitCommandProvider(options?: {
         const text = chunk.toString("utf-8");
         params.onOutput?.({ stream: target, text });
         if (target === "stdout") {
-          stdout += text;
+          if (params.binaryOutput) stdoutChunks.push(chunk);
+          else stdout += text;
           stdoutBytes += byteLength;
         } else {
           stderr += text;
@@ -622,6 +629,7 @@ export function createGitCommandProvider(options?: {
         timeoutMs,
         maxOutputBytes,
         onOutput: command.onOutput,
+        binaryOutput: command.binaryOutput,
       });
     },
   };

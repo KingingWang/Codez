@@ -19,10 +19,15 @@ import type {
 } from "@codez/shared";
 import { ServiceChannels } from "@codez/shared";
 import { createServiceDescriptor } from "../descriptors.js";
+import type { CodexUsageCacheSnapshot } from "./codexUsageObservationCache.js";
 
 export interface IUsageStatsService {
   getCodingPlanCredits(request: CodingPlanCreditsRequest): Promise<CodingPlanCreditsSnapshot>;
   getAppUsageSnapshot(request: AppUsageRequest): Promise<AppUsageSnapshot>;
+  getCodexUsageObservations(request: {
+    workspacePath: string;
+    workspaceIdentity?: string;
+  }): Promise<CodexUsageCacheSnapshot>;
   getCodingPlanUsageSnapshot(request: CodingPlanUsageRequest): Promise<CodingPlanUsageSnapshot>;
   getCodingPlanRegularTps?(request: CodingPlanRegularTpsRequest): Promise<number | undefined>;
   getCodingPlanResetStatus(
