@@ -91,6 +91,7 @@ export async function runServerCore(generation: number): Promise<void> {
       codezBuiltinProviderConfigFilePath,
       providerProvisioningTargetEnabled: true,
       credentialCipherProvider,
+      ephemeralRuntimeKeysEnabled: true,
       topicResourceRelayChannel: (request) => topicResourcePeers.getChannel(request),
       worktreeActivityReporter: {
         onDidChangeWorktreeActivities: (activities) => {
