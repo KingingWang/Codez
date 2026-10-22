@@ -1,4 +1,5 @@
 import { isAbsolute, relative } from "node:path";
+import { samePhysicalOrExactPath } from "@codez/shared/node";
 import type { VirtualProject } from "#src/project-storage/contract.js";
 
 /** 远端限制必须依据持库宿主，不能让请求中的 hostId 或 addMissingRoot 绕过。 */
@@ -9,7 +10,16 @@ export function assertRemoteProjectRoots(
 ): void {
   if (!ownerHostId || ownerHostId === "local") return;
   if (roots.length !== 1) throw new Error("project.remote-single-root-required");
-  if (previous && (previous.roots.length !== 1 || previous.roots[0]?.rootPath !== roots[0]))
+  if (
+    previous &&
+    (previous.roots.length !== 1 ||
+      !previous.roots[0] ||
+      !samePhysicalOrExactPath(
+        previous.roots[0].rootPath,
+        roots[0]!,
+        previous.roots[0].physicalPath,
+      ))
+  )
     throw new Error("project.remote-root-immutable");
 }
 
@@ -24,6 +34,7 @@ export function assertRemoteTaskDirectories(
   project: VirtualProject | null | undefined,
   cwd: string,
   additionalDirectories: readonly string[] = [],
+  cwdPhysicalPath?: string | null,
   worktreeRoot?: string | null,
 ): void {
   if (!ownerHostId || ownerHostId === "local") return;
@@ -33,8 +44,17 @@ export function assertRemoteTaskDirectories(
     project.roots.map((root) => root.rootPath),
   );
   if (additionalDirectories.length) throw new Error("project.remote-single-root-required");
-  if (project.roots[0]?.rootPath === cwd) return;
-  // 与 project-repository 的 worktree 放置校验使用同一判定。
+  const primaryRoot = project.roots[0];
+  if (
+    primaryRoot &&
+    samePhysicalOrExactPath(
+      primaryRoot.rootPath,
+      cwd,
+      primaryRoot.physicalPath,
+      cwdPhysicalPath,
+    )
+  ) return;
+  // worktree 有独立的 cwd；物理项目根的判等不能代替其放置校验。
   const relativeCwd = worktreeRoot ? relative(worktreeRoot, cwd) : "..";
   if (!relativeCwd.startsWith("..") && !isAbsolute(relativeCwd)) return;
   throw new Error("project.cwd-not-in-roots");
