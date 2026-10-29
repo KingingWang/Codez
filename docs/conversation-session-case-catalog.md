@@ -3429,6 +3429,11 @@ SSH-P0-TASK-01 补充断言（2026-11-06）：远程草稿及切回的历史任�
 
 SSH-P0-TASK-01 / WT-40：连接和切换远程任务时，worktree 创建记录仍从桌面 base Host 读取，运行日志不得出现 `Unknown channel: managed-worktrees`；本地创建/分叉/管理沿用 `git-managed-worktree.test.ts` 回归。
 
+SSH-P0-LIFE-01 / GitHub #30 扩展（accepted，pending）：远端原任务处于受控 running，
+完整重启 Electron/Main/Host 后在 attachment 尚未就绪时连续点击原 task。点击前安装
+toast MutationObserver，覆盖瞬时消息；等待恢复后核对原 task/history，释放受控流并续聊。
+不以 renderer reload、最终截图无 toast 或既有冷启动通过记录代替本次执行证据。
+
 SSH-P0-LIFE-01 最终复验：2026-10-12 批次 `r3-server-20261012012923737-60d156` 的
 `coldreconnect` 已通过，覆盖活动 B 自动恢复、A 按需打开及双方原任务续聊。证据见
 [问题 11 最终验证](issues/remote-e2e-stability/11-ssh-credential-missing-after-restart.md)与
