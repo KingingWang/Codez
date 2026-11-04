@@ -34,6 +34,13 @@ readSource 注入 ──> 调用方的实现（附件预览：attachment/read、
 
 附件预览的读取来源见 [chat-file-attachments](chat-file-attachments.md)「附件预览落点」。
 
+## 阅读位置恢复
+
+- Markdown 与 PDF 预览在 side pane tab 存续期间保留阅读位置；切换会话或临时卸载重内容后切回，应恢复滚动位置，PDF 同时恢复页码。
+- 切换到不同 `CodeViewerSource` 时恢复缓存重置，不把旧文件的滚动位置或页码套用到新文件。
+- 该状态仅存在于 renderer 的 `preview-scroll-restore` boundary，不写入 task、session、Host、relay 或持久化存储。
+- 关闭 tab、重启应用或更换 source 后不保证恢复。
+
 ## 文件与文本渲染规则
 
 ### 原生媒体控件主题
