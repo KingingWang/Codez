@@ -1,4 +1,5 @@
 import { hostname } from "node:os";
+import { monitorEventLoopDelay } from "node:perf_hooks";
 import {
   createLegacyServerCredentialCipher,
   resolveServerCredentialFile,
@@ -149,16 +150,36 @@ export async function runServerCore(generation: number): Promise<void> {
   onWorktreeActivity = publishActivity;
   const activitySubscription = taskActivityTracker.onDidChangeRunningTaskCount(publishActivity);
   let heartbeatInFlight: Promise<void> | undefined;
+  const eventLoopDelay = monitorEventLoopDelay({ resolution: 20 });
+  eventLoopDelay.enable();
+  const readEventLoopLag = () => {
+    const milliseconds = (nanoseconds: number) =>
+      Number.isFinite(nanoseconds) ? Math.max(0, Math.round(nanoseconds / 1_000_000)) : 0;
+    const lag = {
+      maxMs: milliseconds(eventLoopDelay.max),
+      p99Ms: milliseconds(eventLoopDelay.percentile(99)),
+    };
+    eventLoopDelay.reset();
+    return lag;
+  };
   const heartbeat = setInterval(() => {
     if (heartbeatInFlight) return;
-    heartbeatInFlight = Promise.resolve(readRunningTasks())
+    const eventLoopLag = readEventLoopLag();
+    heartbeatInFlight = Promise.resolve()
+      .then(readRunningTasks)
       .then((runningTasks) => {
         const runningTaskCount = runningTasks.length;
         if (runningTaskCount !== lastRunningTaskCount) {
           lastRunningTaskCount = runningTaskCount;
           void send({ type: "task-activity", runningTasks, runningTaskCount });
         }
-        void send({ type: "heartbeat", runningTasks, at: Date.now(), runningTaskCount });
+        void send({
+          type: "heartbeat",
+          runningTasks,
+          at: Date.now(),
+          runningTaskCount,
+          eventLoopLag,
+        });
       })
       .catch(() => {
         void send({
@@ -166,6 +187,7 @@ export async function runServerCore(generation: number): Promise<void> {
           runningTasks: readRunningTasks(),
           at: Date.now(),
           runningTaskCount: lastRunningTaskCount,
+          eventLoopLag,
         });
       })
       .finally(() => {
@@ -177,6 +199,7 @@ export async function runServerCore(generation: number): Promise<void> {
     shutdownStarted = true;
     disposeParentDisconnectHandler();
     clearInterval(heartbeat);
+    eventLoopDelay.disable();
     activitySubscription.dispose();
     taskActivityTracker.dispose();
     await http.close().catch(() => undefined);
