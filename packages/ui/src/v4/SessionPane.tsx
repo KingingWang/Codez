@@ -780,7 +780,6 @@ export function SessionPane({
     oauthService,
     modelSelectionService,
     usageStatsService,
-    modelSelectionService,
     codezSessionService,
     codezTaskService,
   } = services;
@@ -845,8 +844,6 @@ export function SessionPane({
     isDesktop &&
     isCodexDesktopFileRewindAvailable(desktopFileRewindCapability.availability) &&
     Boolean(services.codexDesktopFileRewindService);
-  const workspaceFileRewindEnabled =
-    desktopFileRewindSupported || (!isDesktop && (!readOnly || allowWorkspaceFileRewind));
   const desktopFileRewindService = desktopFileRewindSupported
     ? services.codexDesktopFileRewindService
     : undefined;
@@ -1519,6 +1516,10 @@ export function SessionPane({
       generation: paneBindingRef.current.generation + 1,
     };
   }
+  // fork 定制：editUserQuery 前的 Highspeed prepare 是异步的，返回后除了 sessionId
+  // 还必须确认 composer 仍绑定同一 workspace，否则编辑结果会落到已切换的会话。
+  const composerBindingRef = useRef({ sessionId, workspaceKey });
+  composerBindingRef.current = { sessionId, workspaceKey };
   useEffect(() => {
     let disposed = false;
     if (!sessionId) {
@@ -3436,7 +3437,10 @@ export function SessionPane({
   // 锁仍写在行上，所以缺失按允许处理。
   const fileRewindLocked = snapshot?.availability.rewindFiles?.allowed === false;
   const fileRewindAllowedByPane = !readOnly || allowWorkspaceFileRewind;
-  const workspaceFileRewindEnabled = fileRewindAllowedByPane && !fileRewindLocked;
+  // 合并上游 3.18 的 session 锁与 fork 的 Desktop 文件撤销事务通道：Desktop 走独立
+  // 事务服务（不受 pane 只读限制），非 Desktop 仍由 pane 只读 + session 锁共同决定。
+  const workspaceFileRewindEnabled =
+    desktopFileRewindSupported || (!isDesktop && fileRewindAllowedByPane && !fileRewindLocked);
   // 锁定提示只给“锁一解除就能撤销”的场景；只读 pane、运行时未就绪时不提示
   // （docs/ui/task-file-change-summary.md）。
   const fileRewindLockedHint = runtimeReady && fileRewindAllowedByPane && fileRewindLocked;
@@ -5059,6 +5063,8 @@ export function SessionPane({
       attachments?: readonly AttachmentRef[],
       workspaceMode: "preserve" | "rewind" = "preserve",
       conversationQuotes?: import("@codez/shared").ConversationSelectionText[],
+      // 上游 3.18 的 composer 编辑态把冻结配置随调用下传；行内编辑路径不传，
+      // 此时仍按 fork 原语义就地冻结当前 Composer 配置。
       submission?: ComposerSubmissionConfig | null,
       // 只有 composer 的真实用户提交携带；配置读取失败后的自动重发不计入编辑埋点。
       telemetrySeed?: ConversationPromptTelemetrySeed,
@@ -5183,18 +5189,11 @@ export function SessionPane({
           // 手机同样不能通过 legacy edit 请求改写原生会话的工作区文件。
           workspaceMode: nativeCodexConfig ? "preserve" : workspaceMode,
           conversationQuotes,
+          // 编辑态复用普通发送的工具栏：本次重跑使用编辑时冻结的模型/模式/Plan。
           ...submission,
           // editUserQuery 的 attachments 缺省表示保留 canonical 原附件；
           // 只有显式透传 []，CLI 才能区分“用户删除全部”与“调用方未修改附件”。
           ...(attachments ? { attachments: [...attachments] } : {}),
-          // composer 编辑态复用普通发送的工具栏：本次重跑使用编辑时的模型/模式/Plan。
-          ...(submission
-            ? {
-                modelSelection: submission.modelSelection,
-                mode: submission.mode,
-                planEnabled: submission.planEnabled,
-              }
-            : {}),
           ...highspeed?.override,
         },
         sessionId,
