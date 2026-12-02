@@ -2781,6 +2781,9 @@ modules:
     roots:
       - packages/ui/src/codex-conversation-ui
       - packages/ui/src/CurrentWorkspaceConcurrencyHint.tsx
+      - packages/ui/src/app-shell/SelectionSideChatCreationNotice.tsx
+      - packages/ui/src/hooks/useSelectionSideChatCreationPending.ts
+      - packages/ui/src/v4/SelectionSideChatCreationStatus.tsx
       - packages/ui/src/v4/CodexRetryStatus.tsx
       - packages/ui/src/v4/composer/CodexFollowupModeMenu.tsx
       # fork 保留的 composer 后台任务入口：上游 v4.0.0 删除该文件，rebase 后按 fork 版恢复，
@@ -2800,6 +2803,9 @@ modules:
     publicEntrypoints:
       - packages/ui/src/codex-conversation-ui/contract.ts
       - packages/ui/src/CurrentWorkspaceConcurrencyHint.tsx
+      - packages/ui/src/app-shell/SelectionSideChatCreationNotice.tsx
+      - packages/ui/src/hooks/useSelectionSideChatCreationPending.ts
+      - packages/ui/src/v4/SelectionSideChatCreationStatus.tsx
       - packages/ui/src/v4/CodexRetryStatus.tsx
       - packages/ui/src/v4/composer/CodexFollowupModeMenu.tsx
       - packages/ui/src/v4/composer/ConversationBackgroundWorkTrigger.tsx

@@ -17,6 +17,55 @@ import { ThreadStateStore } from "../src/thread-state.js";
 import type { CodexRpcPort } from "../src/contract.js";
 import { threadFixture } from "./projection-fixtures.test.js";
 
+test("unsupported legacy session methods reject before history restoration", async () => {
+  let ensureCalls = 0;
+  const rpc = {
+    async request() {
+      throw new Error("unsupported lifecycle probes must not issue native requests");
+    },
+  } as unknown as CodexRpcPort;
+  const store = new ThreadStateStore(rpc, "/workspace");
+  store.ensure = async () => {
+    ensureCalls += 1;
+    throw new Error("history restore should not run");
+  };
+  for (const method of ["session/lifecycle", "session/unknown"]) {
+    await assert.rejects(
+      handleLegacySession(method, { sessionId: "cold-thread" }, rpc, store, "/workspace"),
+      { code: -32601 },
+    );
+  }
+  assert.equal(ensureCalls, 0);
+});
+
+test("only explicit legacy history reads request store-owned full hydration", async () => {
+  const thread = threadFixture();
+  const rpc = {
+    async request(method: string) {
+      if (method === "config/read") return { config: {} };
+      if (method === "model/list") return { data: [], nextCursor: null };
+      throw new Error(`unexpected ${method}`);
+    },
+  } as unknown as CodexRpcPort;
+  const store = new ThreadStateStore(rpc, thread.cwd);
+  const state = store.markStarted(thread);
+  const hydrationIds: string[] = [];
+  Object.assign(store, {
+    async ensureFullHistory(id: string) {
+      hydrationIds.push(id);
+      return state;
+    },
+  });
+  for (const method of ["session/read", "session/messages", "session/resume"]) {
+    await handleLegacySession(method, { sessionId: thread.id }, rpc, store, thread.cwd);
+  }
+  assert.deepEqual(hydrationIds, [thread.id, thread.id, thread.id]);
+  hydrationIds.length = 0;
+  await handleLegacySession("session/index/read", { sessionId: thread.id }, rpc, store, thread.cwd);
+  await handleLegacySession("session/list", { sessionIds: [thread.id] }, rpc, store, thread.cwd);
+  assert.deepEqual(hydrationIds, []);
+});
+
 test("legacy session close matches the strict desktop response contract", async () => {
   const calls: string[] = [];
   const rpc = {

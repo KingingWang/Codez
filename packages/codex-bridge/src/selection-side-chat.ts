@@ -1,5 +1,5 @@
 import type { CodexRpcPort } from "./contract.js";
-import { array, object, string } from "./json.js";
+import { array, object, string, type JsonObject } from "./json.js";
 import { paginateNativeRows } from "./native-paging.js";
 
 /**
@@ -31,6 +31,49 @@ export function withSelectionSideChatBoundary(text: string): string {
 /** 仅以持久化标记判定 child 身份；forkedFromId 缺失时身份成立但无法裁剪继承历史。 */
 export function isSelectionSideChatThread(thread: unknown): boolean {
   return object(thread).threadSource === SELECTION_SIDE_CHAT_THREAD_SOURCE;
+}
+
+/**
+ * 可裁剪 child 的父线程 ID：持久化标记与 forkedFromId 同时在场才有继承边界可求。
+ * 缺 forkedFromId（旧原生/异常元数据）时返回 undefined，调用方保持 fail-open：
+ * 完整加载、不裁剪，不猜测哪些轮属于父线程。
+ */
+export function selectionSideChatParentId(thread: unknown): string | undefined {
+  const value = object(thread);
+  return value.threadSource === SELECTION_SIDE_CHAT_THREAD_SOURCE &&
+    typeof value.forkedFromId === "string" &&
+    value.forkedFromId.length > 0
+    ? value.forkedFromId
+    : undefined;
+}
+
+/**
+ * child 的自有轮：turn id 不在继承集合里的轮一律算自有（fork 保留源 turn id，
+ * 父之后的新增/revert 不改写已建立集合）。没有边界（fail-open）时全部视为自有。
+ */
+export function selectionSideChatOwnTurns(
+  turns: readonly unknown[],
+  boundary: SelectionSideChatBoundary | undefined,
+): unknown[] {
+  const inherited = boundary?.inheritedTurnIds;
+  if (!inherited?.size) return [...turns];
+  return turns.filter((turn) => !inherited.has(string(object(turn).id)));
+}
+
+/**
+ * 回放/实时事件里的继承轮判定（spec: codex-selection-side-chat「回放」）。
+ * 继承轮只合并生命周期元数据，绝不补读或积累 item/delta 正文。
+ */
+export function isInheritedSideChatTurn(
+  boundary: SelectionSideChatBoundary | undefined,
+  turnId: unknown,
+): boolean {
+  return typeof turnId === "string" && boundary?.inheritedTurnIds.has(turnId) === true;
+}
+
+/** 继承轮的生命周期合并输入：丢弃回放携带的正文，只保留身份、状态与时间。 */
+export function inheritedLifecycleTurn(turn: JsonObject): JsonObject {
+  return { ...turn, items: [], itemsView: "notLoaded" };
 }
 
 /**
@@ -69,23 +112,30 @@ export interface SelectionSideChatBoundary {
  * fail-open 返回 undefined：child 保持可用、不裁剪。
  * 若父线程已在 store 内存加载（如 createSelectionSideSession 热路径），直接用内存
  * turns 求交，省去额外的 thread/turns/list 往返。
+ * 父线程未加载时只分页父轮次元数据（itemsView=notLoaded）：求交只需要 turn id，
+ * 继承正文由原生拥有，创建与冷加载路径都不读（spec: codex-selection-side-chat）。
  */
 export async function resolveSelectionSideChatBoundary(
   rpc: CodexRpcPort,
   thread: Record<string, unknown>,
   cachedParentTurns?: readonly unknown[],
 ): Promise<SelectionSideChatBoundary | undefined> {
-  if (
-    thread.threadSource !== SELECTION_SIDE_CHAT_THREAD_SOURCE ||
-    typeof thread.forkedFromId !== "string"
-  )
-    return undefined;
+  const parentThreadId = selectionSideChatParentId(thread);
+  if (parentThreadId === undefined) return undefined;
   try {
-    const parentThreadId = thread.forkedFromId;
     // 分页终止判定共用 native-paging；抛错仍落在本函数的 fail-open catch 内。
     const parentTurns =
       cachedParentTurns ??
-      (await paginateNativeRows(rpc, "thread/turns/list", { threadId: parentThreadId }, "history"));
+      (await paginateNativeRows(
+        rpc,
+        "thread/turns/list",
+        {
+          threadId: parentThreadId,
+          sortDirection: "asc",
+          itemsView: "notLoaded",
+        },
+        "history",
+      ));
     const parentTurnIds = new Set(parentTurns.map((turn) => string(object(turn).id)));
     return {
       parentThreadId,

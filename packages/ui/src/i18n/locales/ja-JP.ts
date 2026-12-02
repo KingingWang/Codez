@@ -1847,6 +1847,7 @@ const jaJP: Record<string, string> = {
   "sidePane.subagent": "サブエージェント",
   "sidePane.subagentDirectory": "サブエージェント",
   "sidePane.selectionChat": "サイド会話",
+  "sidePane.selectionChat.creating": "サイド会話を作成中…",
   "sidePane.sites": "サイト",
   "sidePane.workflowRun": "ワークフローの実行",
   "sidePane.workflowDirectory": "ワークフローの実行履歴",

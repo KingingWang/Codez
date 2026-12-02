@@ -163,6 +163,7 @@ export class BridgeRuntime {
       providerKeyGate: options.providerKeyGate,
       onContinueRejected: options.logStateDiagnostic,
       onSubagentStopFallback: options.logStateDiagnostic,
+      onSideChatCreation: options.logStateDiagnostic,
       observations: this.observations,
     });
     this.snapshots = new BridgeSnapshots(
@@ -537,7 +538,8 @@ export class BridgeRuntime {
       }
       case V4_METHODS.codexConversationHistoryRuns: {
         const parsed = codexConversationHistoryRunsParamsSchema.parse(params);
-        const state = await this.store.ensure(parsed.sessionId);
+        // historyRuns 显式消费原生工具/结果正文；不能把隐藏轮元数据误投影为空 run。
+        const state = await this.store.ensureFullHistory(parsed.sessionId);
         return {
           result: projectCodexHistoryRuns({
             thread: state.thread,

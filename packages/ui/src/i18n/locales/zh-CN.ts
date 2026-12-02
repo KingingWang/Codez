@@ -2115,6 +2115,7 @@ const zhCN: Record<string, string> = {
   "sidePane.subagent": "子智能体",
   "sidePane.subagentDirectory": "子智能体目录",
   "sidePane.selectionChat": "辅助对话",
+  "sidePane.selectionChat.creating": "正在创建辅助对话…",
   "sidePane.sites": "部署",
   "sidePane.workflowRun": "工作流实例",
   "sidePane.workflowDirectory": "工作流目录",

@@ -127,7 +127,10 @@ import { useWhiteboardStore } from "@/store/whiteboardStore.js";
 import { useModelTrajectoryOpenBridge } from "@/hooks/useModelTrajectoryOpenBridge.js";
 import { useServices } from "@/hooks/useServices.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
-import { clearSelectionSideChat } from "@/lib/selectionSideChatRuntime.js";
+import {
+  clearSelectionSideChat,
+  registerSelectionSideChatDisplayIntentProvider,
+} from "@/lib/selectionSideChatRuntime.js";
 import { clearConversationSelectionReferenceScope } from "@/lib/conversationSelectionReference.js";
 import {
   resolveWorkspaceServicesForTarget,
@@ -186,6 +189,51 @@ function isAgentOpenedBrowserPopup(payload: EmbeddedBrowserOpenUrlRequest): bool
 export interface RecentClosedSidePaneTab {
   tab: WorkspaceSidePaneTab;
   closedAt: number;
+}
+
+/**
+ * 辅助对话创建开始瞬间冻结的显示事实（spec: codex-selection-side-chat「创建反馈与诊断」）。
+ * 创建可长达数十秒，ACK 回来时用户可能已切任务、切 workspace、切去另一个保活 shell、
+ * 主动切标签、从 `+` 新开别的 tab 或收起面板；
+ * 那时只登记原父作用域 tab，不 reveal、不激活，避免迟到结果抢走当前焦点。
+ *
+ * 生命周期由 pending registry 的创建结果对象承载：一次创建一份，全部等待者共享同一引用。
+ * 因此「同一次创建结果只裁决并只应用一次显示」由对象身份保证；失败创建没有 ACK，
+ * 其展示事实随 pending 记录一起释放，宿主不需要自建 map，也不依赖微任务顺序假设。
+ */
+interface SelectionSideChatCreationDisplayIntent {
+  /** 归属判别标记：请求里的展示事实是 unknown，宿主只认自己冻结的结构。 */
+  kind: "selection-side-chat-creation-display-intent";
+  /** 创建开始时的 side pane memory key（按 workspace 身份隔离，task 不参与）。 */
+  memoryKey: string | null;
+  /** 创建开始时的 owner（父任务）；迟到登记按它归属，不写当前 shell 的 owner。 */
+  ownerTaskId: string | null;
+  /** 创建开始时的远程会话身份；memory key 不含 remoteSessionId，必须显式核对。 */
+  remoteSessionId: string | null;
+  /** 创建开始时本 shell 是否可见；保活 shell 被切走同样算用户接管显示。 */
+  workspaceVisible: boolean;
+  /**
+   * 粘性显示接管计数。只比较最终 owner/tab/收起态无法证明「期间已被接管」——
+   * 用户切走再切回、收起再展开都会回到原值。计数单调推进，切回也不回退。
+   */
+  displayGeneration: number;
+  /** 本次创建结果的显示裁决是否已应用；后到的等待者直接返回，不二次 reveal/activate。 */
+  displayApplied: boolean;
+  /** 首次裁决结论：true = 只登记原父作用域，不 reveal、不激活。 */
+  registerOnly: boolean;
+}
+
+const SELECTION_SIDE_CHAT_DISPLAY_INTENT_KIND = "selection-side-chat-creation-display-intent";
+
+/** 请求里的展示事实是 unknown：只接受本宿主冻结的结构，其它一律按「无冻结事实」处理。 */
+function asSelectionSideChatCreationDisplayIntent(
+  value: unknown,
+): SelectionSideChatCreationDisplayIntent | null {
+  if (typeof value !== "object" || value === null) return null;
+  const candidate = value as Partial<SelectionSideChatCreationDisplayIntent>;
+  return candidate.kind === SELECTION_SIDE_CHAT_DISPLAY_INTENT_KIND
+    ? (value as SelectionSideChatCreationDisplayIntent)
+    : null;
 }
 
 const RECENT_CLOSED_SIDE_PANE_TAB_LIMIT = 8;
@@ -338,6 +386,19 @@ export function useAppPanels(options: {
     sidePaneState,
     isSidePaneCollapsed,
   };
+  // 粘性显示接管计数：用户主动切标签、收起/展开面板、从 `+` 新开别的 tab、切任务、
+  // 切 workspace、切去另一个保活 shell 都推进。只由这些显示写入口推进，因此切走再切回、
+  // 收起再展开仍然算「期间已接管」，不需要用最终态反推，也不用超时兜底。
+  const sidePaneDisplayGenerationRef = useRef(0);
+  // 区分「本次创建结果自己的显示写入」与「其后的其它导航」：只在应用创建结果期间置位。
+  const applyingSelectionSideChatCreationRef = useRef(false);
+  const workspaceRemoteSessionIdRef = useRef(workspaceRemoteSessionId ?? null);
+  workspaceRemoteSessionIdRef.current = workspaceRemoteSessionId ?? null;
+
+  const bumpSidePaneDisplayGeneration = useCallback(() => {
+    if (applyingSelectionSideChatCreationRef.current) return;
+    sidePaneDisplayGenerationRef.current += 1;
+  }, []);
 
   const mountedRef = useRef(true);
   useLayoutEffect(() => {
@@ -371,14 +432,18 @@ export function useAppPanels(options: {
     [],
   );
 
+  // deps 补上既有的 setIsSidePaneCollapsed（本身是 useCallback([]) 的稳定引用）：
+  // 不改变本回调身份，也不扩大任何调用方的失效范围。
   const revealSidePaneForCurrentOwner = useCallback(() => {
+    // 任何 reveal 都是一次显示接管：迟到的创建结果此后不能再抢回焦点。
+    bumpSidePaneDisplayGeneration();
     setIsSidePaneCollapsed(false);
     saveTaskSidePaneCollapsedPreference(
       activeSidePaneMemoryKeyRef.current,
       sidePaneOwnerIdRef.current,
       false,
     );
-  }, []);
+  }, [bumpSidePaneDisplayGeneration, setIsSidePaneCollapsed]);
 
   const commitSidePaneState = useCallback(
     (updater: (current: WorkspaceSidePaneState | null) => WorkspaceSidePaneState | null) => {
@@ -410,6 +475,9 @@ export function useAppPanels(options: {
 
   const commitOpenedSidePaneState = useCallback(
     (updater: (current: WorkspaceSidePaneState | null) => WorkspaceSidePaneState | null) => {
+      // 「打开」类写入（含用户从 `+` 新开 terminal / browser / file 等 tab）都改变当前显示
+      // 目标，因此同样推进接管计数；本功能自己的打开由 applying 标记排除。
+      bumpSidePaneDisplayGeneration();
       commitSidePaneState((current) => {
         const next = stampSidePaneTabsOwnership(updater(current), {
           ownerTaskId: sidePaneOwnerIdRef.current,
@@ -442,7 +510,12 @@ export function useAppPanels(options: {
         };
       });
     },
-    [commitSidePaneState, currentSidePaneScope, workspaceRemoteSessionId],
+    [
+      bumpSidePaneDisplayGeneration,
+      commitSidePaneState,
+      currentSidePaneScope,
+      workspaceRemoteSessionId,
+    ],
   );
 
   useEffect(() => {
@@ -493,6 +566,15 @@ export function useAppPanels(options: {
       !hasSyncedSidePaneScopeRef.current ||
       previousScope.ownerTaskId !== sidePaneOwnerId ||
       previousScope.workspaceKey !== activeWorkspaceKey;
+    // 切任务 / 切 workspace 是粘性接管事实：迟到结果不能把焦点抢回原任务。
+    // 只在真正发生 scope 变化时推进（首次同步不算），pluginUi scope 变化不推进。
+    if (
+      hasSyncedSidePaneScopeRef.current &&
+      (previousScope.ownerTaskId !== sidePaneOwnerId ||
+        previousScope.workspaceKey !== activeWorkspaceKey)
+    ) {
+      sidePaneDisplayGenerationRef.current += 1;
+    }
     hasSyncedSidePaneScopeRef.current = true;
     const promotedSessionId = pendingDraftPromotionRef.current;
     if (previousScope.ownerTaskId !== sidePaneOwnerId) {
@@ -1423,33 +1505,152 @@ export function useAppPanels(options: {
     [commitSidePaneState],
   );
 
+  // 展示事实快照器：pending registry 在创建开始（命令发出前）同步调用它，此刻各 ref 仍是
+  // 点击瞬间的值。按 scopeKey 认领，保活的其它 workspace shell 不会替别人的创建冻结事实。
+  // 事实随创建结果对象交给全部等待者，宿主不自建 map，也没有需要回收的残留项。
+  useEffect(
+    () =>
+      registerSelectionSideChatDisplayIntentProvider((scopeKey) => {
+        if (!scopeKey.startsWith(`${activeWorkspaceKeyRef.current}\u0000`)) return null;
+        const intent: SelectionSideChatCreationDisplayIntent = {
+          kind: SELECTION_SIDE_CHAT_DISPLAY_INTENT_KIND,
+          // workspace key 即 memory key；点击快照与 ACK 裁决同用 render-fresh 基准。
+          memoryKey: activeWorkspaceKeyRef.current,
+          ownerTaskId: sidePaneOwnerIdRef.current,
+          remoteSessionId: workspaceRemoteSessionIdRef.current,
+          workspaceVisible: isWorkspaceVisibleRef.current,
+          displayGeneration: sidePaneDisplayGenerationRef.current,
+          displayApplied: false,
+          registerOnly: false,
+        };
+        return intent;
+      }),
+    [],
+  );
+
+  // shell 保活：activeWorkspaceKey 不变、isWorkspaceVisible 变 false 也意味着用户切去了另一个
+  // workspace。切回后旧创建意图仍必须失效，因此按粘性计数推进，不用最终态比较。
+  const previousWorkspaceVisibleRef = useRef(options.isWorkspaceVisible !== false);
+  useEffect(() => {
+    const visible = options.isWorkspaceVisible !== false;
+    if (previousWorkspaceVisibleRef.current === visible) return;
+    previousWorkspaceVisibleRef.current = visible;
+    sidePaneDisplayGenerationRef.current += 1;
+  }, [options.isWorkspaceVisible]);
+
   const handleOpenSelectionSideChat = useCallback(
     (request: OpenSelectionSideChatRequest) => {
       const workspaceKey = request.workspaceIdentity?.trim() || request.workspacePath;
-      revealSidePaneForCurrentOwner();
-      commitOpenedSidePaneState((current) => {
-        const staleTab = request.replacesChildSessionId
-          ? current?.tabs.find(
-              (tab) =>
-                tab.type === "selection-side-chat" &&
-                tab.workspaceKey === workspaceKey &&
-                tab.parentSessionId === request.parentSessionId &&
-                tab.childSessionId === request.replacesChildSessionId,
-            )
-          : undefined;
-        const withoutStale = staleTab ? closeSidePaneTab(current, staleTab.id) : current;
-        return openSelectionSideChatPane(withoutStale, {
-          ...request,
-          workspaceKey,
+      const intent = asSelectionSideChatCreationDisplayIntent(request.creationDisplayIntent);
+      // 同一次创建结果只裁决、只应用一次显示：展示事实是本次创建唯一的对象，全部等待者
+      // （重复点击合并、多分屏注册）共享它。首个等待者写入结论并应用，其余直接返回，
+      // 不再二次 reveal/activate；划词引用仍由 SessionPane 各自准确追加。
+      if (intent !== null) {
+        if (intent.displayApplied) {
+          logger.debug("[App] 辅助对话创建结果已由同一创建的其它等待者应用，跳过重复显示", {
+            childSessionId: request.childSessionId,
+            parentSessionId: request.parentSessionId,
+            workspaceKey,
+          });
+          return;
+        }
+        intent.displayApplied = true;
+        // 修复原因：导航的 passive effect 尚未执行时，generation 与 memory ref 仍可能是旧值。
+        // 激活裁决读取 render 已更新的 owner/workspace，关闭 commit 到 effect 之间的 ACK 窗口。
+        intent.registerOnly =
+          intent.displayGeneration !== sidePaneDisplayGenerationRef.current ||
+          intent.workspaceVisible !== isWorkspaceVisibleRef.current ||
+          // memory key 不含 remoteSessionId：同路径换远程会话同样不能抢当前显示。
+          (intent.remoteSessionId ?? null) !== workspaceRemoteSessionIdRef.current ||
+          intent.ownerTaskId !== sidePaneOwnerIdRef.current ||
+          intent.memoryKey !== activeWorkspaceKeyRef.current;
+      }
+      const registerOnly = intent?.registerOnly ?? false;
+      const frozenMemoryKey = intent?.memoryKey ?? activeSidePaneMemoryKeyRef.current;
+      const frozenOwnerTaskId = intent?.ownerTaskId ?? request.parentSessionId;
+      // 失效 child 的原子删旧开新在两条路径上共用同一条规则。
+      const dropReplacedTab = (current: WorkspaceSidePaneState | null) => {
+        if (!request.replacesChildSessionId) return current;
+        const staleTab = current?.tabs.find(
+          (tab) =>
+            tab.type === "selection-side-chat" &&
+            tab.workspaceKey === workspaceKey &&
+            tab.parentSessionId === request.parentSessionId &&
+            tab.childSessionId === request.replacesChildSessionId,
+        );
+        return staleTab ? closeSidePaneTab(current, staleTab.id) : current;
+      };
+      const registerOnlyOptions = {
+        ...request,
+        workspaceKey,
+        activate: false,
+        ownerTaskId: frozenOwnerTaskId,
+      };
+      // 路由仍按 live state 对应的 memory ref，不能与上面的 render-fresh 裁决统一：
+      // effect 前 live state 仍属原 workspace；直接写持久内存会被随后保存旧 live state 覆盖。
+      if (frozenMemoryKey !== activeSidePaneMemoryKeyRef.current) {
+        // workspace 已切换：side pane memory 只按 workspace 身份隔离（task 不进 key），
+        // 当前 shell 的 live state 属于新 workspace。迟到结果只能登记回原 workspace 的
+        // 持久内存，既不写当前 shell 内存，也不 reveal/activate；用户切回时由既有 scope
+        // 同步恢复该 tab。remoteSessionId 仍随 tab 原样保留，保持远程身份权威。
+        const stored = readTaskSidePaneMemoryState(frozenMemoryKey);
+        saveTaskSidePaneMemoryState(frozenMemoryKey, {
+          sidePaneState: openSelectionSideChatPane(
+            dropReplacedTab(stored.sidePaneState),
+            registerOnlyOptions,
+          ),
         });
-      });
+        logger.info("[App] 辅助对话创建结果迟到，登记回原 workspace 的 side pane 内存", {
+          childSessionId: request.childSessionId,
+          parentSessionId: request.parentSessionId,
+          workspaceKey,
+          memoryKey: frozenMemoryKey,
+          ownerTaskId: frozenOwnerTaskId,
+        });
+        return;
+      }
+      if (registerOnly) {
+        // 迟到结果只登记原父作用域 tab：不 reveal、不激活、不写当前 owner 的展开偏好，
+        // 归属按点击瞬间冻结的 owner 补齐，避免 child 被记到用户已切去的任务名下。
+        logger.info("[App] 辅助对话创建结果迟到，仅登记原父作用域 tab", {
+          childSessionId: request.childSessionId,
+          parentSessionId: request.parentSessionId,
+          workspaceKey,
+          ownerTaskId: frozenOwnerTaskId,
+          displayGenerationTakenOver:
+            intent?.displayGeneration !== sidePaneDisplayGenerationRef.current,
+          shellVisibilityTakenOver: intent?.workspaceVisible !== isWorkspaceVisibleRef.current,
+          // memory key 不含 remoteSessionId：同路径换远程会话必须显式核对并记录。
+          remoteSessionIdTakenOver:
+            (intent?.remoteSessionId ?? null) !== workspaceRemoteSessionIdRef.current,
+        });
+        commitSidePaneState((current) =>
+          openSelectionSideChatPane(dropReplacedTab(current), registerOnlyOptions),
+        );
+        return;
+      }
+      // 本次创建自己的 reveal/activate 不算用户接管：用显式标记区分它与之后的其它导航，
+      // 因此并发创建的兄弟 ACK 不会把彼此误判成接管。复用既有 child 的打开没有展示事实，
+      // 那是用户当下的显示选择，照常推进接管计数，不能豁免。
+      applyingSelectionSideChatCreationRef.current = intent !== null;
+      try {
+        revealSidePaneForCurrentOwner();
+        commitOpenedSidePaneState((current) => {
+          return openSelectionSideChatPane(dropReplacedTab(current), {
+            ...request,
+            workspaceKey,
+          });
+        });
+      } finally {
+        applyingSelectionSideChatCreationRef.current = false;
+      }
       logger.debug("[App] 打开框选副屏会话", {
         childSessionId: request.childSessionId,
         parentSessionId: request.parentSessionId,
         workspaceKey,
       });
     },
-    [commitOpenedSidePaneState, revealSidePaneForCurrentOwner],
+    [commitOpenedSidePaneState, commitSidePaneState, revealSidePaneForCurrentOwner],
   );
 
   const handleOpenPlanDetail = useCallback(
@@ -1864,6 +2065,8 @@ export function useAppPanels(options: {
 
   const handleToggleSidePaneCollapse = useCallback(() => {
     const nextCollapsed = !latestSidePaneMemoryRef.current.isSidePaneCollapsed;
+    // 用户主动收起/展开即为接管显示：即使随后又切回原状，迟到的创建结果也不能重新展开。
+    sidePaneDisplayGenerationRef.current += 1;
     setIsSidePaneCollapsed(nextCollapsed);
     saveTaskSidePaneCollapsedPreference(
       activeSidePaneMemoryKeyRef.current,
@@ -1896,6 +2099,10 @@ export function useAppPanels(options: {
 
   const handleActivateSidePaneTab = useCallback(
     (tabId: string) => {
+      // 用户主动切标签即为接管显示；重复点击已激活 tab 不算显示变化。
+      if (latestSidePaneMemoryRef.current.sidePaneState?.activeTabId !== tabId) {
+        sidePaneDisplayGenerationRef.current += 1;
+      }
       const tab = latestSidePaneMemoryRef.current.sidePaneState?.tabs.find(
         (candidate) => candidate.id === tabId,
       );

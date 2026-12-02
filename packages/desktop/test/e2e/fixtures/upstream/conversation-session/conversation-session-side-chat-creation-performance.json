@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-side-chat-creation-performance",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-side-chat-creation-performance.test.ts",
+  "fixtures": [
+    {
+      "id": "ssc-create-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "标题请求只需正常完成；本用例断言创建反馈与所有权，不断言标题内容。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "bodyIncludes": ["Generate a concise title", "E2E_SSC_CREATE_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json" },
+        "body": "{\"id\":\"ssc-create-title\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-flash\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"title\\\":\\\"Side chat creation feedback\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":128,\"output_tokens\":16}}"
+      }
+    },
+    {
+      "id": "ssc-create-parent-seed",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "只需建立可创建辅助对话的真实父 session；工具历史不参与创建反馈与所有权断言。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SSC_CREATE_PARENT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "text": "ssc-create-parent-ready",
+          "inputTokens": 128,
+          "outputTokens": 12
+        }
+      }
+    },
+    {
+      "id": "ssc-create-child-reply",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "证明成功创建的 child 是真实可编辑会话：自有首发必须拿到真实上游回复。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SSC_CREATE_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "text": "ssc-create-child-ready",
+          "inputTokens": 128,
+          "outputTokens": 12
+        }
+      }
+    },
+    {
+      "id": "ssc-create-late-btw",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "SSC49 的第二个创建意图使用不同文字的 /btw 参数命令；释放后 child 首输入需要真实回复，不与固定入口意图合并。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/messages",
+        "lastUserMessageIncludes": ["E2E_SSC_CREATE_LATE_TEXT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "text": {
+          "text": "ssc-create-late-ready",
+          "inputTokens": 128,
+          "outputTokens": 12
+        }
+      }
+    },
+    {
+      "id": "ssc-create-responses-title",
+      "metadata": {
+        "kind": "common",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "native Codex 运行时走 Responses 线路：标题请求只需正常完成，本用例断言创建反馈与所有权，不断言标题内容。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["Generate a concise title", "E2E_SSC_CREATE_"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "application/json; charset=utf-8" },
+        "body": "{\"id\":\"ssc-cr-title\",\"created_at\":1,\"model\":\"e2e-responses-model\",\"service_tier\":null,\"incomplete_details\":null,\"usage\":{\"input_tokens\":10,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":4,\"total_tokens\":14,\"output_tokens_details\":{\"reasoning_tokens\":0}},\"object\":\"response\",\"status\":\"completed\",\"error\":null,\"output\":[{\"id\":\"ssc-cr-title-msg\",\"type\":\"message\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"{\\\"title\\\":\\\"Side chat creation feedback\\\"}\",\"annotations\":[]}]}]}"
+      }
+    },
+    {
+      "id": "ssc-create-responses-child-reply",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "native Codex 运行时下证明成功创建的 child 是真实可编辑会话：自有首发必须拿到确定性回复，不依赖真实模型。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["E2E_SSC_CREATE_CHILD"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"type\":\"response.created\",\"response\":{\"id\":\"ssc-cr-child\",\"object\":\"response\",\"status\":\"in_progress\",\"output\":[]}}\n\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"ssc-cr-child-msg\",\"role\":\"assistant\",\"status\":\"in_progress\",\"content\":[]}}\n\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"ssc-cr-child-msg\",\"output_index\":0,\"content_index\":0,\"delta\":\"ssc-create-child-ready\"}\n\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"ssc-cr-child-msg\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"ssc-create-child-ready\",\"annotations\":[]}]}}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"ssc-cr-child\",\"object\":\"response\",\"status\":\"completed\",\"output\":[{\"type\":\"message\",\"id\":\"ssc-cr-child-msg\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"ssc-create-child-ready\",\"annotations\":[]}]}],\"usage\":{\"input_tokens\":128,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":12,\"total_tokens\":140,\"output_tokens_details\":{\"reasoning_tokens\":0}}}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "ssc-create-responses-late-btw",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "SSC49 第二个创建意图（不同文字的 /btw 参数命令）在 native Responses 线路下的 child 首输入回复；与固定入口意图各自独立，不合并。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["E2E_SSC_CREATE_LATE_TEXT"],
+        "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"type\":\"response.created\",\"response\":{\"id\":\"ssc-cr-late\",\"object\":\"response\",\"status\":\"in_progress\",\"output\":[]}}\n\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"ssc-cr-late-msg\",\"role\":\"assistant\",\"status\":\"in_progress\",\"content\":[]}}\n\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"ssc-cr-late-msg\",\"output_index\":0,\"content_index\":0,\"delta\":\"ssc-create-late-ready\"}\n\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"ssc-cr-late-msg\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"ssc-create-late-ready\",\"annotations\":[]}]}}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"ssc-cr-late\",\"object\":\"response\",\"status\":\"completed\",\"output\":[{\"type\":\"message\",\"id\":\"ssc-cr-late-msg\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"ssc-create-late-ready\",\"annotations\":[]}]}],\"usage\":{\"input_tokens\":128,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":12,\"total_tokens\":140,\"output_tokens_details\":{\"reasoning_tokens\":0}}}}\n\ndata: [DONE]\n\n"
+      }
+    },
+    {
+      "id": "ssc-create-responses-parent-seed",
+      "metadata": {
+        "kind": "main",
+        "source": "synthetic",
+        "timingPolicy": "fast-text",
+        "syntheticReason": "native Codex 运行时下建立可创建辅助对话的真实父会话；排除 child 与 /btw 标记，避免继承历史让父夹具误匹配 child 请求。"
+      },
+      "match": {
+        "method": "POST",
+        "pathIncludes": "/responses",
+        "bodyIncludes": ["E2E_SSC_CREATE_PARENT"],
+        "bodyExcludes": [
+          "Generate a concise title",
+          "CRITICAL: Respond with TEXT ONLY",
+          "E2E_SSC_CREATE_CHILD",
+          "E2E_SSC_CREATE_LATE_TEXT"
+        ]
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": { "content-type": "text/event-stream; charset=utf-8" },
+        "body": "data: {\"type\":\"response.created\",\"response\":{\"id\":\"ssc-cr-parent\",\"object\":\"response\",\"status\":\"in_progress\",\"output\":[]}}\n\ndata: {\"type\":\"response.output_item.added\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"ssc-cr-parent-msg\",\"role\":\"assistant\",\"status\":\"in_progress\",\"content\":[]}}\n\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"ssc-cr-parent-msg\",\"output_index\":0,\"content_index\":0,\"delta\":\"ssc-create-parent-ready\"}\n\ndata: {\"type\":\"response.output_item.done\",\"output_index\":0,\"item\":{\"type\":\"message\",\"id\":\"ssc-cr-parent-msg\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"ssc-create-parent-ready\",\"annotations\":[]}]}}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"ssc-cr-parent\",\"object\":\"response\",\"status\":\"completed\",\"output\":[{\"type\":\"message\",\"id\":\"ssc-cr-parent-msg\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"ssc-create-parent-ready\",\"annotations\":[]}]}],\"usage\":{\"input_tokens\":128,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":12,\"total_tokens\":140,\"output_tokens_details\":{\"reasoning_tokens\":0}}}}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

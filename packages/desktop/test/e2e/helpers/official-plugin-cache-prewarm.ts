@@ -14,12 +14,14 @@ import { promisify } from "node:util";
  */
 
 const execFileAsync = promisify(execFile);
+// 修复原因：CLI 合同已使用 codez-plugins-official；旧 zcode 名使预热在用例启动前失败。
+// 仍精确检查并复制官方缓存，不能用其他 marketplace 的存在替代官方 seed 成功。
 const OFFICIAL_PLUGIN_CACHE_SEGMENTS = [
   ".codez",
   "cli",
   "plugins",
   "cache",
-  "zcode-plugins-official",
+  "codez-plugins-official",
 ] as const;
 const SEED_TIMEOUT_MS = 180_000;
 

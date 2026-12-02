@@ -314,10 +314,22 @@ interface LatestPlanMemo {
 
 const latestPlanMemos = new WeakMap<object, LatestPlanMemo>();
 
-function projectLatestPlanState(thread: CodexThread): PlanState | null {
-  const turns = thread.turns;
+/**
+ * 裁剪视图（辅助对话 child）的计划备忘录单独存放：同一 turn 引用在「含继承轮」与
+ * 「只含自有轮」两种视图下派生出的最新计划不同，共用一张表会让命令投影与订阅快照互相污染。
+ */
+const latestPlanHiddenMemos = new WeakMap<object, LatestPlanMemo>();
+
+/** 计划进度只从可见轮派生；hiddenTurnIds 为辅助对话 child 的继承轮（不进 UI 计划卡）。 */
+function projectLatestPlanState(
+  thread: CodexThread,
+  hiddenTurnIds?: ReadonlySet<string>,
+): PlanState | null {
+  const hidden = hiddenTurnIds?.size ? hiddenTurnIds : undefined;
+  const turns = hidden ? thread.turns.filter((turn) => !hidden.has(turn.id)) : thread.turns;
+  const memos = hidden ? latestPlanHiddenMemos : latestPlanMemos;
   const cacheKey = turns[0];
-  const cached = cacheKey ? latestPlanMemos.get(cacheKey) : undefined;
+  const cached = cacheKey ? memos.get(cacheKey) : undefined;
   let memo: LatestPlanMemo | undefined;
   let start = 0;
   if (cached) {
@@ -361,8 +373,8 @@ function projectLatestPlanState(thread: CodexThread): PlanState | null {
     if (found) memo.plan = found.plan;
   }
   if (cacheKey) {
-    if (memo.turnRefs.length > 0) latestPlanMemos.set(cacheKey, memo);
-    else latestPlanMemos.delete(cacheKey);
+    if (memo.turnRefs.length > 0) memos.set(cacheKey, memo);
+    else memos.delete(cacheKey);
   }
   return plan;
 }
@@ -466,7 +478,7 @@ export function projectThread(
     pendingCommands: [],
     backgroundWorks: [],
     goal: null,
-    plan: projectLatestPlanState(source),
+    plan: projectLatestPlanState(source, options.hiddenTurnIds),
   });
   return {
     ...envelope,

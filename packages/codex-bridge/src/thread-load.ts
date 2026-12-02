@@ -1,7 +1,12 @@
 import type { CodexRpcPort } from "./contract.js";
 import { decorateNativeThread } from "./command-input.js";
 import { sameExecutionPath } from "./execution-path.js";
-import { object, type JsonObject } from "./json.js";
+import { object, string, type JsonObject } from "./json.js";
+import { mergeNativeTurn } from "./merge-turn.js";
+import { hydrateNativeTurnItems, paginateNativeRows } from "./native-paging.js";
+import { applyNativeQuestionHistory, readNativeQuestionHistory } from "./question-history.js";
+import { sideChatHasNoOwnTurns } from "./side-chat-history.js";
+import type { SelectionSideChatBoundary } from "./selection-side-chat.js";
 import { isWriterConflictError, type ThreadProjectionState } from "./thread-state-types.js";
 import { isAbsolute } from "node:path";
 
@@ -37,6 +42,27 @@ export interface ThreadLoadAccess {
   readOnly?: ThreadProjectionState["readOnly"];
   /** resume 是否成功 attach：只有 attach 才有实时 item 流，未 attach 的只读条目可被 invalidate 重试。 */
   attached: boolean;
+}
+
+/**
+ * 冷加载的工作区归属门禁：路径不是远端身份，但本进程只能操作其 Host 已授权工作区中的线程。
+ * 原生 thread/read 返回物理路径；Host 可能传入符号链接或 Windows 短名拼写，字符串相等会把
+ * 同一目录的会话误判成别的工作区，导致恢复历史失败。子代理可能跑在隔离 worktree 里
+ * （cwd 与父不同）；只读下钻按父归属放行。判定失败抛错，不放行也不创建状态。
+ */
+export async function assertThreadOwnedByWorkspace(input: {
+  rpc: CodexRpcPort;
+  cwd: string;
+  metadata: JsonObject;
+  parentThreadId: string | undefined;
+  cachedParentThread: JsonObject | undefined;
+}): Promise<void> {
+  const { rpc, cwd, metadata, parentThreadId, cachedParentThread } = input;
+  if (await sameExecutionPath(metadata.cwd, cwd)) return;
+  const ownedByParent =
+    parentThreadId !== undefined &&
+    (await parentThreadOwnedByWorkspace(rpc, cachedParentThread, cwd, parentThreadId));
+  if (!ownedByParent) throw new Error("Thread belongs to a different workspace");
 }
 
 /**
@@ -103,4 +129,103 @@ export async function attachThreadForLoad(input: {
   }
   if (parentThreadId) readOnly = "subagent-child";
   return { thread, readOnly, attached };
+}
+
+/**
+ * 普通线程的完整历史分页。调用顺序是既有合同的一部分：attach(resume) 之后才读历史，
+ * 不能前移，否则原生调用时序与授权等待语义都会改变（thread-state.load 的唯一读取入口）。
+ */
+export function readFullThreadHistory(rpc: CodexRpcPort, threadId: string): Promise<unknown[]> {
+  return paginateNativeRows(
+    rpc,
+    "thread/turns/list",
+    { threadId, sortDirection: "asc", itemsView: "full" },
+    "history",
+  );
+}
+
+/**
+ * 加载期 live turns 的正文补齐：只做 IO 并返回 turnId → items，不做任何合并。
+ * 合并必须由调用方在最后一个 await 之后的同步块内完成——helper 返回 Promise 会让调用方
+ * await 多出让出一个微任务，排队中的原生事件可能落在合并与安装之间被旧分页结果覆盖。
+ * `neverHydrate` 里的轮（辅助对话继承轮）只保留元数据：可见性由裁剪边界负责，正文只在
+ * 显式全量读取时按需补齐（spec: codex-selection-side-chat）。
+ */
+export async function hydrateIncompleteLiveTurns(input: {
+  rpc: CodexRpcPort;
+  id: string;
+  merged: Map<string, unknown>;
+  liveTurns: () => readonly unknown[];
+  assertAvailable: () => void;
+  neverHydrate?: ReadonlySet<string>;
+}): Promise<Map<string, unknown[]>> {
+  const { rpc, id, merged, liveTurns, assertAvailable, neverHydrate } = input;
+  const hydratedLive = new Map<string, unknown[]>();
+  for (;;) {
+    const incomplete = liveTurns()
+      .map(object)
+      .find((turn) => {
+        const key = string(turn.id);
+        return (
+          (turn.itemsView === "summary" || turn.itemsView === "notLoaded") &&
+          object(merged.get(key)).itemsView !== "full" &&
+          !hydratedLive.has(key) &&
+          !neverHydrate?.has(key)
+        );
+      });
+    if (!incomplete) return hydratedLive;
+    const key = string(incomplete.id);
+    hydratedLive.set(key, await hydrateNativeTurnItems(rpc, id, key));
+    assertAvailable();
+  }
+}
+
+/**
+ * 冷加载收尾：问答历史扫描 → live turns 正文补齐 → 最终 live 读取与身份合并 → `install`。
+ *
+ * 顺序不变量（控制流事实，不是注释愿望）：最后一次 live 读取、按 turn/item 身份合并、
+ * 问答历史写回与 `install`（thread + 裁剪边界 + 只读/attach + loaded + 单次发布）全部在
+ * 本函数最后一段同步执行，中间没有任何 await；排队中的原生事件只能落在补齐之前（被最终
+ * 读取收进 merged）或安装之后（改写已安装状态），不会被旧分页结果覆盖。
+ * 问答扫描因此前移到补齐之前：没有自有轮的辅助对话 child 直接跳过整份 rollout 扫描
+ * （继承轮的问题不进 UI），已有自有轮仍保留该扫描。
+ */
+export async function assembleLoadedThreadHistory<T>(input: {
+  rpc: CodexRpcPort;
+  id: string;
+  thread: Record<string, unknown>;
+  turns: readonly unknown[];
+  liveTurns: () => readonly unknown[];
+  assertAvailable: () => void;
+  sideChat?: SelectionSideChatBoundary;
+  /** 同步安装回调：状态写入仍归 store 所有，helper 不建立第二个所有者。 */
+  install: (thread: Record<string, unknown>) => T;
+}): Promise<T> {
+  const { rpc, id, thread, turns, liveTurns, assertAvailable, sideChat, install } = input;
+  const merged = new Map(turns.map((turn) => [string(object(turn).id), turn]));
+  const questions = sideChatHasNoOwnTurns(turns, sideChat)
+    ? []
+    : await readNativeQuestionHistory({ ...thread, turns: [...merged.values()] });
+  assertAvailable();
+  const hydratedLive = await hydrateIncompleteLiveTurns({
+    rpc,
+    id,
+    merged,
+    liveTurns,
+    assertAvailable,
+    neverHydrate: sideChat?.inheritedTurnIds,
+  });
+  // ↓ 同步块开始：到 install() 返回为止没有任何 await。
+  for (const value of liveTurns()) {
+    const live = object(value);
+    const key = string(live.id);
+    const old = merged.get(key);
+    const items = hydratedLive.get(key);
+    const resolved = items ? mergeNativeTurn({ ...live, itemsView: "full", items }, live) : live;
+    merged.set(key, old ? mergeNativeTurn(object(old), resolved) : resolved);
+  }
+  thread.turns = [...merged.values()];
+  // 冷读取不生成 pending/timer；只合入已证明的历史，保留加载期间的 live 事实。
+  applyNativeQuestionHistory(thread, questions);
+  return install(thread);
 }

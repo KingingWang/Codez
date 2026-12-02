@@ -82,6 +82,10 @@ import {
 } from "./test/e2e/helpers/e2e-window-target.js";
 import { runE2EBeforeSessionSetup } from "./test/e2e/helpers/e2e-before-session.js";
 import {
+  prepareNativeSideChatReplay,
+  warmNativeSideChatReplay,
+} from "./test/e2e/helpers/native-side-chat-replay.js";
+import {
   PROJECT_UPGRADE_ORDER_SPEC,
   seedProjectUpgradeOrderFixture,
 } from "./test/e2e/helpers/project-upgrade-order-fixture.js";
@@ -5365,6 +5369,16 @@ export const config: WebdriverIO.Config = {
         appArgs: [
           ...(E2E_PACKAGED_APP_BINARY_PATH ? [] : [`--app=${E2E_APP_ENTRY_POINT}`]),
           "--no-sandbox",
+          // 修复原因：隔离容器的 /dev/shm 只有 64MB。缺该开关时 Chromium 无法供给 renderer 的
+          // file:// 资产——入口 bundle 与全部 chunk 以 net::ERR_FAILED 失败（blockedReason 为空、
+          // 非取消），入口从不执行、window.__codezSessionStoreE2E 不注册，预检只能报
+          // session-bridge-missing，业务 body 0 条。受控 A/B 只切换此开关（同脚本/同白名单 env/
+          // 同 built out/同临时 HOME）：缺开关 920 条 console error + 640 条 requestfailed，
+          // 带开关 0 条失败且 bridge 为 function。
+          // 这是 QA 启动参数，不改产品策略：只把 POSIX 共享内存落点从 /dev/shm 换到 /tmp。
+          // Windows/macOS 没有 /dev/shm，按当前 Electron/Chromium 事实该开关被忽略（无效但安全），
+          // 因此不按平台分支；三平台共用同一份 appArgs，containerE2E 判定保持不变。
+          "--disable-dev-shm-usage",
           // 语音输入 E2E（docs/chat/composer-voice-input.md）：用 Chromium 假麦克风设备，
           // 不访问真实设备，也不弹出系统授权；其他用例不调用 getUserMedia，不受影响。
           "--use-fake-device-for-media-stream",
@@ -5733,6 +5747,19 @@ export const config: WebdriverIO.Config = {
           startPluginCdnZipFixtureIfNeeded,
           startOffPeakMockIfNeeded: startOffPeakE2EMock,
         });
+        const nativeReplayConfig = await prepareNativeSideChatReplay({
+          specs,
+          homeDir: E2E_HOME_DIR,
+          baseUrl: upstreamE2EBaseUrl,
+          environment: process.env,
+        });
+        if (nativeReplayConfig) {
+          await warmNativeSideChatReplay({
+            configPath: nativeReplayConfig,
+            executable: process.env.CODEZ_CODEX_COMMAND ?? "",
+            environment: process.env,
+          });
+        }
         // 内置清单已有真实资源；普通用例显式使用空资源，避免无关测试启动时下载大包。
         delete process.env.CODEZ_E2E_PREINSTALLED_TOOLS_CATALOG;
         delete process.env.CODEZ_PREINSTALLED_TOOLS_CDN_BASE_URL;

@@ -417,6 +417,7 @@ import type {
 } from "@/lib/workspaceSidePane.js";
 import {
   buildSelectionSideChatKey,
+  buildSelectionSideChatPromptKey,
   clearSelectionSideChat,
   createSelectionSideChat,
   isSelectionSideChatBlocked,
@@ -3215,7 +3216,9 @@ export function SessionPane({
           return;
         }
 
-        const childSessionId = await createSelectionSideChat(selectionSideChatKey, async () => {
+        // 创建结果同时携带 registry 在开始瞬间冻结的展示事实：同一创建的多个等待者
+        // （重复点击合并、多分屏注册）拿到同一对象，宿主据此只做一次显示裁决与应用。
+        const creation = await createSelectionSideChat(selectionSideChatKey, async () => {
           const ack = await dispatchCommand("createSelectionSideSession", {}, sessionId);
           if (
             (ack.status !== "accepted" && ack.status !== "duplicate") ||
@@ -3226,12 +3229,14 @@ export function SessionPane({
           }
           return ack.result.sessionId;
         });
+        const childSessionId = creation.childSessionId;
         onOpenSelectionSideChat({
           workspacePath,
           ...(workspaceIdentity ? { workspaceIdentity } : {}),
           ...(remoteSessionId ? { remoteSessionId } : {}),
           parentSessionId: sessionId,
           childSessionId,
+          creationDisplayIntent: creation.displayIntent,
           ...(replacesChildSessionId ? { replacesChildSessionId } : {}),
         });
         if (reference) {
@@ -3283,8 +3288,9 @@ export function SessionPane({
       const modelSelection = chosen && chosen !== inherited ? chosen : undefined;
       // 参数命令每次都是新 child；同一条文本在 ACK 未回时重试仍复用 pending，
       // 不同文本则不能与 bare `/side` 或另一条 prompt 合并。
-      const pendingKey = `${selectionSideChatKey}\u0000prompt\u0000${text}`;
-      const childSessionId = await createSelectionSideChat(pendingKey, async () => {
+      // key 格式由 registry 统一拥有，宿主才能把参数命令归约回父作用域做显示聚合。
+      const pendingKey = buildSelectionSideChatPromptKey(selectionSideChatKey, text);
+      const creation = await createSelectionSideChat(pendingKey, async () => {
         const ack = await dispatchCommand(
           "createSelectionSideSession",
           { firstInput: { text, ...(modelSelection ? { modelSelection } : {}) } },
@@ -3302,12 +3308,15 @@ export function SessionPane({
         }
         return ack.result.sessionId;
       });
+      const childSessionId = creation.childSessionId;
       onOpenSelectionSideChat({
         workspacePath,
         ...(workspaceIdentity ? { workspaceIdentity } : {}),
         ...(remoteSessionId ? { remoteSessionId } : {}),
         parentSessionId: sessionId,
         childSessionId,
+        // 参数命令各自独立创建：展示事实随各自创建结果冻结，不与 bare `/side` 或另一条文字混用。
+        creationDisplayIntent: creation.displayIntent,
       });
       return true;
     },

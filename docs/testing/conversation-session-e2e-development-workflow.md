@@ -103,7 +103,71 @@ E2E 落地回答“怎么稳定测”：
 否则新增 bots/settings/feedback 目录会被单进程全量误收。显式 spec 或 manual-review 模式仍可
 运行候选；默认单进程与分片的正式集合必须一致，不把缺少 capture 环境的候选记为正式回归失败。
 
+## 工程门禁归属
+
+一个测试脚本只有被某个入口显式收录才算进门禁。放在 `scripts/test/` 下但两边都没登记时，
+`pnpm verify:pre-push` 与 CI 都不会执行它，开发者手动 `node --test` 通过也不等于有回归。
+当前只有两类入口：
+
+| 家族                    | 收录位置                                                                                                                           | 运行入口                                                         | 写法                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
+| vitest 工程套件         | `scripts/engineering-test-files.json`（`vitest.config.ts` 里 `include` 的唯一来源）                                                | `pnpm test:engineering`、`test:engineering:affected`（pre-push） | `import { expect, test } from "vitest"`               |
+| 显式 `node --test` 清单 | `package.json` 的 `test:architecture`、`test:engineering-tools`、`test:codex`、`test:git-invocation`、`db:schema:check` 脚本字符串 | 对应 `pnpm run <script>`                                         | `import test from "node:test"` + `node:assert/strict` |
+
+两族不能混用。把 `node:test` 文件登记进 `engineering-test-files.json`，vitest 会执行文件却
+收不到任何用例，直接报 `Error: No test suite found in file …` 并把整轮 pre-push 判红；
+反过来 `node --test` 也不收集 vitest 用例。2026-12-02 发现三个 E2E 基建回归
+（`e2e-electron-shm-args`、`e2e-native-side-chat-replay`、`e2e-official-plugin-cache-prewarm`）
+都写成 `node:test` 且两类入口都没收录，长期只在手动执行时通过；三者已统一转为 vitest 并登记进
+manifest，全部断言与失败信息逐条保留。
+
+新增工程回归默认选 vitest 家族：它属于 pre-push，且 `scripts/engineering-test-files.json` 与
+`vitest.config.ts` 都在 `forceRerunTriggers` 里，登记动作本身会触发选中全部工程测试，不会被
+静默跳过。只有当脚本属于既有 `node --test` 清单已覆盖的治理主题（架构策略、affected CLI、
+退役证据、远端 target、fork 准入、schema 合同）时，才加进对应脚本字符串。
+
+`test:engineering:affected` 只按 vitest 官方模块图选择受影响测试，不分析 `readFile` 字面量，
+也不自动收录 `node:test`；该行为由 `scripts/test/affected-engineering-test-cli.test.mjs` 自身
+锁定。因此以 `readFile` 核验配置文本的回归不会被「只改那个配置文件」的 push 选中，只在完整
+`pnpm test:engineering` 或触发 select-all 的改动时执行。这与既有工程测试一致
+（`packages/desktop/test/electronBuilderSecurity.test.ts` 同样以 `readFile` 读 `package.json`
+与 yaml），不要为了强制关联而新造 `?raw` 之类的导入 seam。
+
 ## 共享初始化合同
+
+辅助对话创建候选在 `CODEZ_DESKTOP_RUNTIME=codex` 下使用 Native Responses 回放。
+在隔离 HOME 重置完成、本轮回放服务监听之后、Electron/Host 启动之前，
+将 Native `config.toml` 指向本轮 loopback `/v1`，不要求 OpenAI 登录或使用个人凭据。
+该配置只属于此候选的测试夹具；不改产品默认 endpoint。Native 用例跳过
+旧 `ensureUpstreamProviderForE2E` 的 Provider 准备，避免误以为旧设置会改写 Native 配置。
+非 loopback URL、非隔离测试目录或目录/配置文件符号链接越界均应提前失败。
+Native 首次安装的系统技能写入共享 `.codex/skills/.system`。候选夹具在多个 workspace
+Host 并发启动前，先串行完成一次本轮 Native `initialize` / `skills/list` 并退出；
+只做初始化，不创建会话或发模型请求，避免冷 HOME 的并发安装互相删除目录。
+
+```text
+runner（本轮隔离 HOME 的唯一所有者）
+  → 回放服务监听 → 重置 HOME → 写 loopback config
+  → 同 pinned Native：initialize → skills/list → 进程退出
+  → Electron → window Host → 各 workspace Native
+```
+
+SSC44 首次可见反馈的采样用例遵循固定口径，避免把 WebDriver 往返或单次抖动当成分位结论：
+计时全程在 renderer 内用 `performance.now`，从真实固定入口的点击手势起，到首个
+`checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })` 为真且绘制尺寸非零的
+pending 标记出现，再等两帧 `requestAnimationFrame` 确认该帧已提交才取时戳；超时未出现可见
+反馈时返回 `null` 交调用方断言，不把超时当成慢反馈。分位数用最近秩法（升序后取 `ceil(p*n)`
+位，不插值）：`n=10` 时 P50 取第 5 小、P95 即本轮最差样本，对 ≤200ms 门禁更保守，也不用平滑
+掩盖单次抖动。采样证据单独写 `ssc44-feedback-samples-evidence.json`，绝不覆盖三个正式用例
+各自的 `*-creation-evidence.json`。每轮都是完整真实闭环（hold → 点击测可见 paint → release →
+真实 ACK accepted → pending 收口 → child composer 可编辑），10 轮串行且每轮一次真实 fork，
+因此该用例单独放宽 `this.timeout`，不用固定 `pause()` 制造间隔。10 个 child tab 累积后 tab 条
+会溢出：`[data-side-pane-add-trigger]` 与 `[data-side-pane-add-tab-trigger]` 是同一元素，溢出时
+从 tab 条内移到右侧固定位（`AnimatedSidePanePanel.tsx` 的 `isTabsOverflowing` 分支），只位移
+不隐藏；helper 按选择器取到节点后 `scrollIntoView` 再派发完整 pointer/mouse 手势，不依赖坐标
+点击，因此位移与横向滚动都不影响采样，tab 计数用 document 级 `querySelectorAll` 同样与滚动
+位置无关。该采样在小 case-local 规模下只测 UI 层反馈，不替代 SSC43 的 1/32/128 MiB 原生大
+历史分段计时，也不据此宣称 Native 复制提速。
 
 断言固定语言文案的用例在 `prepareV4ConversationE2E` 后调用 `pinE2ELocale`，并等待 renderer 生效。macOS 的系统语言不由 `LANG` / `LC_ALL` 保证；预装工具的中文文案断言遵循同一合同。重启或清理设置后再次初始化时仍明确固定语言。
 DSYNC-18 使用中文 placeholder 填写子智能体、MCP、钩子和命令表单，因此在共享初始化后固定
@@ -118,6 +182,20 @@ ChromeDriver 必须自己以 `--port=0` 绑定端口，启动器从该子进程�
 不要先探测并释放空闲端口，再交给另一个进程绑定；2026-10-19 连续回放已出现驱动绑定失败、
 随后 WDIO 仍报启动成功的现场。每个 worker 持有自己的驱动，冷重启 Electron 时复用，
 worker 结束或启动失败时回收。启动上限只用于报告挂起，不增加重试或固定等待。
+
+Electron 启动参数固定包含 `--disable-dev-shm-usage`（WDIO `appArgs`，与 `CODEZ_E2E_CONTAINER`
+是否为真无关）。隔离容器的 `/dev/shm` 只有 64 MB；缺该开关时 Chromium 无法为 renderer 供给
+`file://` 资产，入口 bundle 与全部 chunk 以 `net::ERR_FAILED` 失败（`blockedReason` 为空、
+非取消），`window.__codezSessionStoreE2E` 从不注册，预检只能报 `session-bridge-missing`、
+业务 body 0 条。受控 A/B 只切换该开关（同一脚本、同一白名单 env、同一 built `out/`、同一临时
+HOME）：缺开关臂 920 条 console error + 640 条 requestfailed、`entryRanMarker=undefined`、
+`__codezSessionStoreE2E=undefined`；开关臂 0 条失败、`entryRanMarker=number`、bridge 为
+`function`。证据见 `.omx/artifacts/e2e-diag/`（`DIAGNOSIS.md`、`ab-shm-0.json`、`ab-shm-1.json`）。
+
+这是测试启动的 QA 开关，不是产品策略：它只改变 Chromium 的 POSIX 共享内存落点
+（`/dev/shm` → `/tmp`），不改产品打包、正常启动路径或任何业务判定。Windows/macOS 没有
+`/dev/shm`，按当前 Electron/Chromium 事实该开关被忽略，因此不需要按平台分支；三平台保留同一份
+`appArgs` 一致且安全。预检门禁、超时与产品等待都不因它放宽，缺 bridge 仍必须失败。
 
 数据目录冷重启用例的临时目录放在隔离 HOME 内。spec 的 `after` 只保存证据并交还清理所有权；
 不能删除仍被新 Main/Host 使用的数据目录。runner 在进程退出后统一删除 HOME，失败时保留现场。
@@ -190,6 +268,10 @@ Provider 允许合并相邻 system 消息；incoming reminder 在 wire 中校验
 - Plugin mention 图标改由 CSS 装饰变量渲染后，读取 `--mention-image` 的实际 URL；不再查找已移除的子 `img`。商店试用会创建独立草稿，后续固定 cwd 用例须重新准备夹具项目。
 
 - 测试应用产物必须独立于共享 `out`：使用写时复制（文件系统不支持时正常复制），不能硬链接。源构建被 `tsc -b` 原地覆盖或单个隔离副本被测试写入时，其他回放副本必须保持不变。类型检查后须重新执行 E2E 构建，不能复用被 TypeScript emit 覆盖的 Host 入口。
+
+- `VITE_CODEZ_E2E_STORE_BRIDGE=1` 是构建期常量：首次启用或改动后必须重新构建 Desktop renderer，
+  不能用 `CODEZ_E2E_SKIP_BUILD=1` 复用旧产物，否则 store bridge 不进入 bundle、预检按设计失败。
+  Agent CLI 源码未变时仍可由既有 ready guard 复用，不必随 renderer 一起重建。
 
 I68 专项必须显式提供四档 reasoning Option Spec 及请求协议映射；不再依赖退役的 Agent catalog 补全。模型编辑器的继承测试需移除通用 replay 的 `disabled` 精确覆盖，保留当前推荐配置，并在每次重新打开时显式展开高级区。
 
