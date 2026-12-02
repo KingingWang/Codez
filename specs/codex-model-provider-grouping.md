@@ -39,7 +39,8 @@ catalog/read ──→ 新增 bridge 控制面方法：host 本地读 catalog �
   （与修复前行为一致）。文件存在但读取/解析失败 → ControlError 诚实报错，
   消费方（services/UI）捕获后降级为空映射并 warn，不阻断模型列表。
 - 回退抑制（2026-12-02 增补）：`model_catalog_json` 未配置（config/read 合并视图
-  无值）且激活 provider 是 `model_providers` 定义的自定义供应商时，原生
+  无值）、且 `catalog/read` 映射为空（无任何映射事实）且激活 provider 是
+  `model_providers` 定义的自定义供应商时，原生
   `model/list` 的回退结果（`models_cache.json` 磁盘缓存、内建 presets）不是可信
   目录事实，不得作为该 provider 的可选模型展示：域层按空模型列表构建目录——
   `groups` 只含激活 provider 的空目录组，`configuredSelection` /

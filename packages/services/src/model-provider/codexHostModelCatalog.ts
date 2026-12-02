@@ -110,8 +110,11 @@ export function buildCodexHostModelCatalog(
   // 根因：目录未配置时 model/list 回退到 models_cache.json 磁盘缓存或内建 presets，
   // 它们不是可信目录事实；挂到自定义 provider 名下会形成「可用但错误」的模型列表
   // （2026-12-02 用户案例：删除 config.toml 后经 UI 重建、目录 key 缺失）。
+  // 映射非空即存在可信 catalog 事实（生产环境目录未配置时 catalog/read 必返回空映射），
+  // 此时不抑制，保持既有分组语义。
   const fallbackModelsSuppressed =
     readNonEmptyString(config.model_catalog_json) === undefined &&
+    (providerMap === undefined || providerMap.size === 0) &&
     providerId !== "openai" &&
     Object.prototype.hasOwnProperty.call(readProviderTable(config), providerId);
   const models = fallbackModelsSuppressed ? [] : rawModels.filter((model) => !model.hidden);
