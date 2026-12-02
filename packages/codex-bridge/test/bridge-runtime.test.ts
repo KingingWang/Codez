@@ -13,6 +13,7 @@ import {
   routedTopicWireFrameSchema,
   conversationSnapshotSchema,
   sessionsIndexSnapshotSchema,
+  codexConversationHistoryRunsResultSchema,
   type RoutedTopicWireFrame,
 } from "@codez/shared/codez-protocol-v4";
 import { BridgeRuntime } from "../src/bridge-runtime.js";
@@ -20,6 +21,7 @@ import type { CodexProcess, CodexNotification, CodexServerRequest } from "../src
 import { CodexRpcError, CodexTransportError } from "../src/rpc-errors.js";
 import { threadFixture } from "./projection-fixtures.test.js";
 import type { QuestionAutoResolutionOptions } from "../src/interaction-auto-resolution.js";
+import { SELECTION_SIDE_CHAT_THREAD_SOURCE } from "../src/selection-side-chat.js";
 // Adapter acceptance 4/7/9: runtime → native admission → ACK → post-response initial.
 // Scope regressions use fake RPCs; rejection must happen before native execution.
 const cwd = "/workspace",
@@ -178,6 +180,50 @@ async function fixture(
     closeCount: () => closeCount,
   };
 }
+
+test("historyRuns hydrates inherited items on demand without charging first V4 subscription", async (t) => {
+  const h = await fixture(t);
+  const original = structuredClone(h.authority.thread);
+  original.turns[0]!.items.push({
+    id: "inherited-tool",
+    type: "commandExecution",
+    command: "synthetic history command",
+    cwd,
+    status: "completed",
+    aggregatedOutput: "synthetic inherited result",
+  });
+  h.authority.thread = {
+    ...original,
+    threadSource: SELECTION_SIDE_CHAT_THREAD_SOURCE,
+    forkedFromId: "parent-thread",
+    turns: original.turns.map((turn) => ({ ...turn, itemsView: "notLoaded", items: [] })),
+  };
+  h.handlers["thread/turns/list"] = () => ({
+    data: h.authority.thread.turns,
+    nextCursor: null,
+  });
+  h.handlers["thread/items/list"] = (params) => ({
+    data: original.turns
+      .find((turn) => turn.id === params.turnId)!
+      .items.map((item) => ({ turnId: params.turnId, item })),
+    nextCursor: null,
+  });
+  const subscribed = await h.runtime.request(
+    V4_METHODS.conversationSubscribe,
+    subscribe("conversation/thread-1"),
+  );
+  await subscribed.afterResponse!();
+  assert.equal(h.calls.filter((call) => call.method === "thread/items/list").length, 0);
+  const result = await h.runtime.request(V4_METHODS.codexConversationHistoryRuns, {
+    sessionId: original.id,
+  });
+  const history = codexConversationHistoryRunsResultSchema.parse(result.result);
+  assert.equal(history.runs[0]?.turnId, original.turns[0]!.id);
+  assert.ok(history.runs[0]?.toolChain.some((tool) => tool.itemId === "inherited-tool"));
+  assert.equal(h.calls.filter((call) => call.method === "thread/items/list").length, 1);
+  await h.runtime.request(V4_METHODS.codexConversationHistoryRuns, { sessionId: original.id });
+  assert.equal(h.calls.filter((call) => call.method === "thread/items/list").length, 1);
+});
 
 test("归档删除三个协议使用管理面载体，不落到 unsupported 或载体 scope 校验（#38）", async (t) => {
   const h = await fixture(t);

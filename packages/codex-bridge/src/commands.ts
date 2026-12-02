@@ -66,6 +66,8 @@ export interface CommandContext {
   providerKeyGate?: CodexProviderKeyGate;
   onContinueRejected?: (diagnostic: BridgeStateDiagnostic) => void;
   onSubagentStopFallback?: (diagnostic: BridgeStateDiagnostic) => void;
+  /** 辅助对话创建阶段的安全聚合诊断；缺省时不记录，回调抛错也不影响 ACK。 */
+  onSideChatCreation?: (diagnostic: BridgeStateDiagnostic) => void;
   observations?: CommandObservations;
 }
 

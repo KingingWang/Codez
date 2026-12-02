@@ -1,5 +1,6 @@
 import {
   commandPayloadSchemas,
+  localTtftNow,
   type CommandEnvelope,
   type CommandResult,
 } from "@codez/shared/codez-protocol-v4";
@@ -9,23 +10,40 @@ import {
   decorateNativeThread,
   nativeInput,
   projectThreadMode,
+  rememberThreadMode,
   selectionOverrides,
   type ResolveAttachments,
 } from "./command-input.js";
-import { object, string } from "./json.js";
+import { string } from "./json.js";
 import {
   SELECTION_SIDE_CHAT_THREAD_SOURCE,
-  resolveSelectionSideChatBoundary,
+  selectionSideChatOwnTurns,
   withSelectionSideChatBoundary,
 } from "./selection-side-chat.js";
+import { hydrateSideChatHistory, readSideChatMetadata } from "./side-chat-history.js";
 import type { CodexProviderKeyGate } from "./provider-key-gate.js";
-import { paginateNativeRows } from "./native-paging.js";
+import { emitBridgeStateDiagnostic, type BridgeStateDiagnostic } from "./diagnostics.js";
 
 export interface SelectionSideSessionContext {
   rpc: CodexRpcPort;
   store: ThreadStateStore;
   attachments?: ResolveAttachments;
   providerKeyGate?: CodexProviderKeyGate;
+  /** 创建阶段的安全聚合诊断（stderr 闭合字段）；诊断失败不影响 ACK。 */
+  onSideChatCreation?: (diagnostic: BridgeStateDiagnostic) => void;
+}
+
+/** 一次创建的安全聚合度量：只有耗时、页数与轮数计数，没有正文、参数、路径或凭据。 */
+interface SideChatCreationMetrics {
+  forkMs: number;
+  /** 元数据分页、父子求交与自有正文补齐的总耗时。 */
+  metadataMs: number;
+  registrationMs: number;
+  firstInputMs: number;
+  /** child 历史分页总数，含 full 降级分页；不含父分页或定向 item 补齐。 */
+  metadataPages: number;
+  inheritedTurns: number;
+  ownTurns: number;
 }
 
 /**
@@ -37,10 +55,48 @@ export async function createSelectionSideSession(
   command: CommandEnvelope,
   context: SelectionSideSessionContext,
 ): Promise<CommandResult> {
+  const startedAt = localTtftNow();
+  // 度量对象在失败路径上同样保留已完成的阶段，便于定位卡在哪一步。
+  const metrics: SideChatCreationMetrics = {
+    forkMs: 0,
+    metadataMs: 0,
+    registrationMs: 0,
+    firstInputMs: 0,
+    metadataPages: 0,
+    inheritedTurns: 0,
+    ownTurns: 0,
+  };
+  let outcome: "accepted" | "failed" = "failed";
+  try {
+    const result = await executeSelectionSideSession(command, context, metrics);
+    outcome = "accepted";
+    return result;
+  } finally {
+    // 这里的耗时只覆盖创建命令自身的阶段：不含 CommandRouter.admit 中父线程 ensure 的等待，
+    // 也不代表 Renderer「点击到可输入」的端到端时延（那由 Host/E2E 侧测量）。
+    emitBridgeStateDiagnostic(context.onSideChatCreation, {
+      kind: "sideChatCreation",
+      outcome,
+      ...metrics,
+      totalMs: Math.max(0, localTtftNow() - startedAt),
+    });
+  }
+}
+
+async function executeSelectionSideSession(
+  command: CommandEnvelope,
+  context: SelectionSideSessionContext,
+  metrics: SideChatCreationMetrics,
+): Promise<CommandResult> {
   const { rpc, store, attachments } = context;
   const p = commandPayloadSchemas.createSelectionSideSession.parse(command.payload);
   const parentId = string(command.sessionId, "sessionId");
-  const parentThread = store.get(parentId)?.thread;
+  // 只认已完整加载的父线程：未 loaded 的父投影可能缺运行期覆写，不能当作继承事实。
+  const parentThread = store.getLoaded(parentId)?.thread;
+  const forkStartedAt = localTtftNow();
+  // fork 是有副作用的创建命令，只执行一次；excludeTurns 只省略回包、不截断继承历史。
+  // 原因：完整历史超过 bridge 的 32 MiB 单帧限制时，缺省 fork 回包会被丢弃，
+  // 但原生 child 可能已经创建，重发会生成重复 child。
   const forked = decorateNativeThread(
     await rpc.request("thread/fork", {
       threadId: parentId,
@@ -48,25 +104,33 @@ export async function createSelectionSideSession(
       excludeTurns: true,
     }),
   );
-  // 修复原因：缺省 fork 把完整继承历史放进单帧，长会话超过 32 MiB 后响应被丢弃，
-  // 但原生 child 可能已经创建，重发会生成重复 child。excludeTurns 只省略回包、不截断历史；
-  // 复用已有只读分页入口（缩页及单 turn 的 items 补全），完整恢复后再注册投影缓存。
-  forked.turns = await paginateNativeRows(
+  metrics.forkMs = localTtftNow() - forkStartedAt;
+  const childId = string(forked.id);
+  const metadataStartedAt = localTtftNow();
+  // 根因：过去 full 分页重复搬运 UI 不显示的继承正文。
+  // 依据：原生拥有完整历史；store 按真实父子 turn ID 求交后，仅补齐自有正文。
+  const assertAvailable = () => {
+    if (store.isDeleted(childId)) throw new Error("Thread was deleted; refresh the session list");
+  };
+  const history = await hydrateSideChatHistory({
     rpc,
-    "thread/turns/list",
-    { threadId: string(forked.id), sortDirection: "asc", itemsView: "full" },
-    "history",
-  );
-  // 修复原因：
-  // 1) 父会话在运行中或跨 provider 切换模型后，store 中的 parentThread 已记录最新生效的
-  //    model / modelProvider / reasoningEffort / collaborationMode 及权限档位，而原生
-  //    thread/fork 响应可能缺失这些运行期覆写（或回退到创建期默认 provider），导致辅助对话
-  //    打开后丢失主会话的模型、思考等级和模式；
-  // 2) 过去在 markStarted 后无条件调用 reloadAfterHistoryChange，会额外串行发起
-  //    thread/read + thread/resume + thread/turns/list(child) + thread/turns/list(parent) + thread/queue/list
-  //    5 次原生 RPC，造成本地和远程打开辅助对话明显卡顿。
-  // 修复依据：合并已加载父线程的生效配置，在分页补齐 child turns 后直接用父线程内存 turns
-  // 建立继承裁剪集合，省去冗余冷加载。
+    threadId: childId,
+    assertAvailable,
+    metadata: await readSideChatMetadata({
+      rpc,
+      threadId: childId,
+      resolveBoundary: (childTurns) => store.sideChatBoundary(forked, childTurns),
+      assertAvailable,
+    }),
+  });
+  metrics.metadataPages = history.pages;
+  const sideChat = history.sideChat;
+  const ownTurns = selectionSideChatOwnTurns(history.turns, sideChat);
+  metrics.ownTurns = ownTurns.length;
+  // fail-open（父不可读）时没有任何轮被证明继承，计数如实为 0，不猜测隐藏。
+  metrics.inheritedTurns = history.turns.length - ownTurns.length;
+  // 根因：fork 响应可能缺运行期配置覆写，重新冷加载又引入冗余 read/resume/queue RPC。
+  // 依据：合并已加载父线程的生效配置，与上面的历史边界一起原子安装，不再重新冷加载。
   const inheritedThread: Record<string, unknown> = {
     ...(typeof parentThread?.model === "string" && parentThread.model
       ? { model: parentThread.model }
@@ -109,17 +173,18 @@ export async function createSelectionSideSession(
         ? { collaborationMode: parentThread.collaborationMode }
         : {}),
   };
-  const childId = string(object(inheritedThread).id);
-  const childState = store.markStarted(inheritedThread);
-  if (parentThread) {
-    store.rememberMode(childId, projectThreadMode(parentThread));
-  }
-  childState.sideChat = await resolveSelectionSideChatBoundary(
-    rpc,
-    childState.thread,
-    parentThread && Array.isArray(parentThread.turns) ? parentThread.turns : undefined,
-  );
+  inheritedThread.turns = history.turns;
+  // 记住的权限档位必须在登记前写入：安装是一次性可见的，发布后不再补改字段。
+  if (parentThread) rememberThreadMode(inheritedThread, projectThreadMode(parentThread));
+  metrics.metadataMs = localTtftNow() - metadataStartedAt;
+  const registrationStartedAt = localTtftNow();
+  // 修复原因：过去先 markStarted（已 loaded 且已发布变更）再 await 求交补 sideChat，
+  // 中间态里继承轮既可见又没有裁剪边界，订阅者可能投影出继承历史或对元数据轮 fatal。
+  // 修复依据：thread、边界与 loaded 由 store 原子登记后才发布（installLoadedThread）。
+  const childState = store.installLoadedThread(childId, inheritedThread, { sideChat });
+  metrics.registrationMs = localTtftNow() - registrationStartedAt;
   if (!p.firstInput) return { type: "createSelectionSideSession", sessionId: childId };
+  const firstInputStartedAt = localTtftNow();
   const childInput = await nativeInput(
     withSelectionSideChatBoundary(p.firstInput.text),
     undefined,
@@ -149,6 +214,7 @@ export async function createSelectionSideSession(
     });
   }
   store.acceptTurnResponse(childId, started);
+  metrics.firstInputMs = localTtftNow() - firstInputStartedAt;
   return {
     type: "createSelectionSideSession",
     sessionId: childId,

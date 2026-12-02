@@ -11,6 +11,18 @@ export interface CodexBridgeRpcTimeoutDiagnostic {
 
 export type CodexBridgeStateDiagnostic =
   | {
+      kind: "sideChatCreation";
+      outcome: "accepted" | "failed";
+      forkMs: number;
+      metadataMs: number;
+      registrationMs: number;
+      firstInputMs: number;
+      totalMs: number;
+      metadataPages: number;
+      inheritedTurns: number;
+      ownTurns: number;
+    }
+  | {
       kind: "nativeFirstOutput";
       instanceId: string;
       observationId: string;
@@ -114,10 +126,32 @@ const NATIVE_FIRST_OUTPUT = new RegExp(
 const TELEMETRY_DROPPED = new RegExp(
   `${STATE_PREFIX}conversationTelemetryDropped; reason=(capacity|invalid|transport); count=${STATE_NUMBER}(?![\\s\\S])`,
 );
+const CREATION_MS = "(\\d{1,10})";
+const SIDE_CHAT_CREATION = new RegExp(
+  `${STATE_PREFIX}sideChatCreation; outcome=(accepted|failed); forkMs=${CREATION_MS}; metadataMs=${CREATION_MS}; registrationMs=${CREATION_MS}; firstInputMs=${CREATION_MS}; totalMs=${CREATION_MS}; metadataPages=${STATE_NUMBER}; inheritedTurns=${STATE_NUMBER}; ownTurns=${STATE_NUMBER}(?![\\s\\S])`,
+);
 
 export function parseCodexBridgeStateDiagnostic(
   line: string,
 ): CodexBridgeStateDiagnostic | undefined {
+  const creation = SIDE_CHAT_CREATION.exec(line);
+  if (creation) {
+    const values = creation.slice(2).map(Number);
+    // 原因：远端 stderr 默认不落盘；只提升闭合的创建计时，拒绝不安全计数和任意正文。
+    if (!values.every((value) => Number.isSafeInteger(value) && value >= 0)) return undefined;
+    return {
+      kind: "sideChatCreation",
+      outcome: creation[1] as "accepted" | "failed",
+      forkMs: values[0]!,
+      metadataMs: values[1]!,
+      registrationMs: values[2]!,
+      firstInputMs: values[3]!,
+      totalMs: values[4]!,
+      metadataPages: values[5]!,
+      inheritedTurns: values[6]!,
+      ownTurns: values[7]!,
+    };
+  }
   const output = NATIVE_FIRST_OUTPUT.exec(line);
   if (output) {
     const durationMs = output[8] === "none" ? undefined : Number(output[8]);

@@ -383,6 +383,15 @@ pnpm --filter @codez/desktop test:e2e -- --spec './test/e2e/conversation-session
   tab 列表或 active 目标。
 - stable tab key 使用 `workspaceKey + parentSessionId + childSessionId`。固定入口每次完成点击都创建
   新 child；同一点击在命令 pending 期间合并，失败不留下空 tab。
+- 创建开始即由既有 pending creation registry 发布状态；右侧可见时就近显示本地化
+  “正在创建辅助对话…”，右侧收起时由父会话 Composer 承载反馈，同一父作用域不重复显示。
+  不提前制造 session/tab 编号或可输入草稿，已有标签和草稿不变。
+  成功后才登记真实 child 标签，并沿现有 snapshot/runtime 就绪门禁开放输入。
+- 请求开始时固定父会话、workspace identity、remoteSessionId 和显示意图。等待中切任务、
+  切 workspace、主动切标签或收起面板后，迟到结果只登记原作用域，不抢焦点或再次展开。
+  失败移除 pending 并显示错误；不自动重发非幂等创建，不为反馈增加 Host 队列。
+- Codex 辅助对话缓存允许已证明隐藏的继承轮只保留元数据；自有正文完整。模型上下文仍由
+  原生完整历史提供。父计划进度不作为辅助自身执行进度，Plan 模式及模型/权限继承不变。
 - 同父辅助 tab 以本地化“辅助对话 N”命名；`N` 从当前父任务已使用的正整数中取最小可用值，
   关闭后允许复用编号，tab identity 始终以 childSessionId 为准。
 - 新引用保留目标 child 的问题草稿；完全重复只激活目标 tab，不新增 chip。兄弟 child 的草稿、

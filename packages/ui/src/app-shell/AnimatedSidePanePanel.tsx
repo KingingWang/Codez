@@ -58,6 +58,7 @@ import { SidePaneTabOverview } from "@/app-shell/SidePaneTabOverview.js";
 import { SubagentSessionSidePane } from "@/app-shell/SubagentSessionSidePane.js";
 import { SubagentDirectorySidePane } from "@/app-shell/SubagentDirectorySidePane.js";
 import { SelectionSideChatPane } from "@/app-shell/SelectionSideChatPane.js";
+import { SelectionSideChatCreationNotice } from "@/app-shell/SelectionSideChatCreationNotice.js";
 import { BackgroundBashOutputSidePane } from "@/app-shell/BackgroundBashOutputSidePane.js";
 import { PlanDetailSidePane } from "@/app-shell/PlanDetailSidePane.js";
 import {
@@ -1146,6 +1147,16 @@ export function AnimatedSidePanePanel({
                   data-side-pane-content-slot=""
                   className={cn("relative min-h-0 flex-1 isolate", mobileOverlay && "min-w-0")}
                 >
+                  {/* 创建在途反馈只读 pending registry，不新增 tab/session/草稿；
+                      作用域是当前面板的 workspace + active 父任务。面板不可见（收起、
+                      手机覆盖层、完整视图对话面）时让位给 composer 作用域那一份。 */}
+                  <SelectionSideChatCreationNotice
+                    workspaceKey={workspaceKey}
+                    parentSessionId={activeTaskId}
+                    surfaceVisible={
+                      isVisible && !mobileOverlay && fullView?.surface !== "conversation"
+                    }
+                  />
                   {fullView && !hasVisibleTabs ? (
                     <div className="absolute inset-0 z-10">{openTabLauncher}</div>
                   ) : null}

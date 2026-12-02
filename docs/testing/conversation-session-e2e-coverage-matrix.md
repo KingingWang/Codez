@@ -3955,6 +3955,157 @@ partial/planned 行已经验收。`conversation-session-ssh-remote-p0.test.ts`
 | SSC41 | pending         | `conversation-session-selection-side-chat.test.ts`                                                                                                                   | 辅助 controlled-stream 输出中框选；Esc 只关浮层不停止；输出中保存注释                                                                                     |
 | SSC42 | pending         | `conversation-session-selection-side-chat.test.ts`                                                                                                                   | 收起再展开侧栏不自动回焦辅助输入框                                                                                                                        |
 
+### SSC43–SSC50：创建性能与即时反馈
+
+规格：`specs/codex-selection-side-chat.md`；交互候选的 canonical target 为
+`conversation-session/branching/conversation-session-side-chat-creation-performance.test.ts`，
+当前文件必须保留 `manual-review/pending`。bridge 测试只证明对应协议/缓存规则，
+不得替代原生上下文、Desktop/Web 交互或 SSH 证据。
+
+2026-12-02 用户确认 SSH 代表验收延期：当前开源 checkout 缺少对应 target/harness，
+Docker daemon 不可达且未配置合成 SSH 凭据。在其余测试全部通过后允许推送；
+SSH 仍为未执行项，不以本地或 identity 回归替代，不转正候选或进行 Docker 准入。
+待具备隔离环境再补跑 SSH 冷恢复或同路径异远端代表。
+
+2026-12-02 本地 Linux Native 0.163.0 回放：
+`packages/desktop/.e2e-artifacts/desktop-e2e-20261202-005704-117`，SSC44/48/49 **3/3 通过**。
+SSC44 的首次可见反馈为 50.3 ms；重复点击在途仅一条创建命令，完成后再次点击产生第二个
+真实 child，子对话自有首发收到回放回复；命令次数不独立等同于 Native fork 次数。
+SSC48 验证错误可见、pending 收口与无自动重建；SSC49 验证切任务后迟到结果不抢焦点、
+不展开面板，切回后也不恢复旧请求的自动激活权。仍保留 pending，不转正或进行 Docker 准入。
+
+2026-12-02 SSC44 采样补充（**已运行、4/4 通过**）：catalog 的 SSC44 要求首次可见反馈
+≥10 次受控 UI 采样并报告 P50/P95（最近秩法、不插值，n=10 时 P95 即本轮最差样本）≤200ms。
+最终 4-case 运行 `packages/desktop/.e2e-artifacts/desktop-e2e-20261202-021025-510`
+（exit code 0、pass rate 100.0%、first-time pass 100.0%、0 flaky、0 infra failure、162777 ms）
+中 SSC44 / SSC48 / SSC49 / SSC44 采样四条 `test-results.ndjson` 记录均为 `passed`。
+采样证据独立成 `ssc44-feedback-samples-evidence.json`（与三个正式用例各自的
+`*-creation-evidence.json` 同目录并存、互不覆盖）：`runtime="codex"`、`budgetMs=200`、
+`sampleCount=10`，**P50 62.1 ms / P95 76.7 ms / max 76.7 ms**，min 47.6 ms、mean 63.36 ms，
+升序 10 值为 47.6 / 51 / 59.1 / 60 / 62.1 / 66.5 / 69.8 / 70 / 70.8 / 76.7；P95 == max 正是
+n=10 最近秩法不插值的预期结果，不是平滑后的数值。10 个样本 `ackStatus` 全为 `accepted`，
+10 个 child 会话 id 互不相同，边界 `createCommands=10`、`acceptedResults=10`（40 条事件），
+即每轮都是完整真实闭环（hold → 真实固定入口点击并测可见 paint → release → 真实 ACK accepted →
+pending 收口 → child composer 可编辑）。计时口径与 SSC44 主用例一致（renderer
+`performance.now`：真实固定入口 click → 首个 `checkVisibility` + 非零绘制尺寸的可见 pending
+标记 → 两帧 rAF；WebDriver 往返不计入）。同一运行里 SSC44 主用例的单次样本为 69.3 ms、
+在途 `create-command` 1 条、最终 2 条、2 个真实 child tab；`005704` 的 50.3 ms 单样本是前一次
+运行的记录，保留不删，但不能代替本次的分位结论。
+该采样在小 case-local 规模下只测 UI 层反馈，不替代 SSC43 的 1/32/128 MiB 原生大历史分段计时，
+也不据此宣称 Native 复制提速；候选仍保留 pending，不转正、不进行 Docker 准入；非桌面平台、
+整机冷重开的双 delivery 快照与 SSH 证据依旧未执行，不因本段通过而记为已覆盖。
+
+测试前置的失败记录保留：`desktop-e2e-20261202-003725-065` 中多个 workspace 在冷 HOME
+并发初始化 Native，出现 `remove existing system skills dir: Directory not empty` 并退出；
+同一二进制串行 `initialize` / `skills/list` 后的上述最终运行没有该退出。夹具只串行化
+初始化，不改产品。原生 marker 的源码判定和跨进程锁机制未取得源码证据，不能由二进制
+字面量推断“没有锁”；生产并发首启的底层问题未修，也不归因于本次辅助对话改动。
+另两类失败属于候选准备：新窗口默认进入 conversation workspace、收起面板仍保留 DOM；
+现分别使用真实项目导航与实际可见性检查。Native 回放响应缺少 `total_tokens` 的失败已由
+严格 usage/完整 assistant item 工程回归锁定，未放宽产品解析。
+
+Bridge 的 event-loop-lag 探针采用独立进程运行协议，不推广为功能测试的失败绕行：
+同 Node 24.14.0 交替执行完整 usage 文件时，baseline 为 P/F/P（67.8 ms），
+candidate 为 P/P/F（74.9 ms）；精确冷查询探针的两臂各三次均通过。
+其导入闭包源码与工具链版本相同，具体 GC、缓存或 worker 干扰机制未确认。
+原始记录保留在 `.omx/artifacts/side-chat-usage-lag/`；默认全套曾出现
+916 通过、1 失败、5 跳过，不能改写为通过。
+按文件隔离的 Node runner 不代表同文件内的探针与其他 fixture、模块缓存互相隔离。
+验收时完整执行其余用例，再在同环境独立进程执行该探针，核对总数仍为 922
+（含既有 5 跳过）；预算 60 ms、断言、源码均不变。最终修改后须重新执行两个入口，
+不得引用旧的单探针通过结果。运行目录为 `packages/codex-bridge`：
+
+```sh
+node --import tsx --test --test-concurrency=1 --test-skip-pattern '冷 usage 查询期间' test/*.test.ts
+node --import tsx --test --test-name-pattern '冷 usage 查询期间' test/codex-app-usage.test.ts
+```
+
+2026-12-02 最终两入口已按上述协议执行完毕（cleaner 之后、最终源码）：
+`/tmp/codez-side-chat-bridge-final-functional.log` 以 `--test-skip-pattern` 排除冷探针后
+`tests 921 / pass 916 / fail 0 / skipped 5`（既有跳过，133.5 s）；
+`/tmp/codez-side-chat-usage-final-isolated.log` 在同环境独立进程执行精确冷探针
+「冷 usage 查询期间 event-loop lag 有上限，SQLite 读取在 worker 线程完成」**1/1 通过**
+（445.1 ms；60 ms 预算、断言、源码均未改）。两入口合计仍为 922（含既有 5 跳过），与上文要求的
+总数一致。此前 `/tmp/codez-side-chat-bridge-isolated-functional-20261202.log` 的 922 整轮
+（917 通过）是负向 name-pattern 未真正过滤探针、冷用例实际也执行了的结果，不是「921+1」的
+替代口径；更早的 916 通过/1 失败与 60.3/70.9 ms 超预算记录一并保留，不改写为通过。
+bridge 与 Host 诊断绿只证明协议/缓存与有界诊断合同，**不替代整机冷重开的双 delivery 快照
+（`desktop-continuous` 与 `web-remote-replayable`）或 SSH 冷恢复证据**。
+
+2026-12-02 最终门禁：root `pnpm typecheck`（`/tmp/codez-side-chat-typecheck-final.log`，
+0 条 `error TS`）、`tsconfig.e2e.json` 类型检查与 `e2e:fixture:check` 均绿；Host 诊断回归
+`/tmp/codez-side-chat-host-diagnostics-final.log` **10/10 通过**（只接受有界聚合字段，
+无路径/正文/凭据，原生 stderr 摘要为闭合字段）；最终 Desktop/bridge 构建成功
+（`/tmp/codez-side-chat-bridge-build-final.log`），`packages/codex-bridge/dist/bridge.cjs`
+sha256 仍为 `61da929022a19f0f96e30ee67c42d863018608fded2f320ef08312d0db8926c3`。
+
+2026-12-02 SSC45 窄代表（`.omx/artifacts/side-chat-native-perf/candidate-active.json`，
+经冻结 production Store/CommandRouter，`candidateOnlyApi=true`、`candidateCodeNotUsed=false`）：
+构建清单 `candidate-active-final-build.json`（`mode=candidate-active-final`、gitHead
+`519d2455066b09770d21aabac5817947f3b249fc`、native tag `codex-20261020-001405`、
+`nativePackageIntegrityVerified=true`、Node v24.14.0、源码 370 项/bundle 474 项、
+`bridgeSourceDiff` 12 文件 575+/146−）与运行时 bundle sha256
+`ab80b7c75e55b1f107c51e705b46605ec7f73fc8db5b22b3f999453902f7d4d4`、源码快照 `2bee359c…`
+三方一致，pinned native `codex-cli 0.163.0`。实测 `forkCalls=1`、`creationProjectionRows=0`、
+`inheritedFullReads=0`、`firstSendBoundaryCalls=1`、`firstSendProviderBoundaryCount=1`；
+父 `status.type` 在 fork 前、fork 后、child 首发后三次均为 `active`，turns 恒为 1，
+queueIds 恒为同一条 `01a23482-a618-7b23-984d-5c8e93db4370`；`parentResponseStillHeld=true`
+且 `releaseWasAutomatic=false`。观察到的 provider 请求共 2 条：`childOwn=true` 恰 1 条且
+`boundaryCount=1`，另一条为 `parentHold=true`、`boundaryCount=0` 的父请求——「provider 1」
+指 child 自有首发这一条，不是总请求数。hidden 集 `hiddenTurnIdCount=1`、
+`parentSeedTurnIdCount=1`、`unknownHiddenIds=[]`；自有轮 `rowCount=3`、`rowTurnIdCount=1`、
+`ownTurnIdCount=1`、`hiddenOwnOverlap=[]`、`missingOwnTurnIds=[]`，即自有轮未被 ID 边界误隐藏
+且确实出现在投影 rows 中；`creationDiagnostics` 恰 1 条。离线合同复核 `summarizeNarrowContract`
+返回 `passed=true`、`failures=[]`。原有 40 样本证据未被覆盖（`baseline-samples.jsonl`、
+`candidate-cold.json`、`candidate-build.json` 时间戳仍为 12-01 22:50 / 12-02 02:18 / 02:05）。
+
+该窄代表的 scope 边界，不得越界记账：held-SSE / `parent-interaction-still-held` /
+`observation-precedes-watchdog` 只证明父的 held 交互与 SSE 流未被创建/首发扰动，
+**不是 permission 门禁或 Goal 语义的证据**，不得据此宣称权限、Goal 或 Plan 模式继承已验证；
+它走冻结 production Router/Store 的公开 API 面，**不是整机 Desktop UI**，不替代正式四 profile
+采样与 matched many-small 实验；`forkMs` 等计时**不是 click-to-editable 延迟结论**，本段不引用
+其数值作为速度验收；synthetic provider 只证明继承事实进入模型输入，不证明真实 LLM 回答质量；
+未给 production Router/Store 增加测试专用分支或私有 seam。
+
+UI 计时 lane 的父就绪门禁已改为 gate v2（点击前、计时外，两臂逐字同协议）：R1 父
+runtime 状态沿标准 helper 的 `canStop ? streaming : (status ?? idle)` 语义，
+结果属于 `{ready,completed,idle}` 且 `bridgeError=null` 且
+`canStop=false`；R2 父 pane `[data-testid^="v4-row"]` ≥1；R3 父 composer `contenteditable=true`
++ `checkVisibility` + 非零绘制。gate 超时 180s 记 `failed(stage=parent-ready)`，不点击、不烧
+测量窗口。根因（root stderr 核定）：32 MiB 单 assistant item 文本 1,048,901 B（128 MiB 同构）
+超过 V4 row cap 262,144，父快照行构建失败 → 父 store connect failed；**产品 cap 不改**。
+因此 v1 cohort（`smoke*`/`formal-baseline*`/`formal-candidate*`，无 `gateVersion`）经 root 核定
+为 invalid-parent-ready/early-click 观察列，分列保留、不进入正式对比；正式四 cell 全部改用 v2
+全新 run-id 与派生 chunk 夹具（>128KiB 的 assistant message 拆 ≤131,072 B codepoint-safe
+chunk，逐 item 与全局拼接 sha256 相等，总字节/turn 数/turn ids 不变，ordinal 单调，不截断历史）。
+2026-12-02 formal3 全量重跑已结束：四格各 10 次，**40/40 成功、0 timeout、0 failed**。
+四个 run ID 为 `formal3-baseline-32mib` / `formal3-baseline-128mib` /
+`formal3-candidate-32mib` / `formal3-candidate-128mib`，仅汇总这四格，不拼 formal2 或 v1。
+32 MiB 点击到可输入 P50 **2662.2 → 1160.5 ms（降低 56.4%）**，P95 4021.9 → 3345.6 ms；
+128 MiB P50 **6966.5 → 2315.4 ms（降低 66.8%）**，P95 10040.3 → 3089.1 ms。
+最近秩法、不插值；每格 n=10，P95 为最差样本。两档均达到 ≥50% 中位改善目标，
+不承诺极端尾延迟已解决或父冷恢复时也有同等表现。
+40/40 点击前父真实 rows/可编辑/身份门禁通过、路径重写完整性证明通过；
+40/40 单条 accepted ACK、child 初始 rows=0 且可编辑、无页面错误；
+四格构建 hash 前后都稳定，candidate 20/20 各一条成功聚合诊断。
+同档两臂派生 fixture SHA 相同，Node 24.14.0 / Native 0.163.0 / Electron 44.7.0，
+单一独占连续窗口、同文件系统 device 2082、每次独立 HOME。
+完整数字、原始顺序值、hash 与边界见
+[性能验收报告](side-chat-creation-performance-20261202.md)，本地原始产物在
+`.omx/artifacts/side-chat-ui-latency/`。本段 UI 证据只覆盖 32/128 MiB 父已就绪创建，
+不扩大 SSH、权限/Goal、整机冷重开双 delivery 或人工转正/Docker 准入的覆盖状态。
+
+| ID | 状态 | 计划证据 | 未执行边界 |
+| --- | --- | --- | --- |
+| SSC43 | partial | formal3 UI 四格各 10 次：32 MiB P50 降低 56.4%、128 MiB 降低 66.8%，40/40 成功；[性能验收报告](side-chat-creation-performance-20261202.md) + bridge 大历史回归 + Native 原始完整性证据 | UI 只覆盖父已真实就绪的 32/128 MiB；1 MiB/大量小轮次 UI 与 SSH 未执行，其他 Native 时延证据不替代 UI；不宣称普遍尾延迟解决 |
+| SSC44 | covered | `desktop-e2e-20261202-021025-510` 4/4 通过，其中 `ssc44-feedback-samples-evidence.json` 10 样本 **P50 62.1 ms / P95 76.7 ms / max 76.7 ms**（budget 200 ms、runtime codex、最近秩不插值）；`ssc44-creation-evidence.json` 单次 69.3 ms、在途 1 条创建命令、最终 2 个真实 child；前一次 `desktop-e2e-20261202-005704-117`（单样本 50.3 ms）保留为历史记录；Native fork 次数另由原生 lane 验证 | 本地 ≤200ms 首次可见反馈含 ≥10 次采样 P50/P95、重复点击合并、完成后新建与真实首发均通过；非桌面平台、整机冷重开双 delivery 与 SSH 未执行；小 case-local 规模不作 Native 大历史提速结论；候选仍 pending，未转正、未 Docker 准入 |
+| SSC45 | partial | candidate-active 窄代表 `candidate-active.json` + `candidate-active-final-build.json`（冻结 production Router/Store，bundle `ab80b7c7…`，native 0.163.0，离线合同 `passed=true`）；native running-parent + bridge ID 求交回归 | 父 active/queue/held 交互不变、hidden 用真实父轮 ID、自有轮 3 rows/1 turn 未误隐藏、1 fork/boundary 1/继承 full 0 已由窄代表证明；整机 Desktop UI 的父 active/queue 不变与正式四 profile 采样未执行；held-SSE 不作 permission/Goal 证据，`forkMs` 不作 click-to-editable |
+| SSC46 | planned | 实际 native provider 请求 capture + 首发 RPC 记录 | 原生继承唯一事实、首次/续发未执行 |
+| SSC47 | planned | bridge 冷恢复/回放 + 双 delivery 快照 | Desktop 冷重开与问答扫描边界待验证；SSH 冷重开经用户确认延期 |
+| SSC48 | partial | `desktop-e2e-20261202-021025-510` SSC48 复跑通过（`ssc48-creation-evidence.json`），前一次 `desktop-e2e-20261202-005704-117` 保留；bridge fault/ledger 回归 | 显式创建失败整机通过；环境断连与丢响应由 bridge 证据覆盖，不冒充整机 |
+| SSC49 | partial | `desktop-e2e-20261202-021025-510` SSC49 复跑通过（`ssc49-creation-evidence.json`），前一次 `desktop-e2e-20261202-005704-117` 保留；scoped pending/identity 回归 | 本地切换后焦点通过；同路径不同远端经用户确认延期，未执行 |
+| SSC50 | planned | legacy/historyRuns/index/row-target 回归 + 配置/计划 UI | 普通 fork/只读对照与配置实际请求未执行 |
+
 SSC37–SSC42 本地 Linux（xvfb）Electron 回放：`desktop-e2e-20261119-033343-705`，与既有 SSC01 用例同文件 2/2 通过；SSC41 的辅助对话用 controlled-stream 保持运行，Esc 后 3 秒内仍可停止且正文增长。用例保留 pending，未做人工转正或 Docker 准入；未在 macOS/Windows 实机运行。
 
 SSC34/35 本地 Electron controlled-stream 回放：`desktop-e2e-20261016-025954-533`，2/2 通过。

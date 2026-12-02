@@ -1472,6 +1472,9 @@ export class CodezAgentProcessManager {
           // 才能与桌面已应用帧的日志对照，且不把原生正文透传到生产日志。
           if (stateDiagnostic.kind === "snapshotPrepared")
             log("Codex conversation snapshot prepared", stateDiagnostic);
+          else if (stateDiagnostic.kind === "sideChatCreation")
+            // 修复依据：只在严格解析聚合字段后落生命周期日志，才能区分原生 fork 与准备耗时。
+            log("Codex auxiliary conversation creation completed", stateDiagnostic);
           else if (stateDiagnostic.kind === "nativeFirstOutput")
             // 小范围单进程计时只落 Host 日志，不冒充 Renderer TTFT 或进入会话快照。
             log("[ttft] Codex bridge native first output", stateDiagnostic);

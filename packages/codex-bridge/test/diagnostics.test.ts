@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { describeBridgeFailure, formatBridgeStateDiagnostic } from "../src/diagnostics.js";
+import {
+  describeBridgeFailure,
+  formatBridgeStateDiagnostic,
+  type BridgeStateDiagnostic,
+} from "../src/diagnostics.js";
 import { CodexRpcError, CodexTransportError } from "../src/rpc-errors.js";
 import { z } from "zod";
 
@@ -80,4 +84,56 @@ test("subagent stop fallback stderr 不包含原生错误正文或非法 ID", ()
     }),
     "Codex desktop bridge state: subagentStopFallback; sessionId=parent-1; childSessionId=none\n",
   );
+});
+
+test("辅助对话创建诊断只输出闭合 outcome 与有界非负聚合度量", () => {
+  // Host 侧（codexBridgeTitleDiagnostic）按同一字段顺序解析，格式变化必须同步两侧。
+  assert.equal(
+    formatBridgeStateDiagnostic({
+      kind: "sideChatCreation",
+      outcome: "accepted",
+      forkMs: 1234.4,
+      metadataMs: 56,
+      registrationMs: 7,
+      firstInputMs: 890,
+      totalMs: 2188,
+      metadataPages: 3,
+      inheritedTurns: 250,
+      ownTurns: 1,
+    }),
+    "Codex desktop bridge state: sideChatCreation; outcome=accepted; forkMs=1234; metadataMs=56; registrationMs=7; firstInputMs=890; totalMs=2188; metadataPages=3; inheritedTurns=250; ownTurns=1\n",
+  );
+  // 非法/越界值归零或截断；未知 outcome 收敛到 accepted，绝不输出自由文本。
+  const bounded = formatBridgeStateDiagnostic({
+    kind: "sideChatCreation",
+    outcome: "failed",
+    forkMs: Number.NaN,
+    metadataMs: -5,
+    registrationMs: Number.POSITIVE_INFINITY,
+    firstInputMs: 1.6,
+    totalMs: 99_999_999_999,
+    metadataPages: Number.MAX_SAFE_INTEGER,
+    inheritedTurns: 1e30,
+    ownTurns: 0,
+  });
+  assert.equal(
+    bounded,
+    "Codex desktop bridge state: sideChatCreation; outcome=failed; forkMs=0; metadataMs=0; registrationMs=0; firstInputMs=2; totalMs=9999999999; metadataPages=9007199254740991; inheritedTurns=0; ownTurns=0\n",
+  );
+  assert.doesNotMatch(bounded, /NaN|Infinity|e\+/);
+  // 不可信 outcome fail-closed：非法值不得把失败的创建伪造成 accepted。
+  const untrusted = formatBridgeStateDiagnostic({
+    kind: "sideChatCreation",
+    outcome: "accepted; leaked=/private/path",
+    forkMs: 1,
+    metadataMs: 1,
+    registrationMs: 1,
+    firstInputMs: 1,
+    totalMs: 1,
+    metadataPages: 1,
+    inheritedTurns: 1,
+    ownTurns: 1,
+  } as unknown as BridgeStateDiagnostic);
+  assert.match(untrusted, /^Codex desktop bridge state: sideChatCreation; outcome=failed; /);
+  assert.doesNotMatch(untrusted, /leaked|private|accepted/);
 });

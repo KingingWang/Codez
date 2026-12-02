@@ -3622,7 +3622,8 @@ protocol、projection、adapter 和 web tests 覆盖；本组不复制物理手�
 
 本组新增桌面 Electron 与桌面 Web 的时间线单行框选入口。引用与 Side Pane tab 属于 renderer
 临时状态；child conversation 由 CLI session/runtime 权威持有。每个窗口按
-`workspaceKey + parentSessionId` 最多复用一个 live `selection_side_chat` child。完整设计与剪枝见
+`workspaceKey + parentSessionId` 可保留多个 live `selection_side_chat` child；
+划词只复用当前激活的辅助 tab，固定入口完成后再次点击仍新建。完整设计与剪枝见
 [conversation-selection-side-chat.md](./ui/conversation-selection-side-chat.md)。
 
 ```text
@@ -3680,6 +3681,31 @@ explicit close / parent removal / sessionNotFound -> close child + remove tab
 | SSC40 | 辅助注释输入中                                                                                                | 点主对话输入框；主对话框选“在辅助对话中提问”         | sideChatCommentOutsideClick                        | 辅助输入丢弃；主对话引用照常进入当前激活辅助 tab                                                                                                                    | accepted |
 | SSC41 | 辅助对话流式输出中                                                                                            | 框选后按 Esc；再框选保存注释                         | sideChatSelectionWhileStreaming                    | Esc 只关浮层，辅助对话仍运行；输出中保存的注释进辅助 composer                                                                                                       | accepted |
 | SSC42 | 辅助 tab 激活                                                                                                 | 收起再展开侧栏                                       | sidePaneToggleKeepsFocus                           | 焦点不自动回到辅助输入框（不改侧栏焦点逻辑）                                                                                                                        | accepted |
+
+### SSC43–SSC50：辅助对话创建快路径（2026-12-01）
+
+用户已确认优化右侧 `+ → 辅助对话`，保留完整模型上下文并立即反馈。创建中不提供假会话草稿；
+辅助只展示自有计划进度，Plan 模式配置仍继承。native Codex 与 Renderer pending 状态所有者分离。
+
+| ID | 前置 | 动作 | 规则 | 断言及非 UI 证据 | Review |
+| --- | --- | --- | --- | --- | --- |
+| SSC43 | Codex 父历史为 1/32/128 MiB，child 无自有轮 | 右侧新建辅助 | inheritedMetadataOnlyCreation | 原生完整继承；fork 一次；bridge 仅读继承元数据，初始 rows/count=0；保留 RPC 记录、原生历史核验及十次分段计时 | accepted |
+| SSC44 | 创建 fork/metadata 请求受控 pending | 多次点固定入口，完成后再次点击；另按 ≥10 次受控采样重复整轮闭环 | creationPendingSingleOwner | pending 立即可见且无假 child/composer；在途只有一次 fork/一个真实 child；合并等待者只作一次显示裁决；完成后的新点击产生第二 child；RPC 与 UI 数量一致；首次可见反馈 ≥10 次受控 UI 采样，报告 P50/P95（最近秩法、不插值，n=10 时 P95 即最差样本）均 ≤200ms | accepted |
+| SSC45 | 父 turn 持续运行，fork 等待期间新增 turn | 创建并发送 child 问题 | inheritedBoundaryUsesRealIds | 父后续轮不误隐藏；child 自有轮完整；父 active turn、queue、交互和正文不变；原生请求/快照证据 | accepted |
+| SSC46 | 创建成功、继承历史含唯一合成事实 | child 首发及续发 | firstSendDoesNotHydrateInherited | 实际原生 provider 请求保留参考历史，边界指令一次；首发不请求 inherited full items；无父输入或重复 child；provider/RPC 证据 | accepted |
+| SSC47 | 空 child 或有自有正文，bridge 重启或 resume 回放 | 冷加载、首次订阅和重连 | visibleHistoryReadyBoundary | 自有轮 full、继承轮隐藏；生命周期和终态保留，继承 item/delta 不积累；空 child 不扫全问答 rollout；双 delivery 快照/RPC 证据 | accepted |
+| SSC48 | fork/metadata 失败、断连、丢失响应、重复游标 | 创建并等待结果 | creationFailureNeverReforks | 显式错误、pending 收口、无假标签；未知结果不自动重 fork/首发；原 ledger 和 RPC 次数证据 | accepted |
+| SSC49 | 同路径不同 workspace identity/remoteSessionId；固定入口重复点击或不同文字创建仍 pending | 切任务/workspace/标签或收起面板，可再切回/展开，再释放响应 | lateCreationPreservesUiIntent | child 只登记原父与原身份；每次创建意图独立且导航失效不可被切回恢复；当前焦点/active tab/面板显隐不被迟到结果改写；请求身份与 UI 证据 | accepted |
+| SSC50 | metadata child 与完整普通线程共存，父含计划进度 | 全量 legacy/historyRuns 查询、首发及对照普通 fork | explicitFullReadCompatibility | full query 按需完整；resident-only session/index/read 与 lineage 不补全；通用 session/read 的 index profile 保留完整消息身份后剥离重字段；V4 计划仅自有，模型/权限/Plan 模式继承；普通 fork/只读边界不变；RPC/响应与界面证据 | accepted |
+
+剪枝：不新增手机入口；local Desktop 与 SSH 各保留代表，continuous/replayable 只验证同 owner
+的快照边界，不做全平台笛卡尔积。父不可读时保持原完整加载、不裁剪的兼容路径，单列降级，
+不计快路径性能通过。父已 revert 的冷恢复 provenance 局限不在本次解决。
+新交互用例进入 branching/manual-review/pending，运行证据与人工转正独立记录；
+不恢复 App 业务单测。不能以反馈提前显示替代点击到可输入及首发计时。
+SSC44 的 ≥10 次采样在小 case-local 规模下只测 UI 层首次可见反馈（renderer 计时、可见性判定与
+两帧 rAF 口径见 E2E 开发工作流），不替代 SSC43 的 1/32/128 MiB 原生大历史分段计时，
+也不据此宣称 Native 复制提速；单次样本不足以支撑分位结论，未跑满采样前不得记为已覆盖。
 
 SSC22 的空态按 [Side Pane 默认新标签页](ui/side-pane-tabs.md) 验证：新 scope 自动补建一个启动页 tab，父辅助 tab 保留但不在 child scope 显示。不能把“没有内容 tab”断言成“tab strip 必须为空”。
 

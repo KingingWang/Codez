@@ -18,6 +18,20 @@ import { sameExecutionPath } from "./execution-path.js";
 import { isAbsolute } from "node:path";
 import { z } from "zod";
 
+const SUPPORTED_SESSION_METHODS = new Set([
+  "session/list",
+  "session/subagents",
+  "session/index/read",
+  "session/create",
+  "session/read",
+  "session/resume",
+  "session/messages",
+  "session/setModel",
+  "session/setThoughtLevel",
+  "session/setMode",
+  "session/close",
+]);
+
 /**
  * 线程已生效的模型选择 → 控制面视图 override。线程还没有模型事实（新线程水合前）
  * 时保持全局 config 视图；不能把空字符串/非字符串脏值当成选择下发。
@@ -43,6 +57,9 @@ export async function handleLegacySession(
   workspaceId: string,
   requestedWorkspacePath?: string,
 ): Promise<unknown> {
+  // 根因：不支持的生命周期探测过去先 ensure 冷线程，完整恢复历史后才返回 -32601。
+  // 能力拒绝先于任何恢复；不会改写会话，也不应为这类探测拉取继承正文。
+  if (!SUPPORTED_SESSION_METHODS.has(method)) unsupported(method);
   const p = object(params ?? {});
   const inputWorkspacePath =
     requestedWorkspacePath ??
@@ -158,11 +175,15 @@ export async function handleLegacySession(
     method === "session/resume" || method === "session/read"
       ? z.array(z.string().min(1)).max(256).optional().parse(p.additionalDirectories)
       : undefined;
-  const state = await store.ensure(sessionId, additionalDirectories);
   const contentProfile =
     method === "session/read"
       ? z.enum(["full", "index"]).optional().parse(p.contentProfile)
       : undefined;
+  let state = await store.ensure(sessionId, additionalDirectories);
+  // 修复依据：辅助对话的驻留投影可省略继承正文，但显式 legacy 历史接口仍承诺原完整返回。
+  // resident-only index/read 和定向 list 已在上方返回，不能落入这个按需补全入口。
+  if (method === "session/read" || method === "session/messages" || method === "session/resume")
+    state = await store.ensureFullHistory(sessionId);
   const native = { threadId: sessionId };
   const controlContext = { rpc, cwd: store.cwd, auxiliary: { supports: () => false } };
   switch (method) {

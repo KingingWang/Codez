@@ -535,6 +535,12 @@ export interface OpenSelectionSideChatRequest {
   childSessionId: string;
   /** active child 已确定不存在时，由宿主原子替换对应旧 tab。 */
   replacesChildSessionId?: string;
+  /**
+   * 本次打开所属创建在开始瞬间冻结的展示事实（宿主私有结构，随创建结果对象透传）。
+   * 宿主据此判断迟到结果能否 reveal/activate，并保证同一次创建结果只裁决、只应用一次；
+   * 复用既有 child 的打开不携带（没有创建在途），沿用既有打开语义。
+   */
+  creationDisplayIntent?: unknown;
 }
 
 export interface OpenSubagentSideTabRequest {
@@ -1115,6 +1121,32 @@ export function activateSidePaneTab(
     tabs: [...current.tabs, tab],
     activeTabId: tab.id,
   };
+}
+
+/**
+ * 只登记不激活：迟到结果（用户在创建等待期间切了标签、切了任务或收起面板）按 spec 只把
+ * tab 落回它自己的作用域，绝不改写 `activeTabId`，避免抢走用户当前焦点。
+ * 已存在同 id 的 tab 走原位替换，保持编号与身份稳定。
+ */
+export function registerSidePaneTab(
+  current: WorkspaceSidePaneState | null,
+  tab: WorkspaceSidePaneTab,
+): WorkspaceSidePaneState {
+  if (!current) {
+    return {
+      tabs: [tab],
+      activeTabId: tab.id,
+    };
+  }
+
+  const existingIndex = findTabIndexById(current.tabs, tab.id);
+  if (existingIndex < 0) {
+    return { ...current, tabs: [...current.tabs, tab] };
+  }
+  if (current.tabs[existingIndex] === tab) return current;
+  const nextTabs = [...current.tabs];
+  nextTabs[existingIndex] = tab;
+  return { ...current, tabs: nextTabs };
 }
 
 export function getActiveSidePaneTab(
@@ -2175,7 +2207,13 @@ export function syncSubagentSessionSidePaneTabs(
 
 export function openSelectionSideChatPane(
   current: WorkspaceSidePaneState | null,
-  options: OpenSelectionSideChatRequest & { workspaceKey: string },
+  options: OpenSelectionSideChatRequest & {
+    workspaceKey: string;
+    /** false = 只登记不激活（迟到 ACK 不抢焦点）；缺省保持既有打开语义。 */
+    activate?: boolean;
+    /** 迟到登记时按点击瞬间冻结的 scope 归属，避免被当前 owner 覆盖。 */
+    ownerTaskId?: string | null;
+  },
 ): WorkspaceSidePaneState {
   const existing = current?.tabs.find(
     (tab): tab is SelectionSideChatPaneTab =>
@@ -2192,7 +2230,16 @@ export function openSelectionSideChatPane(
       options.parentSessionId,
     );
   const nextTab = createSelectionSideChatPaneTab({ ...options, ordinal });
-  return activateSidePaneTab(current, existing ? { ...existing, ...nextTab } : nextTab);
+  const mergedTab = existing ? { ...existing, ...nextTab } : nextTab;
+  const merged =
+    options.ownerTaskId === undefined
+      ? mergedTab
+      : { ...mergedTab, ownerTaskId: options.ownerTaskId };
+  // activate=false 用于迟到 ACK：编号仍按原父作用域计算（不提前分配、不复用别的父），
+  // 但只登记 tab，不激活、不展开面板。
+  return options.activate === false
+    ? registerSidePaneTab(current, merged)
+    : activateSidePaneTab(current, merged);
 }
 
 function getNextSelectionSideChatOrdinal(

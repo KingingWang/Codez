@@ -1,11 +1,14 @@
 import type { CodexRpcPort } from "./contract.js";
-import { array, object, string } from "./json.js";
+import { array, object, string, type JsonObject } from "./json.js";
 import { CodexTransportError } from "./rpc-errors.js";
 
 /** 分页链路标签：重复游标报错时指明是哪条原生读取。 */
 export type NativePageLabel = "history" | "queue" | "thread";
 const DEFAULT_PAGE_LIMIT = 100;
 const OVERSIZED_ITEM_PAGE_LIMIT = 32;
+
+/** 分页观测：只上报每页行数，供创建阶段的安全聚合诊断计数，不携带任何内容。 */
+export type NativePageObserver = (rows: number) => void;
 
 function oversizedNativeResponse(error: unknown): boolean {
   return (
@@ -101,12 +104,14 @@ async function readFullHistoryPage(
  * 原生 cursor 分页的唯一读取入口。
  * 各链路自己实现 seen/nextCursor 时容易漏掉重复游标保护，从而在原生回传同一游标时死循环；
  * 这里统一注入 limit 并保留「重复游标即失败」的原有语义，调用方只负责过滤与投影。
+ * `onPage` 只用于安全计数（页数/行数），不参与读取决策。
  */
 export async function paginateNativeRows(
   rpc: CodexRpcPort,
   method: string,
   params: Record<string, unknown>,
   label: NativePageLabel,
+  onPage?: NativePageObserver,
 ): Promise<unknown[]> {
   const rows: unknown[] = [];
   const seen = new Set<string>();
@@ -131,6 +136,7 @@ export async function paginateNativeRows(
       }
     }
     const data = array(page.data);
+    onPage?.(data.length);
     if (fullHistory) {
       const normalized: unknown[] = [];
       for (const value of data) {
@@ -165,4 +171,36 @@ export async function paginateNativeRows(
     if (cursor) seen.add(cursor);
   } while (cursor);
   return rows;
+}
+
+/**
+ * 按需正文补齐：只读取 `select` 命中的轮次，其余轮保留原生元数据（itemsView 不变）。
+ * 辅助对话 child 用它只补齐自有轮——继承正文由原生拥有，创建/首发路径不请求
+ * （spec: codex-selection-side-chat「按需正文」）。复用同一只读 `thread/items/list`
+ * 分页与重复游标保护，不新增第二条历史读取路径。
+ * 每次 await 后调用 `assertAvailable`：线程被删除时立即停止，不返回半成品。
+ */
+export async function hydrateSelectedNativeTurns(
+  rpc: CodexRpcPort,
+  threadId: unknown,
+  turns: readonly unknown[],
+  select: (turn: JsonObject) => boolean,
+  assertAvailable?: () => void,
+): Promise<unknown[]> {
+  const result: unknown[] = [];
+  for (const value of turns) {
+    const turn = object(value);
+    const turnId = string(turn.id);
+    if (turn.itemsView === "full" || !select(turn)) {
+      result.push(value);
+      continue;
+    }
+    const items = await hydrateNativeTurnItems(rpc, threadId, turnId);
+    assertAvailable?.();
+    // 与 full 分页同一合并规则：保留元数据页已携带的 item，并用完整读取覆盖同 id 项。
+    const merged = new Map(array(turn.items).map((item) => [string(object(item).id), item]));
+    for (const item of items) merged.set(string(object(item).id), item);
+    result.push({ ...turn, itemsView: "full", items: [...merged.values()] });
+  }
+  return result;
 }

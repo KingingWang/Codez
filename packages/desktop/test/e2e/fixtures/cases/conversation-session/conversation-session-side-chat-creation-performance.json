@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseName": "conversation-session-side-chat-creation-performance",
+  "spec": "./test/e2e/conversation-session/branching/conversation-session-side-chat-creation-performance.test.ts",
+  "providerFixtures": [
+    "./test/e2e/fixtures/upstream/common.json",
+    "./test/e2e/fixtures/upstream/conversation-session/conversation-session-side-chat-creation-performance.json"
+  ],
+  "fileFixtures": [],
+  "requests": [
+    {
+      "id": "ssc-create-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "标题请求只需正常完成；本用例断言创建反馈与所有权，不断言标题内容。"
+    },
+    {
+      "id": "ssc-create-parent-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "只需建立可创建辅助对话的真实父 session；工具历史不参与创建反馈与所有权断言。"
+    },
+    {
+      "id": "ssc-create-child-reply",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "证明成功创建的 child 是真实可编辑会话：自有首发必须拿到真实上游回复。"
+    },
+    {
+      "id": "ssc-create-late-btw",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "SSC49 的第二个创建意图使用不同文字的 /btw 参数命令；释放后 child 首输入需要真实回复，不与固定入口意图合并。"
+    },
+    {
+      "id": "ssc-create-responses-title",
+      "kind": "common",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "native Codex 运行时走 Responses 线路：标题请求只需正常完成，本用例断言创建反馈与所有权，不断言标题内容。"
+    },
+    {
+      "id": "ssc-create-responses-child-reply",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "native Codex 运行时下证明成功创建的 child 是真实可编辑会话：自有首发必须拿到确定性回复，不依赖真实模型。"
+    },
+    {
+      "id": "ssc-create-responses-late-btw",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "SSC49 第二个创建意图（不同文字的 /btw 参数命令）在 native Responses 线路下的 child 首输入回复；与固定入口意图各自独立，不合并。"
+    },
+    {
+      "id": "ssc-create-responses-parent-seed",
+      "kind": "main",
+      "source": "synthetic",
+      "timingPolicy": "fast-text",
+      "syntheticReason": "native Codex 运行时下建立可创建辅助对话的真实父会话；排除 child 与 /btw 标记，避免继承历史让父夹具误匹配 child 请求。"
+    }
+  ]
+}

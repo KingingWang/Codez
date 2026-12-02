@@ -1195,11 +1195,14 @@ nodes:
     docs:
       - "docs/ui/conversation-selection-side-chat.md"
       - "docs/conversation-session-case-catalog.md"
+      - "specs/codex-selection-side-chat.md"
     codeSeeds:
       - symbol: "handleOpenSelectionSideConversation"
         file: "packages/ui/src/v4/SessionPane.tsx"
       - symbol: "createSelectionSideConversation"
         file: "apps/codez-cli/packages/core/src/runtime/methods/session-fork.ts"
+      - symbol: "createSelectionSideSession"
+        file: "packages/codex-bridge/src/selection-side-session-command.ts"
 
   - id: "capability.provider-retry-live-tail"
     kind: "capability"
@@ -3626,6 +3629,11 @@ nodes:
         file: "apps/codez-cli/packages/bootstrap/src/codez-protocol-v4/commands/handlers/selection-side-session.ts"
       - symbol: "createSelectionSideConversation"
         file: "apps/codez-cli/packages/core/src/runtime/methods/session-fork.ts"
+      - symbol: "createSelectionSideSession"
+        file: "packages/codex-bridge/src/selection-side-session-command.ts"
+    invariants:
+      - "Native Codex persists complete fork history; bridge may retain only proven inherited turn metadata. Visible own turns remain full and boundary/loaded publication is atomic."
+      - "Renderer creation pending state is local only; no false child identity, automatic fork retry, or second accepted queue."
 
   - id: "service.project-memory-extraction-lifecycle"
     kind: "service"
@@ -4317,6 +4325,23 @@ nodes:
         file: "packages/ui/src/slashCommandPanelSections.tsx"
       - symbol: "buildSlashApplyMentionPayload"
         file: "packages/ui/src/lib/slashApplyMentionPayload.ts"
+
+  - id: "surface.conversation-selection-side-launcher"
+    kind: "ui-surface"
+    label: "Side Pane plus menu and new-tab auxiliary creation"
+    aliases:
+      - "辅助对话新建"
+      - "辅助对话打开慢"
+    docs:
+      - "specs/codex-selection-side-chat.md"
+      - "docs/ui/conversation-selection-side-chat.md"
+    codeSeeds:
+      - symbol: "AnimatedSidePanePanel"
+        file: "packages/ui/src/app-shell/AnimatedSidePanePanel.tsx"
+      - symbol: "requestSelectionSideChatOpen"
+        file: "packages/ui/src/lib/selectionSideChatRuntime.ts"
+      - symbol: "handleOpenSelectionSideConversation"
+        file: "packages/ui/src/v4/SessionPane.tsx"
 
   - id: "surface.conversation-selection-side-slash"
     kind: "ui-surface"
@@ -8586,6 +8611,15 @@ edges:
     to: "evidence.conversation-catalog"
     type: "covered-by"
     rank: "evidence-only"
+  - from: "capability.selection-side-chat"
+    to: "surface.conversation-selection-side-launcher"
+    type: "renders-in"
+    rank: "must-inspect"
+    condition: "Plus and new-tab launcher always create a new real child after success; in-flight repeats coalesce, show scoped pending feedback, and late completion never steals current UI intent."
+  - from: "surface.conversation-selection-side-launcher"
+    to: "service.selection-side-session-creation"
+    type: "commits-to"
+    rank: "must-inspect"
   - from: "capability.selection-side-chat"
     to: "surface.conversation-selection-side-slash"
     type: "renders-in"

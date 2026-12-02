@@ -9,6 +9,41 @@ import {
   parseCodexBridgeStateDiagnostic,
 } from "../src/codez-agent/codexBridgeTitleDiagnostic.js";
 
+test("side-chat creation diagnostics retain only bounded aggregate timing and counts", () => {
+  const line =
+    "Codex desktop bridge state: sideChatCreation; outcome=accepted; forkMs=123; metadataMs=45; registrationMs=1; firstInputMs=0; totalMs=169; metadataPages=2; inheritedTurns=20; ownTurns=0";
+  const expected = {
+    kind: "sideChatCreation",
+    outcome: "accepted",
+    forkMs: 123,
+    metadataMs: 45,
+    registrationMs: 1,
+    firstInputMs: 0,
+    totalMs: 169,
+    metadataPages: 2,
+    inheritedTurns: 20,
+    ownTurns: 0,
+  };
+  assert.deepEqual(parseCodexBridgeStateDiagnostic(line), expected);
+  assert.deepEqual(
+    parseCodexBridgeStateDiagnostic(line.replace("outcome=accepted", "outcome=failed")),
+    { ...expected, outcome: "failed" },
+  );
+  for (const malformed of [
+    line + "; path=/private/config",
+    line + "; prompt=secret",
+    line + "\n",
+    line.replace("outcome=accepted", "outcome=unknown"),
+    line.replace("forkMs=123", "forkMs=-1"),
+    line.replace("forkMs=123", "forkMs=Infinity"),
+    line.replace("forkMs=123", "forkMs=123.5"),
+    line.replace("forkMs=123", "forkMs=12345678901"),
+    line.replace("metadataPages=2", "metadataPages=9007199254740992"),
+    line.replace("ownTurns=0", "ownTurns=-1"),
+  ])
+    assert.equal(parseCodexBridgeStateDiagnostic(malformed), undefined);
+});
+
 test("native first-output diagnostics cannot inject paths, content or fabricated success", () => {
   const line =
     "Codex desktop bridge state: nativeFirstOutput; instanceId=instance-1; observationId=observation-1; commandId=command-1; sessionId=thread-1; turnId=turn-1; outcome=success; reason=none; durationMs=125.250; outputKind=reasoning";

@@ -224,6 +224,7 @@ import { PptxElementReferenceChip } from "@/v4/composer/PptxElementReferenceChip
 import { useOpenPptxElementReference } from "@/v4/composer/useOpenPptxElementReference.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import { useConversationSelectionReferences } from "@/v4/composer/useConversationSelectionReferences.js";
+import { SelectionSideChatCreationStatus } from "@/v4/SelectionSideChatCreationStatus.js";
 import {
   dispatchConversationSelectionEdit,
   recordSentConversationSelections,
@@ -3283,6 +3284,13 @@ function ConversationComposerImpl({
             </span>
           </div>
         ))}
+        {/* 辅助对话创建在途反馈：走 composer 既有作用域状态行，面板收起时依然可见。
+            pending 事实只读 registry，不在这里新建 session/tab/草稿。 */}
+        <SelectionSideChatCreationStatus
+          sessionId={sessionId}
+          workspacePath={workspacePath}
+          workspaceIdentity={workspaceIdentity}
+        />
         <ChatPromptEditor
           extraPlugins={elementMentionPlugin}
           nativeCodex={nativeCodexFollowup}

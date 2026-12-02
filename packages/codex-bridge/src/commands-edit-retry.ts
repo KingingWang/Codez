@@ -29,7 +29,11 @@ export async function executeForkAssistant(input: {
 }): Promise<CommandResult> {
   const { command, rpc, store, state, sessionId } = input;
   const p = commandPayloadSchemas.forkAssistant.parse(command.payload);
-  const snapshot = projectThread(state.thread, { workspacePath: store.cwd });
+  // 辅助对话继承轮可只驻留元数据；命令必须复用与 UI 相同的 hidden 归属再校验可见行。
+  const snapshot = projectThread(state.thread, {
+    workspacePath: store.cwd,
+    hiddenTurnIds: state.sideChat?.inheritedTurnIds,
+  });
   const row = snapshot.rows.window.find(
     (candidate) => candidate.rowId === p.target.rowId && candidate.entityId === p.target.entityId,
   );
@@ -69,7 +73,10 @@ export async function editUserQueryOrRetryTurn(input: {
   if (running) throw new Error("Stop the active turn before changing conversation history");
   if ("workspaceMode" in p && p.workspaceMode === "rewind")
     unsupported("file rewind; Codex history revert does not undo files");
-  const snapshot = projectThread(state.thread, { workspacePath: store.cwd });
+  const snapshot = projectThread(state.thread, {
+    workspacePath: store.cwd,
+    hiddenTurnIds: state.sideChat?.inheritedTurnIds,
+  });
   const row = snapshot.rows.window.find(
     (candidate) => candidate.rowId === p.target.rowId && candidate.entityId === p.target.entityId,
   );

@@ -115,7 +115,11 @@ export async function executeInterruptedTurnContinue(input: {
   if (!target) {
     throw new Error("Missing interrupted continue target");
   }
-  const snapshot = projectThread(state.thread, { workspacePath: store.cwd });
+  // 继承历史只供模型参考；继续目标只从辅助对话可见的自有轮投影中解析。
+  const snapshot = projectThread(state.thread, {
+    workspacePath: store.cwd,
+    hiddenTurnIds: state.sideChat?.inheritedTurnIds,
+  });
   const row = snapshot.rows.window.find(
     (candidate) => candidate.rowId === target.rowId && candidate.entityId === target.entityId,
   );

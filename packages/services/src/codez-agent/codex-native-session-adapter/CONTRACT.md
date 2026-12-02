@@ -13,6 +13,7 @@ ProcessManager → 原 stdio bridge / CLI thread → 受信 frame → 既有事�
 - projector 只保存可丢弃的帧差分读模；dispose 不修改 native 会话或 Host 组织态。
 - desktop-continuous 与 web-remote-replayable 沿用原 attachment/flow owner，不能仅凭 cwd 合并身份。
 - 原生诊断进入 Host 日志，不被登记动作转换为 composer 内容或 V4 业务事实。
+- 辅助对话创建的聚合诊断沿既有 stderr 入口进入 Host 生命周期 info 日志；只接受闭合结果、有限非负分段耗时及安全整数计数，不透传正文、参数、路径或凭据。解析/日志失败不影响命令 ACK，详见 `specs/codex-selection-side-chat.md`。
 
 Host 兼容边界：原生与 legacy runtime 的 interaction/model-IO/memory 偏好共用
 既有 `interactionPreferenceSyncByClient`，物理 `CodezProtocolClient` 是串行链的唯一

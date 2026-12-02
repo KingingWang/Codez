@@ -14,9 +14,14 @@ import {
   applyNativeItemLifecycle,
   findNativeTurn,
 } from "./native-item-delta.js";
-import { hydrateNativeTurnItems, paginateNativeRows } from "./native-paging.js";
+import { hydrateNativeTurnItems } from "./native-paging.js";
 import { applyNativeRetry } from "./native-retry-status.js";
-import { resolveSelectionSideChatBoundary } from "./selection-side-chat.js";
+import {
+  isInheritedSideChatTurn,
+  inheritedLifecycleTurn,
+  selectionSideChatParentId,
+  type SelectionSideChatBoundary,
+} from "./selection-side-chat.js";
 import {
   findLastTurnWithStatus,
   findTurnEntry,
@@ -26,19 +31,17 @@ import {
   noteTurnReplaced,
 } from "./thread-index.js";
 import {
+  assertThreadOwnedByWorkspace,
   attachThreadForLoad,
+  assembleLoadedThreadHistory,
   parentThreadIdOf,
-  parentThreadOwnedByWorkspace,
+  readFullThreadHistory,
 } from "./thread-load.js";
 import { DeletedThreadError, type ThreadProjectionState } from "./thread-state-types.js";
 import { listNativeQueue, listWorkspaceThreads } from "./thread-queries.js";
 import { upsertTurnPlanUpdate } from "./turn-plan-update.js";
 import { SubagentActivityTracker } from "./subagent-activity.js";
-import {
-  applyNativeQuestionHistory,
-  observeNativeQuestion,
-  readNativeQuestionHistory,
-} from "./question-history.js";
+import { observeNativeQuestion } from "./question-history.js";
 import {
   nativeActivityBaseline,
   nativeHistoryActivity,
@@ -46,6 +49,12 @@ import {
   readRecentNativeActivity,
   type ThreadActivityClock,
 } from "./thread-activity.js";
+import { ThreadFullHistoryReader } from "./thread-full-history.js";
+import {
+  SideChatBoundaryCache,
+  readSideChatMetadataBeforeAttach,
+  readSideChatTurnBodies,
+} from "./side-chat-history.js";
 
 // 本文件仍是 store 词汇表的对外入口（与 projection.ts 的 facade 惯例一致）：
 // 定义移到 thread-state-types.ts 只是为了把 store 主体压回 400 行上限内。
@@ -58,6 +67,7 @@ export class ThreadStateStore {
   private readonly listeners = new Set<(threadId: string) => void>();
   private readonly loads = new Map<string, Promise<ThreadProjectionState>>();
   private readonly authorizations = new Map<string, Promise<void>>();
+  private readonly fullHistoryReader = new ThreadFullHistoryReader();
   private listInFlight: Promise<unknown[]> | undefined;
   private stagedDiscoveredList: Promise<unknown[]> | undefined;
   private clearStagedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -70,6 +80,8 @@ export class ThreadStateStore {
     { metadataAt: number; promise: Promise<void> }
   >();
   private readonly completedItems = new Set<string>();
+  /** 辅助对话继承边界缓存（可重建事实）；解析顺序与 fail-open 见 side-chat-history.ts。 */
+  private readonly sideChatBoundaries = new SideChatBoundaryCache();
   /** 子线程活性与父子登记的单一所有者（见 subagent-activity.ts 头部说明）。 */
   private readonly subagentActivity = new SubagentActivityTracker();
 
@@ -101,6 +113,7 @@ export class ThreadStateStore {
     this.states.delete(id);
     this.activityTimes.delete(id);
     this.loaded.delete(id);
+    this.sideChatBoundaries.forget(id);
     this.clearStagedDiscoveredList();
   }
 
@@ -234,6 +247,16 @@ export class ThreadStateStore {
   }
 
   put(value: unknown): ThreadProjectionState {
+    const state = this.writeThread(value);
+    this.touch(string(state.thread.id));
+    return state;
+  }
+
+  /**
+   * put 的无发布内核：写入 thread 事实但不通知订阅者。只有「其余事实齐备后一次性发布」
+   * 的调用方可用（冷 load 收尾与辅助对话创建登记），避免发布缺边界或缺 loaded 的中间态。
+   */
+  private writeThread(value: unknown): ThreadProjectionState {
     const thread = this.activityThread(value, true);
     const id = string(thread.id);
     this.assertAvailable(id);
@@ -249,7 +272,6 @@ export class ThreadStateStore {
     };
     state.thread = { ...previous?.thread, ...thread };
     this.states.set(id, state);
-    this.touch(id);
     return state;
   }
 
@@ -291,6 +313,24 @@ export class ThreadStateStore {
     return pending;
   }
 
+  /** 显式历史读取才补全隐藏正文；V4 订阅、索引和首发只使用 ensure 的可见完整投影。 */
+  async ensureFullHistory(id: string): Promise<ThreadProjectionState> {
+    const state = await this.ensure(id);
+    const epoch = state.epoch;
+    await this.fullHistoryReader.read({
+      rpc: this.rpc,
+      threadId: id,
+      state,
+      assertCurrent: () => {
+        this.assertAvailable(id);
+        if (this.states.get(id) !== state || state.epoch !== epoch)
+          throw new Error("Conversation history changed while reading");
+      },
+      onChange: () => this.touch(id),
+    });
+    return state;
+  }
+
   private async load(
     id: string,
     additionalDirectories: string[] | undefined,
@@ -303,22 +343,15 @@ export class ThreadStateStore {
     // 子代理线程身份来自原生 parentThreadId；child id 只由父线程 item 产出，但订阅入口在
     // renderer，所以不能凭 id 放权：cwd 不一致时必须先证明父线程属于本工作区。
     const parentThreadId = parentThreadIdOf(metadata);
-    // 路径不是远端身份，但本进程只能操作其 Host 已授权工作区中的线程。
-    // 原生 thread/read 返回物理路径；Host 可能传入符号链接或 Windows 短名拼写，
-    // 字符串相等会把同一目录的会话误判成别的工作区，导致恢复历史失败。
-    // 子代理可能跑在隔离 worktree 里（cwd 与父不同）；只读下钻按父归属放行。
-    const ownedByWorkspace = await sameExecutionPath(metadata.cwd, this.cwd);
-    const ownedByParent =
-      !ownedByWorkspace &&
-      parentThreadId !== undefined &&
-      (await parentThreadOwnedByWorkspace(
-        this.rpc,
-        this.states.get(parentThreadId)?.thread,
-        this.cwd,
-        parentThreadId,
-      ));
-    if (!ownedByWorkspace && !ownedByParent)
-      throw new Error("Thread belongs to a different workspace");
+    // 归属门禁（符号链接/短名/子代理 worktree 的判定依据见 thread-load.ts）。
+    await assertThreadOwnedByWorkspace({
+      rpc: this.rpc,
+      cwd: this.cwd,
+      metadata,
+      parentThreadId,
+      cachedParentThread:
+        parentThreadId === undefined ? undefined : this.states.get(parentThreadId)?.thread,
+    });
     // 修复原因：原生冷 resume 可在回包后、历史分页前发出新 goal 轮；以前此时 states 尚不存在，
     // apply 会丢弃轮次通知，而分页又可能只返回旧历史，之后 ensure 永远命中缺轮次的缓存。
     // 修复依据：先验证工作区归属，再为历史加载建立同一个临时投影；授权前的通知仅等待这道门禁，
@@ -326,7 +359,21 @@ export class ThreadStateStore {
     // 修复依据：resume 会追加 settings/goal/token 等非对话记录并提升 raw updatedAt；
     // 授权 read 在 resume 之前固定时钟，后续 metadata 只能覆盖其他字段。
     this.activityThread(metadata, true);
+    // 辅助对话 child：裁剪边界必须在 resume 回放可被消费之前确立，所以只有这条分支把免锁
+    // 只读的「child 元数据 → 父 ID 求交」前移；普通线程保持既有 authorize → resume → full
+    // 分页的顺序与授权等待语义（spec: codex-selection-side-chat）。
+    const sideChatMetadata = await readSideChatMetadataBeforeAttach({
+      rpc: this.rpc,
+      threadId: id,
+      metadata,
+      resolveBoundary: (childTurns) => this.sideChatBoundary(metadata, childTurns),
+      assertAvailable: () => this.assertAvailable(id),
+    });
+    const sideChat = sideChatMetadata?.sideChat;
     if (!this.states.has(id)) onProvisional(this.put({ ...object(read.thread), turns: [] }));
+    // 边界与临时投影在同一个同步块内落账：授权后到达的回放事件已能识别继承轮。
+    const provisional = this.states.get(id);
+    if (provisional && sideChat) provisional.sideChat = sideChat;
     authorize();
     // attach 与只读降级的分流规则集中在 thread-load.ts（含子代理冷启拒绝路径）。
     const { thread, readOnly, attached } = await attachThreadForLoad({
@@ -337,69 +384,32 @@ export class ThreadStateStore {
       additionalDirectories,
       assertAvailable: () => this.assertAvailable(id),
     });
-    const turns = await paginateNativeRows(
-      this.rpc,
-      "thread/turns/list",
-      { threadId: id, sortDirection: "asc", itemsView: "full" },
-      "history",
-    );
-    const merged = new Map(turns.map((turn) => [string(object(turn).id), turn]));
-    const hydratedLive = new Map<string, unknown[]>();
-    while (true) {
-      const incomplete = array(this.states.get(id)?.thread.turns)
-        .map(object)
-        .find((turn) => {
-          const key = string(turn.id);
-          return (
-            (turn.itemsView === "summary" || turn.itemsView === "notLoaded") &&
-            object(merged.get(key)).itemsView !== "full" &&
-            !hydratedLive.has(key)
-          );
-        });
-      if (incomplete) {
-        const key = string(incomplete.id);
-        hydratedLive.set(key, await hydrateNativeTurnItems(this.rpc, id, key));
-        this.assertAvailable(id);
-        continue;
-      }
-      // 修复依据：任何网络 await 之后都重新读取最新 live turns；最后一次读取、按 turn/item
-      // 身份合并及 put 之间没有 await，分页/补全期新到的事件不会被旧页覆盖。
-      for (const value of array(this.states.get(id)?.thread.turns)) {
-        const live = object(value);
-        const key = string(live.id);
-        const old = merged.get(key);
-        const items = hydratedLive.get(key);
-        const resolved = items
-          ? mergeNativeTurn({ ...live, itemsView: "full", items }, live)
-          : live;
-        merged.set(key, old ? mergeNativeTurn(object(old), resolved) : resolved);
-      }
-      break;
-    }
-    thread.turns = [...merged.values()];
-
-    this.assertAvailable(id);
-    const state = this.put(thread);
-    const questions = await readNativeQuestionHistory(state.thread);
-    this.assertAvailable(id);
-    // 冷读取不生成 pending/timer；await 之后只合入已证明的历史，保留加载期间的 live 事实。
-    applyNativeQuestionHistory(state.thread, questions);
-    if (questions.length) this.touch(id);
-    // 辅助对话 child 重建继承裁剪边界；父读取失败 fail-open 不裁剪（spec: codex-selection-side-chat）。
-    const cachedParentId =
-      typeof thread.forkedFromId === "string" ? thread.forkedFromId : undefined;
-    const cachedParent =
-      cachedParentId && this.loaded.has(cachedParentId)
-        ? this.states.get(cachedParentId)?.thread
-        : undefined;
-    state.sideChat = await resolveSelectionSideChatBoundary(
-      this.rpc,
+    // attach 之后才读正文：辅助对话 child 只补自有轮（fail-open 则完整加载），普通线程不变。
+    const turns = sideChatMetadata
+      ? await readSideChatTurnBodies({
+          rpc: this.rpc,
+          threadId: id,
+          metadata: sideChatMetadata,
+          assertAvailable: () => this.assertAvailable(id),
+        })
+      : await readFullThreadHistory(this.rpc, id);
+    // 问答扫描、live 正文补齐、最终 live 读取与身份合并的顺序不变量集中在 thread-load.ts；
+    // install 回调让状态写入仍归 store 所有，且与最终读取同属一个同步块（无 await 缝隙）。
+    const state = await assembleLoadedThreadHistory({
+      rpc: this.rpc,
+      id,
       thread,
-      cachedParent && Array.isArray(cachedParent.turns) ? cachedParent.turns : undefined,
-    );
-    if (readOnly) state.readOnly = readOnly;
-    if (parentThreadId) state.attached = attached;
-    this.loaded.add(id);
+      turns,
+      sideChat,
+      liveTurns: () => array(this.states.get(id)?.thread.turns),
+      assertAvailable: () => this.assertAvailable(id),
+      install: (loaded) =>
+        this.installLoadedThread(id, loaded, {
+          sideChat,
+          ...(readOnly ? { readOnly } : {}),
+          ...(parentThreadId ? { attached } : {}),
+        }),
+    });
     // 原生 queue/list 不属于已验证的免锁读集合；只读降级跳过队列读取（队列变更命令
     // 已被 deny guard 拦截），避免可选数据让整次只读加载失败。
     if (!readOnly) await this.refreshQueue(id);
@@ -411,6 +421,50 @@ export class ThreadStateStore {
     const state = this.put(thread);
     this.loaded.add(string(state.thread.id));
     return state;
+  }
+
+  /**
+   * 事实齐备后的原子安装：thread、裁剪边界、只读/attach 与 loaded 一次写入后只发布一次。
+   * 修复原因：过去先发布（markStarted/put）再异步补 sideChat，中间态里继承轮既可见又没有
+   * 边界，订阅者会投影继承历史或对元数据轮触发 full 校验 fatal（spec: codex-selection-side-chat）。
+   * 冷加载与辅助对话创建共用这一条安装路径，不建立第二个写入者。
+   * `loadedId` 是本次加载请求的线程 id：原生回包的 thread.id 在异常/夹具下可能与之不同，
+   * loaded 必须按请求 id 登记，否则该线程永远命不中缓存、每次 ensure 都重跑冷加载。
+   */
+  installLoadedThread(
+    loadedId: string,
+    thread: unknown,
+    facts: {
+      sideChat?: SelectionSideChatBoundary;
+      readOnly?: ThreadProjectionState["readOnly"];
+      attached?: boolean;
+    },
+  ): ThreadProjectionState {
+    const state = this.writeThread(thread);
+    if (facts.sideChat) state.sideChat = facts.sideChat;
+    if (facts.readOnly) state.readOnly = facts.readOnly;
+    if (facts.attached !== undefined) state.attached = facts.attached;
+    this.loaded.add(loadedId);
+    this.touch(string(state.thread.id));
+    return state;
+  }
+
+  /**
+   * 继承边界的唯一解析入口：已安装集合优先，其次有界缓存，最后才读父线程（父已 loaded
+   * 用其内存 turns，否则只分页父轮次元数据）。父不可读保持 fail-open 且不缓存。
+   */
+  async sideChatBoundary(
+    thread: Record<string, unknown>,
+    childTurns: readonly unknown[],
+  ): Promise<SelectionSideChatBoundary | undefined> {
+    const id = typeof thread.id === "string" ? thread.id : "";
+    const parentId = selectionSideChatParentId(thread);
+    const parent = parentId === undefined ? undefined : this.getLoaded(parentId)?.thread;
+    return this.sideChatBoundaries.resolve(this.rpc, thread, childTurns, {
+      established: this.states.get(id)?.sideChat,
+      cachedParentTurns: Array.isArray(parent?.turns) ? parent!.turns : undefined,
+      isDeleted: () => this.deleted.has(id),
+    });
   }
 
   acceptTurnResponse(id: string, response: unknown): void {
@@ -568,6 +622,9 @@ export class ThreadStateStore {
       }
     } else if (event.method === "turn/started" || event.method === "turn/completed") {
       const turn = object(params.turn);
+      // 继承轮：合并生命周期（身份/状态/时间与终态保护），丢弃回放正文，也不触发补读。
+      const inherited = isInheritedSideChatTurn(state.sideChat, turn.id);
+      const lifecycleTurn = inherited ? inheritedLifecycleTurn(turn) : turn;
       if (
         state.apiRetry &&
         (event.method === "turn/completed"
@@ -589,15 +646,18 @@ export class ThreadStateStore {
       // 原生生命周期通知仅携 turn 摘要；当前连接已按 item 事件收齐的内容不能被 summary 清空。
       if (!existingEntry) {
         const turnId = string(turn.id);
-        let hydratedItems = array(turn.items);
-        let itemsView =
-          event.method === "turn/started" || turn.itemsView === undefined ? "full" : turn.itemsView;
+        let hydratedItems = inherited ? [] : array(turn.items);
+        let itemsView = inherited
+          ? "notLoaded"
+          : event.method === "turn/started" || turn.itemsView === undefined
+            ? "full"
+            : turn.itemsView;
         // 修复原因：当 `turn/completed(summary)` 在缺少本地 `turn/started` 时到达（如刚 attach/重连边界
         // 或外部触发轮次收尾），直接 push `itemsView: "summary"` 会让下次快照投影因
         // `turn.itemsView !== "full"` 崩溃并断开会话订阅。
         // 修复依据：在更新 revision / 发布快照前通过只读 `thread/items/list` 补全该轮 items；
         // 若补全等待期间 `load()` 已把同一轮写入 `state.thread.turns`，则走原位合并避免重复 turnId。
-        if (itemsView !== "full") {
+        if (!inherited && itemsView !== "full") {
           const fetched = await hydrateNativeTurnItems(this.rpc, id, turnId);
           const mergedItems = new Map(hydratedItems.map((item) => [string(object(item).id), item]));
           for (const item of fetched) mergedItems.set(string(object(item).id), item);
@@ -623,8 +683,8 @@ export class ThreadStateStore {
           noteTurnAppended(state.thread, created);
         }
       } else {
-        let merged = mergeNativeTurn(object(existingEntry.turn), turn);
-        if (merged.itemsView === "summary" || merged.itemsView === "notLoaded") {
+        let merged = mergeNativeTurn(object(existingEntry.turn), lifecycleTurn);
+        if (!inherited && (merged.itemsView === "summary" || merged.itemsView === "notLoaded")) {
           const turnId = string(turn.id);
           const fetched = await hydrateNativeTurnItems(this.rpc, id, turnId);
           if (this.deleted.has(id) || this.states.get(id) !== state) return;
@@ -638,6 +698,8 @@ export class ThreadStateStore {
         settleTurnAutoApprovalReviews(state, turn.id, turn.status);
       }
     } else if (event.method === "item/started" || event.method === "item/completed") {
+      // 继承轮不接受 item 正文：回放与实时流只属于自有轮，隐藏历史不随事件积累。
+      if (isInheritedSideChatTurn(state.sideChat, params.turnId)) return;
       if (!applyNativeItemLifecycle(state, id, event.method, params, this.completedItems)) return;
     } else if (
       event.method === "item/autoApprovalReview/started" ||
@@ -646,6 +708,8 @@ export class ThreadStateStore {
     ) {
       if (!applyNativeAutoApprovalReview(state, event.method, params)) return;
     } else if (event.method === "turn/plan/updated") {
+      // 计划进度只从可见的自有轮派生；继承轮的 plan item 不进投影缓存。
+      if (isInheritedSideChatTurn(state.sideChat, params.turnId)) return;
       const turnEntry = findTurnEntry(state.thread, params.turnId);
       if (!turnEntry) return;
       upsertTurnPlanUpdate(turnEntry.turn, params);
@@ -653,6 +717,7 @@ export class ThreadStateStore {
       // 索引无法自行发现，必须显式失效该轮的 item 索引，避免后续 delta 命中过期条目。
       invalidateTurnItems(turnEntry);
     } else if (event.method.endsWith("/delta") || event.method.endsWith("Delta")) {
+      if (isInheritedSideChatTurn(state.sideChat, params.turnId)) return;
       if (!applyNativeItemDelta(state, event.method, params, this.completedItems)) return;
     } else return;
     // 修复原因：旧统一收尾把 settings/goal/token/name/status 全当活动，打开历史就改变排序。

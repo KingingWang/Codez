@@ -35,10 +35,38 @@ export type BridgeStateDiagnostic =
       logEpoch: string;
       seq: number;
       revision: number;
+    }
+  /**
+   * 辅助对话创建的一次性安全聚合诊断（spec: codex-selection-side-chat「创建反馈与诊断」）。
+   * 只承载闭合枚举与有界非负耗时/计数：不含输入正文、附件、路径、命令 ID 或凭据，
+   * 因此不随会话内容增长，也不需要 Host 侧再脱敏。
+   */
+  | {
+      kind: "sideChatCreation";
+      outcome: "accepted" | "failed";
+      forkMs: number;
+      metadataMs: number;
+      registrationMs: number;
+      firstInputMs: number;
+      totalMs: number;
+      metadataPages: number;
+      inheritedTurns: number;
+      ownTurns: number;
     };
 
 const diagnosticId = (value: string | null): string =>
   value && /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : "none";
+
+/**
+ * 闭合度量：只输出有界非负安全整数。非法值（NaN/Infinity/负数/非数）归零，超过位宽上限
+ * 截断到上限，stderr 行长度因此固定可解析，原生数值也不会被当作文本透传。
+ */
+function boundedMetric(value: number, maxDigits: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
+  const rounded = Math.round(value);
+  if (!Number.isSafeInteger(rounded)) return 0;
+  return Math.min(rounded, 10 ** maxDigits - 1);
+}
 
 /** stderr 只接受闭合枚举、计数与短 ID；原生文本不进入生产诊断。 */
 export function formatBridgeStateDiagnostic(diagnostic: BridgeStateDiagnostic): string {
@@ -67,6 +95,15 @@ export function formatBridgeStateDiagnostic(diagnostic: BridgeStateDiagnostic): 
       ? diagnostic.phase
       : "error";
     return `Codex desktop bridge state: snapshotPrepared; deliveryKind=${diagnostic.deliveryKind}; sessionId=${diagnosticId(diagnostic.sessionId)}; subscriptionId=${diagnosticId(diagnostic.subscriptionId)}; logEpoch=${diagnosticId(diagnostic.logEpoch)}; seq=${diagnostic.seq}; phase=${phase}; lastTurnId=${diagnosticId(diagnostic.lastTurnId)}\n`;
+  }
+  if (diagnostic.kind === "sideChatCreation") {
+    // 耗时按毫秒整数舍入，上限 10 位；计数上限 16 位且必须是安全整数。
+    // outcome fail-closed：只有明确 accepted 才写 accepted，任何非法/缺失值都归 failed，
+    // 不可信输入不能把失败的创建伪造成成功（Host 侧按同一闭合枚举解析）。
+    const outcome = diagnostic.outcome === "accepted" ? "accepted" : "failed";
+    const duration = (value: number): number => boundedMetric(value, 10);
+    const count = (value: number): number => boundedMetric(value, 16);
+    return `Codex desktop bridge state: sideChatCreation; outcome=${outcome}; forkMs=${duration(diagnostic.forkMs)}; metadataMs=${duration(diagnostic.metadataMs)}; registrationMs=${duration(diagnostic.registrationMs)}; firstInputMs=${duration(diagnostic.firstInputMs)}; totalMs=${duration(diagnostic.totalMs)}; metadataPages=${count(diagnostic.metadataPages)}; inheritedTurns=${count(diagnostic.inheritedTurns)}; ownTurns=${count(diagnostic.ownTurns)}\n`;
   }
   const nativeStatus = new Set(["notLoaded", "idle", "systemError", "active"]).has(
     diagnostic.nativeStatus,
