@@ -22,6 +22,7 @@ import {
 } from "./diagnostics.js";
 import { createCodexProviderKeyGate, parseBlockedCodexProviderIds } from "./provider-key-gate.js";
 import { ensureDefaultCodexConfigFiles } from "./default-codex-config.js";
+import { createConfigWriteAftercare, isConfigWriteMethod } from "./config-write-aftercare.js";
 import { migrateLegacyCatalogVisibility } from "./catalog-file.js";
 
 // 此闭合方法表与 Host 侧 codexBridgeTitleDiagnostic.ts 同步；未知方法不输出原文。
@@ -96,6 +97,13 @@ async function main(): Promise<void> {
     process.stdout.write(encoded, done);
   });
   const write = (frame: RpcEnvelope) => output.write(frame);
+  // 配置写入 aftercare：重建配置后补默认目录播种、目录 key 删除后清理原生模型缓存；
+  // 单链串行且异常只诊断，不影响原写入响应（spec: codex-model-provider-management.md）。
+  const configWriteAftercare = createConfigWriteAftercare({
+    env: process.env,
+    requestNative: (method, params) => rpc.request(method, params),
+    warn: (message) => process.stderr.write(message),
+  });
   const stop = async (failed: boolean) => {
     if (stopping) return;
     stopping = true;
@@ -170,6 +178,10 @@ async function main(): Promise<void> {
       return false;
     }
     const id = message.id;
+    // 快照必须同步取在原生写入派发前：异步读取会与写入落盘竞态。
+    const configWriteSnapshot = isConfigWriteMethod(message.method)
+      ? configWriteAftercare.snapshot()
+      : null;
     void runtime!
       .request(message.method, message.params)
       .then(
@@ -189,6 +201,9 @@ async function main(): Promise<void> {
           // Host 侧轮换屏障重启进程兜底（新进程重新读取）。
           if (message.method === "config/batchWrite" || message.method === "config/value/write") {
             providerKeyGate.invalidateConfig();
+          }
+          if (configWriteSnapshot) {
+            await configWriteAftercare.afterWriteSuccess(configWriteSnapshot);
           }
           await response.afterResponse?.();
         },

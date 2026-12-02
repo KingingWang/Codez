@@ -27,6 +27,12 @@ export interface CodexHostModelCatalog {
    * 或目录未声明 provider）时退化为单个激活 provider 组。
    */
   readonly groups: readonly CodexModelProviderGroup[];
+  /**
+   * 目录未配置且激活 provider 为自定义供应商时，model/list 的回退结果
+   * （models_cache.json 磁盘缓存/内建 presets）已被抑制，不作为可选模型展示
+   * （specs/codex-model-provider-grouping.md 回退抑制规则）。
+   */
+  readonly fallbackModelsSuppressed: boolean;
   /** 显式配置但不在发现目录中的模型；只是配置事实，不证明目录能力。 */
   readonly configuredSelection?: ModelSelection;
   readonly preferredSelection: ModelSelection | null;
@@ -87,6 +93,13 @@ export function groupCodexModelsByProvider(
   }));
 }
 
+function readProviderTable(config: Record<string, unknown>): Record<string, unknown> {
+  const providers = config.model_providers;
+  return providers && typeof providers === "object" && !Array.isArray(providers)
+    ? (providers as Record<string, unknown>)
+    : {};
+}
+
 /** 与 UI `readCodexModelCatalog` 同一口径：显式配置优先，其次目录默认模型。 */
 export function buildCodexHostModelCatalog(
   config: Record<string, unknown>,
@@ -94,7 +107,14 @@ export function buildCodexHostModelCatalog(
   providerMap?: ReadonlyMap<string, string>,
 ): CodexHostModelCatalog {
   const providerId = readNonEmptyString(config.model_provider) ?? "openai";
-  const models = rawModels.filter((model) => !model.hidden);
+  // 根因：目录未配置时 model/list 回退到 models_cache.json 磁盘缓存或内建 presets，
+  // 它们不是可信目录事实；挂到自定义 provider 名下会形成「可用但错误」的模型列表
+  // （2026-12-02 用户案例：删除 config.toml 后经 UI 重建、目录 key 缺失）。
+  const fallbackModelsSuppressed =
+    readNonEmptyString(config.model_catalog_json) === undefined &&
+    providerId !== "openai" &&
+    Object.prototype.hasOwnProperty.call(readProviderTable(config), providerId);
+  const models = fallbackModelsSuppressed ? [] : rawModels.filter((model) => !model.hidden);
   const configuredModel = readNonEmptyString(config.model);
   const model = configuredModel
     ? models.find((candidate) => candidate.model === configuredModel)
@@ -113,12 +133,18 @@ export function buildCodexHostModelCatalog(
   return {
     providerId,
     models,
-    groups: groupCodexModelsByProvider(
+    groups: withActiveProviderGroupWhenSuppressed(
+      fallbackModelsSuppressed,
       providerId,
-      models,
-      providerMap ?? new Map(),
+      groupCodexModelsByProvider(
+        providerId,
+        models,
+        providerMap ?? new Map(),
+        readProviderNames(config),
+      ),
       readProviderNames(config),
     ),
+    fallbackModelsSuppressed,
     ...(configuredSelection ? { configuredSelection } : {}),
     preferredSelection:
       configuredSelection ??
@@ -131,6 +157,17 @@ export function buildCodexHostModelCatalog(
           }
         : null),
   };
+}
+
+/** 抑制回退时保留激活 provider 的空目录组：configuredSelection 仍经 toProviderView 挂载。 */
+function withActiveProviderGroupWhenSuppressed(
+  suppressed: boolean,
+  providerId: string,
+  groups: CodexModelProviderGroup[],
+  providerNames: ReadonlyMap<string, string>,
+): CodexModelProviderGroup[] {
+  if (!suppressed || groups.length > 0) return groups;
+  return [{ providerId, providerName: providerNames.get(providerId) ?? providerId, models: [] }];
 }
 
 /** 目录内按 (providerId, modelId) 定位；已知 provider 未命中时跨组唯一命中则治愈。 */

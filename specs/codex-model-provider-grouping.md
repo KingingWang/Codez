@@ -38,6 +38,15 @@ catalog/read ──→ 新增 bridge 控制面方法：host 本地读 catalog �
 - 未配置 `model_catalog_json` → 返回空映射，全部模型归入激活 provider 组
   （与修复前行为一致）。文件存在但读取/解析失败 → ControlError 诚实报错，
   消费方（services/UI）捕获后降级为空映射并 warn，不阻断模型列表。
+- 回退抑制（2026-12-02 增补）：`model_catalog_json` 未配置（config/read 合并视图
+  无值）且激活 provider 是 `model_providers` 定义的自定义供应商时，原生
+  `model/list` 的回退结果（`models_cache.json` 磁盘缓存、内建 presets）不是可信
+  目录事实，不得作为该 provider 的可选模型展示：域层按空模型列表构建目录——
+  `groups` 只含激活 provider 的空目录组，`configuredSelection` /
+  `preferredSelection` 仍按既有规则保留配置模型，使当前会话保持可发送；
+  消费方据此展示空态与配置引导（设置页已有「未配置 model_catalog_json」文案）。
+  激活 provider 为原生 `openai` 后端 provider 时保留既有回退展示（其远端目录
+  是可信事实）。
 
 ## 合同
 

@@ -132,6 +132,30 @@ codex-bridge main 启动
   ──→ GUI CodexProvidersPanel 可直接读取 user layer 与 catalog.path，新增/编辑供应商与模型
 ```
 
+### 配置重建后的目录播种与缓存失效
+
+- 背景（2026-12-02 真实用户案例）：用户删除 `$CODEX_HOME/config.toml` 后经 GUI
+  「添加供应商」（`config/batchWrite`）重建文件。codex 原生 edit 在文件缺失时按
+  空文档新建、只含本次提交的键，`model_catalog_json` 因此永久缺失；首启播种只在
+  「bridge 启动时文件不存在」触发，对「文件存在但缺 key」刻意不补（不修改用户配置）。
+  结果是目录模型不可管理，且 `model/list` 回退链继续暴露旧缓存/内建 presets
+  （见 [分组规格](codex-model-provider-grouping.md) 的回退抑制规则）。
+- 规则：bridge 观察到 `config/batchWrite` 或 `config/value/write` 成功后，若本次写入
+  使 `${codexHome}/config.toml` 从不存在变为存在（文件由 Codez 控制面创建），执行
+  默认目录播种：
+  1. `writeIfMissing`  `${codexHome}/models.json`，推荐条目绑定新配置解析出的
+     `model_provider` 与 `model`（解析失败回退默认值），不覆盖已有文件；
+  2. 经原生 `config/batchWrite`（`reload_user_config: true`）写入
+     `model_catalog_json = "models.json"`，复用原生编辑器作为 config.toml 唯一写者。
+  用户手编或外部工具创建的配置不走该路径（以「写入前文件是否存在」判定），
+  「绝不改写现有用户配置」的首启原则保持不变。
+- 规则：bridge 观察到配置写入前后顶层 `model_catalog_json` 从有到无时，best-effort
+  删除 `${codexHome}/models_cache.json`（codex models-manager 的磁盘缓存，对应原生
+  `MODEL_CACHE_FILE`），防止旧目录经 `model/list` 回退链继续暴露；删除失败只输出
+  闭合诊断，不让原 RPC 失败。
+- 两个 aftercare 动作在 bridge 内单链串行执行；任何异常都不改变原写入请求的响应，
+  也不重试原写入。
+
 目录列表的可见性开关表达「在模型下拉中显示」（`checked = !hidden`），
 不能在勾选时读作「隐藏」。可访问名称包含模型 slug，同名模型也必须有不同控件名。
 编辑表单的独立「隐藏」开关仍表示布尔草稿（`checked = hidden`），保存写 `"hide"`；
