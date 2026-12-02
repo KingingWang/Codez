@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
@@ -120,6 +121,13 @@ export function createRecommendedCodexConfigToml(options?: {
   ].join("\n");
 }
 
+export function createRecommendedCatalogContent(options?: {
+  slug?: string;
+  provider?: string;
+}): string {
+  return `${JSON.stringify({ models: [createRecommendedCatalogModelEntry(options)] }, null, 2)}\n`;
+}
+
 async function fileExists(path: string): Promise<boolean> {
   try {
     await access(path);
@@ -138,6 +146,58 @@ async function writeIfMissing(path: string, content: string): Promise<boolean> {
     if ((error as NodeJS.ErrnoException)?.code === "EEXIST") return false;
     throw error;
   }
+}
+
+export { writeIfMissing as writeFileIfMissing };
+
+export function resolveCodexConfigPath(env: NodeJS.ProcessEnv = process.env): string {
+  return join(resolveCodexHomeDir(env), "config.toml");
+}
+
+export interface CodexConfigFileFacts {
+  exists: boolean;
+  parseable: boolean;
+  catalogKey: string | null;
+  provider: string | null;
+  model: string | null;
+}
+
+/**
+ * 同步读取 config.toml 顶层事实。aftercare 快照必须在原生写入落盘前完成，
+ * 异步读取会和写入竞态，把「本次写入创建的文件」误判为「写入前已存在」。
+ * 解析失败不猜测：parseable=false 时所有键事实为 null，aftercare 跳过动作。
+ */
+export function readCodexConfigFileFactsSync(configPath: string): CodexConfigFileFacts {
+  let raw: string;
+  try {
+    raw = readFileSync(configPath, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
+      return { exists: false, parseable: false, catalogKey: null, provider: null, model: null };
+    }
+    return { exists: true, parseable: false, catalogKey: null, provider: null, model: null };
+  }
+  let parsed: Record<string, unknown>;
+  try {
+    const table = parseToml(raw);
+    if (!table || typeof table !== "object" || Array.isArray(table)) {
+      return { exists: true, parseable: false, catalogKey: null, provider: null, model: null };
+    }
+    parsed = table as Record<string, unknown>;
+  } catch {
+    return { exists: true, parseable: false, catalogKey: null, provider: null, model: null };
+  }
+  const readKey = (key: string): string | null =>
+    typeof parsed[key] === "string" && (parsed[key] as string).trim()
+      ? (parsed[key] as string).trim()
+      : null;
+  return {
+    exists: true,
+    parseable: true,
+    catalogKey: readKey("model_catalog_json"),
+    provider: readKey("model_provider"),
+    model: readKey("model"),
+  };
 }
 
 function resolveCatalogPathFromConfig(codexHome: string, rawPath: string): string {
@@ -168,11 +228,7 @@ export async function ensureDefaultCodexConfigFiles(
 
   if (!(await fileExists(configPath))) {
     const catalogPath = join(codexHome, DEFAULT_CODEX_CATALOG_FILENAME);
-    const catalogContent = `${JSON.stringify(
-      { models: [createRecommendedCatalogModelEntry()] },
-      null,
-      2,
-    )}\n`;
+    const catalogContent = createRecommendedCatalogContent();
     // 先落盘模型目录，再创建引用它的 config.toml，避免并发启动的 codex 读到悬空引用。
     const createdCatalog = await writeIfMissing(catalogPath, catalogContent);
     const createdConfig = await writeIfMissing(
@@ -259,11 +315,7 @@ export async function ensureDefaultCodexConfigFiles(
     typeof parsed["model"] === "string" && parsed["model"].trim()
       ? parsed["model"].trim()
       : DEFAULT_CODEX_MODEL_SLUG;
-  const catalogContent = `${JSON.stringify(
-    { models: [createRecommendedCatalogModelEntry({ slug, provider })] },
-    null,
-    2,
-  )}\n`;
+  const catalogContent = createRecommendedCatalogContent({ slug, provider });
   const createdCatalog = await writeIfMissing(catalogPath, catalogContent);
   return {
     codexHome,
