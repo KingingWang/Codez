@@ -14,6 +14,7 @@ export interface ThreadRow {
   createdAtMs: number;
   updatedAtMs: number;
   rolloutPath: string;
+  threadSource: string | null;
 }
 
 export interface TurnRecord {
@@ -25,6 +26,7 @@ export interface TurnRecord {
 export interface SqlQueryPlan {
   sql: string;
   params: Array<string | number>;
+  withoutColumn?: { table: string; column: string; sql: string };
 }
 
 export function nonNegInt(value: unknown): number {
@@ -37,8 +39,8 @@ export function normalizeModelId(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-const THREAD_ROWS_SELECT_SQL = `SELECT id, model, tokens_used, created_at, created_at_ms, updated_at, updated_at_ms, rollout_path
-           FROM threads`;
+const THREAD_ROW_COLUMNS =
+  "id, model, tokens_used, created_at, created_at_ms, updated_at, updated_at_ms, rollout_path";
 const TURN_ROWS_SELECT_SQL = `SELECT thread_id, started_at, completed_at, duration_ms
            FROM thread_turns`;
 // 时间戳归一必须与 JS 侧 nonNegInt 语义严格一致（NULL / 负数 / 0 都退到下一档），
@@ -61,7 +63,17 @@ export function buildThreadRowsQuery(
   sinceMs: number,
   activeThreadIds?: ReadonlySet<string>,
 ): SqlQueryPlan {
-  if (sinceMs <= 0) return { sql: THREAD_ROWS_SELECT_SQL, params: [] };
+  const selection = (where: string, params: SqlQueryPlan["params"]): SqlQueryPlan => ({
+    sql: `SELECT ${THREAD_ROW_COLUMNS}, thread_source FROM threads${where}`,
+    params,
+    // 辅助对话 rollout 缺失时只能从 SQLite 识别；旧库没有此列仍要保留普通线程统计。
+    withoutColumn: {
+      table: "threads",
+      column: "thread_source",
+      sql: `SELECT ${THREAD_ROW_COLUMNS} FROM threads${where}`,
+    },
+  });
+  if (sinceMs <= 0) return selection("", []);
   // 判定与聚合侧的候选线程规则一致：时间戳未知（<=0）保守保留；窗口内有 turn 的线程即使
   // threads.updated_at 陈旧也要保留。目的是不把成千上万条明显早于窗口的历史线程行读进内存，
   // 更重要的是不为它们读 rollout 文件。
@@ -73,7 +85,7 @@ export function buildThreadRowsQuery(
     conditions.push(`id IN (${chunk.map(() => "?").join(", ")})`);
     params.push(...chunk);
   }
-  return { sql: `${THREAD_ROWS_SELECT_SQL} WHERE ${conditions.join(" OR ")}`, params };
+  return selection(` WHERE ${conditions.join(" OR ")}`, params);
 }
 
 export function buildTurnRowsQuery(sinceMs: number, untilMs: number): SqlQueryPlan {
@@ -99,6 +111,7 @@ export function mapThreadRow(row: Record<string, unknown>): ThreadRow {
     createdAtMs,
     updatedAtMs,
     rolloutPath: typeof row.rollout_path === "string" ? row.rollout_path.trim() : "",
+    threadSource: typeof row.thread_source === "string" ? row.thread_source : null,
   };
 }
 

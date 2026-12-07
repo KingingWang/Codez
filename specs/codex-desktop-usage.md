@@ -70,6 +70,25 @@ In the Codex desktop bridge runtime, `v4/usage/stats` aggregates local Codex per
 - 52-week token activity heatmap (`heatmap`)
 - Time-range filtered (`7d`, `30d`, `all`) daily per-model token trend (`dailyModelUsage`) and per-model usage breakdown (`models`, including `inputTokens`, `outputTokens`, and optional `cacheReadTokens`)
 
+### Fork usage attribution (#39)
+
+App Usage counts each fork's own model requests, including requests made in hidden selection side chats. Inherited history is never charged to the child, even when the parent is deleted or falls outside the selected time range. This rule does not change session visibility, `totalSessions`, or the live thread-cumulative usage display.
+
+Native Codex owns request usage and fork lineage; the bridge derives the read-only projection and does not rewrite native persistence or query live threads to reconstruct ancestry.
+
+```text
+SQLite thread row + its rollout → bridge attributes requests to their native owner
+                               → one sample stream → totals, date/model charts and heatmap
+```
+
+- The rollout's matching `session_meta` supplies `forked_from_id`. The persisted selection-side-chat source identifies a side chat even when its rollout is missing. A file name, the presence of a parent row, and parent cumulative totals are not evidence of ownership.
+- For a fork, a native `token_usage_record` with the child's `thread_id` supplies per-response `usage`, recorded once by `response_id` at the event time. Its cumulative values and copied records from other owners are not billable samples. Once child-owned response records start, cumulative `token_count` events are not added on top of them.
+- Before that boundary, older referenced rollouts may contribute positive cumulative differences between observed local events; a first cumulative event with no attributable baseline only seeds the counter. Older copied rollouts may use a native child-owned settings checkpoint to separate the copied prefix (baseline only) from the child's own events. Without an attributable boundary, the bridge leaves usage unmeasured rather than guessing.
+- A known fork never uses `threads.tokens_used` as additional or replacement usage, including when its rollout is unreadable or contains only metadata. A legacy row with neither rollout nor a persisted fork marker cannot be distinguished from an ordinary thread; the existing ordinary fallback is retained. Ordinary and reverted non-fork accounting otherwise stays unchanged.
+- Acceptance: for 1000 parent tokens outside `7d` and 200 new child tokens today, `all` is 1200, `7d` is 200, and today's heatmap/model totals show 200. The same holds for copied history rewritten with today's timestamps; a child without attributable requests contributes no samples.
+
+### Local aggregation and delivery
+
 Rollout usage parsing coalesces concurrent in-flight file reads (such as simultaneous `all` and `7d`/`30d` queries on initial panel mount), skips rollout file reads for threads whose activity falls outside a bounded `7d`/`30d` window, bounds its in-memory parsed-sample cache with LRU eviction, and processes rollout files with bounded concurrency.
 `state_*.sqlite` (`threads`) and `thread_history_*.sqlite` (`thread_turns`) reads are cached in-process by file `(path, mtimeMs, size)` (including WAL fingerprint), push time-window predicates (`since`/`until`) down to SQLite for `7d`/`30d` queries when full-table cache is not already warm, offload cold SQLite/rollout aggregation or yield periodically so the bridge event-loop lag remains bounded, size the parsed-rollout cache above large history working sets without sequential scan thrashing, and scan oversized rollout `.jsonl` files in bounded streaming chunks rather than a single whole-file string allocation.
 

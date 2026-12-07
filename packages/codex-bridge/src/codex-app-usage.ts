@@ -282,11 +282,7 @@ async function computeCodexAppUsageStats(context: UsageComputeContext): Promise<
   // 并依赖 parseRolloutUsage 的 in-flight 合并，使 all/7d/30d 并发时每个文件只读一次。
   const threadRollouts = await mapBounded(threads, ROLLOUT_USAGE_CONCURRENCY, async (thread) => ({
     thread,
-    rollout: await parseRolloutUsage(
-      thread.rolloutPath,
-      thread.model,
-      thread.updatedAtMs || thread.createdAtMs || until,
-    ),
+    rollout: await parseRolloutUsage(thread, thread.updatedAtMs || thread.createdAtMs || until),
   }));
 
   let sliceStartedAt = Date.now();
@@ -300,14 +296,19 @@ async function computeCodexAppUsageStats(context: UsageComputeContext): Promise<
 
   let processedThreads = 0;
   for (const { thread, rollout } of threadRollouts) {
-    if (rollout && rollout.samples.length > 0) {
+    // 原生 forks 的 SQLite 累计值可能继承父用量；即使 rollout 缺样本也不能将累计值归给子线程。
+    const canUseThreadTotal = !rollout.forked;
+    if (rollout.samples.length > 0) {
       for (const sample of rollout.samples) {
         allSamples.push(sample);
       }
       const rolloutSum = rollout.samples.reduce((sum, s) => sum + s.totalTokens, 0);
-      // Fork 线程的 rollout 只包含续写后的事件；若 threads.tokens_used 高于 rollout 增量且未计入父线程，
-      // 以 rollout 实测增量加上差值兜底归入线程创建日（仅当差值有效且无单独父 rollout 覆盖时）。
-      if (!thread.rolloutPath.includes("_") && thread.tokensUsed > rolloutSum) {
+      // 保留普通历史线程的原有短缺估算，revert 独立沿用旧保护。
+      if (
+        canUseThreadTotal &&
+        !thread.rolloutPath.includes("_") &&
+        thread.tokensUsed > rolloutSum
+      ) {
         allSamples.push(
           fallbackSample(
             thread.createdAtMs || thread.updatedAtMs || until,
@@ -319,7 +320,7 @@ async function computeCodexAppUsageStats(context: UsageComputeContext): Promise<
       if (!turnTimestampsByThread.has(thread.id) && rollout.turnTimestampsMs.length > 0) {
         turnTimestampsByThread.set(thread.id, rollout.turnTimestampsMs);
       }
-    } else if (thread.tokensUsed > 0) {
+    } else if (canUseThreadTotal && thread.tokensUsed > 0) {
       // 历史会话 rollout 文件已被归档或清理时，回退使用 threads 表的 tokens_used 与 updated_at。
       const ts = thread.updatedAtMs || thread.createdAtMs || until;
       allSamples.push(fallbackSample(ts, thread.model, thread.tokensUsed));
