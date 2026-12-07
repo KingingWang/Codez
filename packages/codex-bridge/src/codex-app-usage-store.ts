@@ -13,9 +13,11 @@ import {
   mapTurnRow,
   nonNegInt,
   normalizeModelId,
+  type SqlQueryPlan,
   type ThreadRow,
   type TurnRecord,
 } from "./codex-app-usage-sql.js";
+import { SELECTION_SIDE_CHAT_THREAD_SOURCE } from "./selection-side-chat.js";
 
 // 行形状与纯 SQL 计划已拆到 codex-app-usage-sql.ts（max-lines）；既有消费方仍从本入口拿类型。
 export type { ThreadRow, TurnRecord } from "./codex-app-usage-sql.js";
@@ -77,11 +79,16 @@ export interface UsageStoreCounters {
   rolloutCacheHits: number;
 }
 
+interface ParsedRolloutUsage {
+  forked: boolean;
+  samples: UsageEventSample[];
+  turnTimestampsMs: number[];
+}
+
 interface RolloutCacheEntry {
   mtimeMs: number;
   size: number;
-  samples: UsageEventSample[];
-  turnTimestampsMs: number[];
+  usage: ParsedRolloutUsage;
 }
 
 // 修复原因：旧上限 512 在「几千个历史线程顺序扫描 all」时，同一轮查询就会把自己刚写入的条目
@@ -95,10 +102,7 @@ export const EVENT_LOOP_YIELD_SLICE_MS = 5;
 /** worker 单次 SQLite 查询超时；超时按 worker 卡死处理：终止并回退主线程同步读取，保证结果正确 */
 const SQLITE_READER_QUERY_TIMEOUT_MS = 10_000;
 const rolloutParseCache = new Map<string, RolloutCacheEntry>();
-const rolloutParseInFlight = new Map<
-  string,
-  Promise<{ samples: UsageEventSample[]; turnTimestampsMs: number[] } | null>
->();
+const rolloutParseInFlight = new Map<string, Promise<ParsedRolloutUsage>>();
 let stateDbCache: { path: string; mtimeMs: number; size: number; rows: ThreadRow[] } | null = null;
 let historyDbCache: { path: string; mtimeMs: number; size: number; rows: TurnRecord[] } | null =
   null;
@@ -161,9 +165,9 @@ export async function readDbFingerprint(dbPath: string): Promise<DbFingerprint |
   }
 }
 
-function rememberRolloutParseCache(rolloutPath: string, entry: RolloutCacheEntry): void {
-  rolloutParseCache.delete(rolloutPath);
-  rolloutParseCache.set(rolloutPath, entry);
+function rememberRolloutParseCache(key: string, entry: RolloutCacheEntry): void {
+  rolloutParseCache.delete(key);
+  rolloutParseCache.set(key, entry);
   if (rolloutParseCache.size > ROLLOUT_PARSE_CACHE_LIMIT) {
     rolloutParseCache.delete(rolloutParseCache.keys().next().value!);
   }
@@ -199,12 +203,30 @@ interface SqliteReaderPending {
   timer: NodeJS.Timeout;
 }
 
+// 同一只读连接上探测可选列并查询，worker 和降级路径共用此选择，避免旧库空结果。
+function selectCompatibleSql(
+  db: DatabaseSync,
+  sql: string,
+  withoutColumn: SqlQueryPlan["withoutColumn"],
+): string {
+  if (
+    withoutColumn &&
+    !db
+      .prepare("SELECT 1 FROM pragma_table_info(?) WHERE name = ?")
+      .get(withoutColumn.table, withoutColumn.column)
+  ) {
+    return withoutColumn.sql;
+  }
+  return sql;
+}
+
 // bridge 打包为单文件 CJS，worker 以内联源码 + { eval: true } 启动，将同步 DatabaseSync 移出主线程。
 const SQLITE_READER_WORKER_SOURCE = `
 (async () => {
   const [wt, fs, sqlite] = await Promise.all([import("node:worker_threads"), import("node:fs"), import("node:sqlite")]);
   const port = wt.parentPort;
   if (!port) return;
+  const selectCompatibleSql = ${selectCompatibleSql.toString()};
   const fingerprintOf = (dbPath) => {
     try {
       const main = fs.statSync(dbPath);
@@ -220,7 +242,7 @@ const SQLITE_READER_WORKER_SOURCE = `
       const fingerprint = fingerprintOf(msg.dbPath);
       const db = new sqlite.DatabaseSync(msg.dbPath, { open: true, readOnly: true });
       let rows;
-      try { rows = db.prepare(msg.sql).all(...msg.params); }
+      try { rows = db.prepare(selectCompatibleSql(db, msg.sql, msg.withoutColumn)).all(...msg.params); }
       finally { db.close(); }
       // Windows 上先发结果会让调用方在连接关闭前删除/重建 SQLite，触发 EBUSY/EPERM。
       // 完成消息必须晚于 close；仅关闭本次连接，保留 worker 复用与已有缓存。
@@ -318,6 +340,7 @@ function querySqliteInWorker(
   dbPath: string,
   sql: string,
   params: Array<string | number>,
+  withoutColumn?: SqlQueryPlan["withoutColumn"],
 ): Promise<SqliteRowsResult> {
   return new Promise<SqliteRowsResult>((_resolve, reject) => {
     const worker = ensureSqliteReaderWorker();
@@ -333,7 +356,7 @@ function querySqliteInWorker(
     timer.unref();
     sqliteReaderPending.set(id, { resolve: _resolve, reject, timer });
     worker.ref();
-    worker.postMessage({ id, dbPath, sql, params });
+    worker.postMessage({ id, dbPath, sql, params, withoutColumn });
   });
 }
 
@@ -341,12 +364,13 @@ function querySqliteOnMainThread(
   dbPath: string,
   sql: string,
   params: Array<string | number>,
+  withoutColumn?: SqlQueryPlan["withoutColumn"],
 ): SqliteRowsResult {
   const fingerprint = dbFileFingerprint(dbPath);
   const db = new DatabaseSync(dbPath, { open: true, readOnly: true });
   try {
     return {
-      rows: db.prepare(sql).all(...params) as Array<Record<string, unknown>>,
+      rows: db.prepare(selectCompatibleSql(db, sql, withoutColumn)).all(...params),
       fingerprint,
     };
   } finally {
@@ -358,16 +382,17 @@ export async function querySqliteRows(
   dbPath: string,
   sql: string,
   params: Array<string | number>,
+  withoutColumn?: SqlQueryPlan["withoutColumn"],
 ): Promise<SqliteRowsResult> {
   try {
-    const result = await querySqliteInWorker(dbPath, sql, params);
+    const result = await querySqliteInWorker(dbPath, sql, params, withoutColumn);
     usageStoreCounters.sqliteWorkerQueries += 1;
     return result;
   } catch {
     // 降级路径：worker 不可用 / 超时 / 查询失败时仍要返回正确数据，
     // 代价是这一次读取会阻塞 bridge 事件循环。
     usageStoreCounters.sqliteMainThreadQueries += 1;
-    return querySqliteOnMainThread(dbPath, sql, params);
+    return querySqliteOnMainThread(dbPath, sql, params, withoutColumn);
   }
 }
 
@@ -402,7 +427,7 @@ export async function readThreadsFromStateDb(
   }
   try {
     const plan = buildThreadRowsQuery(sinceMs, options.activeThreadIds);
-    const raw = await querySqliteRows(stateDbPath, plan.sql, plan.params);
+    const raw = await querySqliteRows(stateDbPath, plan.sql, plan.params, plan.withoutColumn);
     const rows = raw.rows.map(mapThreadRow);
     const effective = raw.fingerprint ?? fingerprint;
     // 只有全表读取才能写全表缓存：过滤后的行集不是全表事实，否则后续 all 查询会漏数据
@@ -449,67 +474,76 @@ export async function readTurnsFromHistoryDb(
   }
 }
 
+function readNativeTokenUsage(value: unknown) {
+  const usage = asRecord(value);
+  return {
+    total: nonNegInt(usage.total_tokens),
+    input: nonNegInt(usage.input_tokens),
+    output: nonNegInt(usage.output_tokens),
+    reasoning: nonNegInt(usage.reasoning_output_tokens),
+    cacheCreation: nonNegInt(usage.cache_write_input_tokens),
+    cacheRead: nonNegInt(usage.cached_input_tokens),
+  };
+}
+
+function emptyRolloutUsage(forked: boolean): ParsedRolloutUsage {
+  return { forked, samples: [], turnTimestampsMs: [] };
+}
+
 export async function parseRolloutUsage(
-  rolloutPath: string,
-  fallbackModel: string | null,
+  thread: ThreadRow,
   fallbackTimestampMs: number,
-): Promise<{ samples: UsageEventSample[]; turnTimestampsMs: number[] } | null> {
-  if (!rolloutPath) return null;
-  const inFlight = rolloutParseInFlight.get(rolloutPath);
+): Promise<ParsedRolloutUsage> {
+  const { id, rolloutPath, threadSource } = thread;
+  const knownFork = threadSource === SELECTION_SIDE_CHAT_THREAD_SOURCE;
+  if (!rolloutPath) return emptyRolloutUsage(knownFork);
+  // 用量归属依赖属主与来源；不能把同一路径另一条线程行的解析结果当作本线程事实。
+  const key = JSON.stringify([rolloutPath, id, threadSource]);
+  const inFlight = rolloutParseInFlight.get(key);
   if (inFlight) return inFlight;
-  const pending = parseRolloutUsageUncoalesced(
-    rolloutPath,
-    fallbackModel,
-    fallbackTimestampMs,
-  ).finally(() => {
-    if (rolloutParseInFlight.get(rolloutPath) === pending) {
-      rolloutParseInFlight.delete(rolloutPath);
-    }
-  });
-  rolloutParseInFlight.set(rolloutPath, pending);
+  const pending = parseRolloutUsageUncoalesced(thread, fallbackTimestampMs, key, knownFork).finally(
+    () => {
+      if (rolloutParseInFlight.get(key) === pending) {
+        rolloutParseInFlight.delete(key);
+      }
+    },
+  );
+  rolloutParseInFlight.set(key, pending);
   return pending;
 }
 
 async function parseRolloutUsageUncoalesced(
-  rolloutPath: string,
-  fallbackModel: string | null,
+  thread: ThreadRow,
   fallbackTimestampMs: number,
-): Promise<{ samples: UsageEventSample[]; turnTimestampsMs: number[] } | null> {
+  key: string,
+  knownFork: boolean,
+): Promise<ParsedRolloutUsage> {
+  const { id, rolloutPath, model: fallbackModel } = thread;
   let fileStat: Awaited<ReturnType<typeof stat>>;
   try {
     fileStat = await stat(rolloutPath);
-    if (!fileStat.isFile()) return null;
+    if (!fileStat.isFile()) return emptyRolloutUsage(knownFork);
   } catch {
-    return null;
+    return emptyRolloutUsage(knownFork);
   }
-  const cached = rolloutParseCache.get(rolloutPath);
+  const cached = rolloutParseCache.get(key);
   if (cached && cached.mtimeMs === fileStat.mtimeMs && cached.size === fileStat.size) {
     usageStoreCounters.rolloutCacheHits += 1;
-    rememberRolloutParseCache(rolloutPath, cached);
-    return { samples: cached.samples, turnTimestampsMs: cached.turnTimestampsMs };
+    rememberRolloutParseCache(key, cached);
+    return cached.usage;
   }
 
   const samples: UsageEventSample[] = [];
   const turnTimestampsMs: number[] = [];
+  let forked = knownFork;
+  let matchedSessionMeta = false;
+  let ownUsageBoundary = false;
+  const responseIds = new Set<string>();
   let currentModel = fallbackModel;
-  let prevTotal: {
-    total: number;
-    input: number;
-    output: number;
-    reasoning: number;
-    cacheCreation: number;
-    cacheRead: number;
-  } | null = null;
+  let prevTotal: ReturnType<typeof readNativeTokenUsage> | null = null;
   const pushSample = (
     timestampMs: number,
-    delta: {
-      total: number;
-      input: number;
-      output: number;
-      reasoning: number;
-      cacheCreation: number;
-      cacheRead: number;
-    },
+    delta: ReturnType<typeof readNativeTokenUsage>,
   ): void => {
     if (delta.total <= 0) return;
     samples.push({
@@ -526,86 +560,91 @@ async function parseRolloutUsageUncoalesced(
   };
 
   const consumeLine = (line: string): void => {
-    if (!line.includes('"token_count"') && !line.includes('"turn_context"')) {
+    if (
+      !line.includes('"token_count"') &&
+      !line.includes('"turn_context"') &&
+      (matchedSessionMeta || !line.includes('"session_meta"')) &&
+      !(
+        forked &&
+        (line.includes('"token_usage_record"') || line.includes('"thread_settings_applied"'))
+      )
+    ) {
       return;
     }
     try {
       const parsed = JSON.parse(line) as Record<string, unknown>;
+      const payload = asRecord(parsed.payload);
+      if (parsed.type === "session_meta") {
+        if (matchedSessionMeta || payload.id !== id) return;
+        matchedSessionMeta = true;
+        const parent = payload.forked_from_id;
+        const hasForkParent = typeof parent === "string" && parent.length > 0 && parent !== id;
+        forked ||= hasForkParent || payload.thread_source === SELECTION_SIDE_CHAT_THREAD_SOURCE;
+        // Referenced 文件的父前缀并未复制进来。revert 的同线程 history_base 不是 fork 父边界。
+        ownUsageBoundary = hasForkParent && asRecord(payload.history_base).thread_id === parent;
+        return;
+      }
       const parsedTs =
         typeof parsed.timestamp === "string" ? Date.parse(parsed.timestamp) : Number.NaN;
       const timestampMs =
         Number.isFinite(parsedTs) && parsedTs > 0 ? parsedTs : fallbackTimestampMs;
       if (parsed.type === "turn_context") {
-        const payload = asRecord(parsed.payload);
         const collabSettings = asRecord(asRecord(payload.collaboration_mode).settings);
         const turnModel = normalizeModelId(payload.model) ?? normalizeModelId(collabSettings.model);
         if (turnModel) currentModel = turnModel;
         turnTimestampsMs.push(timestampMs);
         return;
       }
+      if (parsed.type === "token_usage_record" && forked) {
+        // Copied fork 会重写前缀的文件时间戳，但记录的 thread_id 仍然属于原请求线程。
+        const responseId = payload.response_id;
+        const usage = asRecord(payload.usage);
+        if (
+          payload.thread_id === id &&
+          typeof responseId === "string" &&
+          responseId.length > 0 &&
+          typeof usage.total_tokens === "number" &&
+          Number.isSafeInteger(usage.total_tokens) &&
+          usage.total_tokens >= 0 &&
+          !responseIds.has(responseId)
+        ) {
+          responseIds.add(responseId);
+          pushSample(timestampMs, readNativeTokenUsage(usage));
+        }
+        return;
+      }
       if (parsed.type === "event_msg") {
-        const payload = asRecord(parsed.payload);
+        if (forked && payload.type === "thread_settings_applied" && payload.thread_id === id) {
+          // Copied fork 在复制父前缀之后才写入子线程自己的配置检查点。
+          ownUsageBoundary = true;
+          return;
+        }
         if (payload.type !== "token_count") return;
+        // 原生先落逐响应记录，后写累计计数；两者不能对同一请求重复入账。
+        if (forked && responseIds.size > 0) return;
         const info = asRecord(payload.info);
-        const totalObj = asRecord(info.total_token_usage);
-        const lastObj = asRecord(info.last_token_usage);
-        const totalVal = nonNegInt(totalObj.total_tokens);
-        const inputVal = nonNegInt(totalObj.input_tokens);
-        const outputVal = nonNegInt(totalObj.output_tokens);
-        const reasoningVal = nonNegInt(totalObj.reasoning_output_tokens);
-        const cacheCreationVal = nonNegInt(totalObj.cache_write_input_tokens);
-        const cacheReadVal = nonNegInt(totalObj.cached_input_tokens);
-
-        if (totalVal > 0) {
-          if (!prevTotal) {
-            const lastTotal = nonNegInt(lastObj.total_tokens);
-            const useLast = lastTotal > 0 && lastTotal <= totalVal;
-            prevTotal = {
-              total: totalVal,
-              input: inputVal,
-              output: outputVal,
-              reasoning: reasoningVal,
-              cacheCreation: cacheCreationVal,
-              cacheRead: cacheReadVal,
-            };
-            pushSample(timestampMs, {
-              total: useLast ? lastTotal : totalVal,
-              input: useLast ? nonNegInt(lastObj.input_tokens) : inputVal,
-              output: useLast ? nonNegInt(lastObj.output_tokens) : outputVal,
-              reasoning: useLast ? nonNegInt(lastObj.reasoning_output_tokens) : reasoningVal,
-              cacheCreation: useLast
-                ? nonNegInt(lastObj.cache_write_input_tokens)
-                : cacheCreationVal,
-              cacheRead: useLast ? nonNegInt(lastObj.cached_input_tokens) : cacheReadVal,
-            });
-          } else if (totalVal > prevTotal.total) {
-            const delta = {
-              total: totalVal - prevTotal.total,
-              input: Math.max(0, inputVal - prevTotal.input),
-              output: Math.max(0, outputVal - prevTotal.output),
-              reasoning: Math.max(0, reasoningVal - prevTotal.reasoning),
-              cacheCreation: Math.max(0, cacheCreationVal - prevTotal.cacheCreation),
-              cacheRead: Math.max(0, cacheReadVal - prevTotal.cacheRead),
-            };
-            prevTotal = {
-              total: totalVal,
-              input: inputVal,
-              output: outputVal,
-              reasoning: reasoningVal,
-              cacheCreation: cacheCreationVal,
-              cacheRead: cacheReadVal,
-            };
-            pushSample(timestampMs, delta);
-          }
-        } else {
+        const total = readNativeTokenUsage(info.total_token_usage);
+        if (forked && (!ownUsageBoundary || !prevTotal)) {
+          // 首条累计及 last 都可能来自父线程恢复态；未证明归属时只设基线。
+          if (total.total > 0) prevTotal = total;
+          return;
+        }
+        if (total.total === 0) {
+          if (!forked) pushSample(timestampMs, readNativeTokenUsage(info.last_token_usage));
+        } else if (!prevTotal) {
+          const last = readNativeTokenUsage(info.last_token_usage);
+          prevTotal = total;
+          pushSample(timestampMs, last.total > 0 && last.total <= total.total ? last : total);
+        } else if (total.total > prevTotal.total) {
           pushSample(timestampMs, {
-            total: nonNegInt(lastObj.total_tokens),
-            input: nonNegInt(lastObj.input_tokens),
-            output: nonNegInt(lastObj.output_tokens),
-            reasoning: nonNegInt(lastObj.reasoning_output_tokens),
-            cacheCreation: nonNegInt(lastObj.cache_write_input_tokens),
-            cacheRead: nonNegInt(lastObj.cached_input_tokens),
+            total: total.total - prevTotal.total,
+            input: Math.max(0, total.input - prevTotal.input),
+            output: Math.max(0, total.output - prevTotal.output),
+            reasoning: Math.max(0, total.reasoning - prevTotal.reasoning),
+            cacheCreation: Math.max(0, total.cacheCreation - prevTotal.cacheCreation),
+            cacheRead: Math.max(0, total.cacheRead - prevTotal.cacheRead),
           });
+          prevTotal = total;
         }
       }
     } catch {
@@ -641,7 +680,7 @@ async function parseRolloutUsageUncoalesced(
     try {
       content = await readFile(rolloutPath, "utf8");
     } catch {
-      return null;
+      return emptyRolloutUsage(forked);
     }
     await consumeChunkText(content);
   } else {
@@ -649,7 +688,7 @@ async function parseRolloutUsageUncoalesced(
     try {
       handle = await open(rolloutPath, "r");
     } catch {
-      return null;
+      return emptyRolloutUsage(forked);
     }
     try {
       const buffer = Buffer.allocUnsafe(ROLLOUT_STREAM_CHUNK_BYTES);
@@ -672,18 +711,18 @@ async function parseRolloutUsageUncoalesced(
       const tail = remainder + decoder.end();
       if (tail) await consumeChunkText(tail);
     } catch {
-      return null;
+      return emptyRolloutUsage(forked);
     } finally {
       await handle.close();
     }
   }
 
   usageStoreCounters.rolloutParses += 1;
-  rememberRolloutParseCache(rolloutPath, {
+  const usage = { forked, samples, turnTimestampsMs };
+  rememberRolloutParseCache(key, {
     mtimeMs: fileStat.mtimeMs,
     size: fileStat.size,
-    samples,
-    turnTimestampsMs,
+    usage,
   });
-  return { samples, turnTimestampsMs };
+  return usage;
 }

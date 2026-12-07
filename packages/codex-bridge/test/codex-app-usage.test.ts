@@ -25,8 +25,202 @@ const TURN_DURATION_MS = 60_000;
  * 等同步工作断言全部通过、Linux 孤立单例也通过，说明量到的是 GC / CPU 抢占等环境干扰，
  * 不是主线程同步工作。故仅 darwin x64 校准为 250ms，仍与秒级回归保持数量级余量。
  */
-const EVENT_LOOP_LAG_BUDGET_MS =
-  process.platform === "darwin" && process.arch === "x64" ? 250 : 60;
+const EVENT_LOOP_LAG_BUDGET_MS = process.platform === "darwin" && process.arch === "x64" ? 250 : 60;
+
+const FORK_PARENT = "00000000-0000-4000-8000-000000000001";
+const FORK_CHILD = "00000000-0000-4000-8000-000000000002";
+const SIDE_CHAT_SOURCE = "codez_selection_side_chat";
+const forkUsageNow = Date.UTC(2026, 11, 7, 12);
+const forkUsageParentAt = forkUsageNow - 40 * DAY_MS;
+const forkUsageChildAt = forkUsageNow - 60_000;
+
+function forkLine(type: string, payload: object, timestamp = forkUsageChildAt) {
+  return { type, payload, timestamp: new Date(timestamp).toISOString() };
+}
+
+function forkTokenCount(total: number, last: number) {
+  return forkLine("event_msg", {
+    type: "token_count",
+    info: {
+      total_token_usage: { total_tokens: total, input_tokens: total },
+      last_token_usage: { total_tokens: last, input_tokens: last },
+    },
+  });
+}
+
+function forkResponseUsage(owner: string, responseId: string, tokens: number) {
+  return forkLine("token_usage_record", {
+    thread_id: owner,
+    response_id: responseId,
+    usage: { total_tokens: tokens, input_tokens: tokens - 25, output_tokens: 25 },
+    thread_token_usage: { total_tokens: 1000 + tokens },
+  });
+}
+
+function forkMetadata(mode: "paginated" | "legacy") {
+  return forkLine("session_meta", {
+    id: FORK_CHILD,
+    forked_from_id: FORK_PARENT,
+    history_mode: mode,
+    ...(mode === "paginated"
+      ? { history_base: { thread_id: FORK_PARENT, end_ordinal_exclusive: 5 } }
+      : {}),
+  });
+}
+
+const forkUsageCases = [
+  {
+    name: "referenced selection side chat attributes native response once",
+    sideChat: true,
+    lines: [
+      forkMetadata("paginated"),
+      forkTokenCount(1000, 600),
+      forkResponseUsage(FORK_CHILD, "child-response", 200),
+      forkResponseUsage(FORK_CHILD, "child-response", 200),
+      forkTokenCount(1200, 200),
+    ],
+    own: 200,
+    requests: 1,
+  },
+  {
+    name: "copied fork excludes responses copied at the child's timestamp",
+    lines: [
+      forkMetadata("legacy"),
+      forkResponseUsage(FORK_PARENT, "parent-response", 1000),
+      forkTokenCount(1000, 1000),
+      forkResponseUsage(FORK_CHILD, "child-response", 200),
+      forkTokenCount(1200, 200),
+    ],
+    own: 200,
+    requests: 1,
+  },
+  {
+    name: "fork accounting does not require a surviving parent row or rollout",
+    deletedParent: true,
+    lines: [
+      forkMetadata("paginated"),
+      forkResponseUsage(FORK_CHILD, "child-response", 200),
+      forkTokenCount(1200, 200),
+    ],
+    own: 200,
+    requests: 1,
+  },
+  {
+    name: "old copied fork seeds from the prefix at its own settings checkpoint",
+    lines: [
+      forkMetadata("legacy"),
+      forkTokenCount(1000, 1000),
+      forkLine("event_msg", { type: "thread_settings_applied", thread_id: FORK_PARENT }),
+      forkLine("event_msg", { type: "thread_settings_applied", thread_id: FORK_CHILD }),
+      forkTokenCount(1200, 200),
+    ],
+    own: 200,
+    requests: 1,
+  },
+  {
+    name: "old copied fork cannot charge a prefix without an ownership boundary",
+    lines: [forkMetadata("legacy"), forkTokenCount(1000, 1000)],
+    own: 0,
+    requests: 0,
+  },
+  {
+    name: "referenced history retains observed legacy deltas before native response records",
+    lines: [
+      forkMetadata("paginated"),
+      forkTokenCount(1000, 600),
+      forkTokenCount(1050, 50),
+      forkResponseUsage(FORK_CHILD, "child-response", 150),
+      forkTokenCount(1200, 150),
+    ],
+    own: 200,
+    requests: 2,
+  },
+  {
+    name: "referenced fork does not charge its first ambiguous cumulative sample",
+    lines: [forkMetadata("paginated"), forkTokenCount(1200, 200)],
+    own: 0,
+    requests: 0,
+  },
+  {
+    name: "metadata-only fork does not fall back to inherited SQLite usage",
+    lines: [forkMetadata("paginated")],
+    own: 0,
+    requests: 0,
+  },
+  {
+    name: "missing selection-side rollout does not fall back to inherited SQLite usage",
+    sideChat: true,
+    lines: null,
+    own: 0,
+    requests: 0,
+  },
+];
+
+for (const fixture of forkUsageCases) {
+  test(`App Usage: ${fixture.name}`, async () => {
+    const home = await mkdtemp(join(tmpdir(), "codex-app-usage-fork-"));
+    try {
+      const parentPath = join(home, `rollout-2026-10-28T12-00-00-${FORK_PARENT}.jsonl`);
+      const childPath = join(home, `rollout-2026-12-07T11-59-00-${FORK_CHILD}.jsonl`);
+      const writeRollout = (path: string, lines: unknown[]) =>
+        writeFile(path, `${lines.map((line) => JSON.stringify(line)).join("\n")}\n`, "utf8");
+      if (!fixture.deletedParent) {
+        await writeRollout(parentPath, [
+          { ...forkTokenCount(1000, 1000), timestamp: new Date(forkUsageParentAt).toISOString() },
+        ]);
+      }
+      if (fixture.lines) await writeRollout(childPath, fixture.lines);
+
+      const db = new DatabaseSync(join(home, "state_5.sqlite"));
+      try {
+        db.exec(`CREATE TABLE threads (
+          id TEXT PRIMARY KEY, model TEXT, tokens_used INTEGER, rollout_path TEXT,
+          created_at INTEGER, created_at_ms INTEGER, updated_at INTEGER, updated_at_ms INTEGER
+        )`);
+        const insert = db.prepare("INSERT INTO threads VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        for (const [id, model, total, path, at] of [
+          [FORK_PARENT, "parent-model", 1000, parentPath, forkUsageParentAt],
+          [FORK_CHILD, "child-model", 1200, childPath, forkUsageChildAt],
+        ] as const) {
+          if (fixture.deletedParent && id === FORK_PARENT) continue;
+          insert.run(id, model, total, path, at / 1000, at, at / 1000, at);
+        }
+        if (fixture.sideChat) {
+          db.exec("ALTER TABLE threads ADD COLUMN thread_source TEXT");
+          db.prepare("UPDATE threads SET thread_source = ? WHERE id = ?").run(
+            SIDE_CHAT_SOURCE,
+            FORK_CHILD,
+          );
+        }
+      } finally {
+        db.close();
+      }
+
+      const options = { env: { CODEX_HOME: home }, now: forkUsageNow };
+      const [all, week, month] = await Promise.all(
+        (["all", "7d", "30d"] as const).map((range) =>
+          queryCodexAppUsageStats({ range, timeZone: "UTC" }, options),
+        ),
+      );
+      assert.equal(all!.summary.totalTokens, (fixture.deletedParent ? 0 : 1000) + fixture.own);
+      assert.equal(all!.summary.totalSessions, fixture.deletedParent ? 1 : 2);
+      assert.equal(week!.summary.totalTokens, fixture.own);
+      assert.equal(month!.summary.totalTokens, fixture.own);
+      const today = "2026-12-07";
+      const cell = all!.heatmap.weeks.flatMap((w) => w.days).find((d) => d?.date === today);
+      assert.equal(cell?.totalTokens, fixture.own);
+      const model = all!.models.find((m) => m.modelId === "child-model");
+      assert.equal(model?.totalTokens ?? 0, fixture.own);
+      assert.equal(model?.requestCount ?? 0, fixture.requests);
+      assert.equal(
+        week!.dailyModelUsage.find((d) => d.date === today)?.models[0]?.totalTokens ?? 0,
+        fixture.own,
+      );
+    } finally {
+      await rm(home, { recursive: true, force: true });
+    }
+  });
+}
 
 async function createFixtureCodexHome(now: number): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "codex-app-usage-"));
