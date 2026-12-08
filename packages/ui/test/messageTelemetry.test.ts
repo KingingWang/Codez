@@ -153,6 +153,10 @@ describe("messageTelemetry", () => {
         tool_call_failed: "0",
         error_type: "",
         error_msg: "",
+        error_provider_code: "",
+        error_reason: "",
+        error_status_code: "",
+        interrupt_source: "",
         // 上游 v4.0.0 新增首响归属字段：用例未登记 admission/请求指标，全部落缺省值。
         is_first_message: "unknown",
         send_mode: "unknown",
@@ -484,6 +488,10 @@ describe("messageTelemetry", () => {
         tool_call_failed: "1",
         error_type: "TOOL_CALL_FAILED",
         error_msg: "command timed out",
+        error_provider_code: "",
+        error_reason: "",
+        error_status_code: "",
+        interrupt_source: "",
         // 上游 v4.0.0 新增：首响由工具调用产生 → ttft_output_kind 为 "tool"。
         is_first_message: "unknown",
         send_mode: "unknown",
@@ -664,6 +672,10 @@ describe("messageTelemetry", () => {
         tool_call_failed: "0",
         error_type: "UNKNOWN",
         error_msg: "",
+        error_provider_code: "",
+        error_reason: "",
+        error_status_code: "",
+        interrupt_source: "",
         // 上游 v4.0.0 新增：首 token 未到达 → ttft_output_kind 为 "none"。
         is_first_message: "unknown",
         send_mode: "unknown",

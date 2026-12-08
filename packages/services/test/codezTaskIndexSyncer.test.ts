@@ -3186,6 +3186,9 @@ describe("createCodezTaskIndexSyncer", () => {
     vi.mocked(env.agent.subscribeSessionsIndexV4).mockRejectedValueOnce(providerNotReadyError);
     vi.mocked(env.agent.subscribeWorkspaceConfigV4).mockRejectedValueOnce(providerNotReadyError);
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    // 全局日志也会接到其他异步镜像的告警；本例只约束这两个 topic 的未就绪故障。
+    const readinessWarnings = () =>
+      warnSpy.mock.calls.filter((call) => call[2] === providerNotReadyError);
     const syncer = createCodezTaskIndexSyncer({
       agentService: env.agent,
       taskIndexRepo: env.repo,
@@ -3197,7 +3200,7 @@ describe("createCodezTaskIndexSyncer", () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(env.agent.subscribeSessionsIndexV4).toHaveBeenCalledTimes(1);
       expect(env.agent.subscribeWorkspaceConfigV4).toHaveBeenCalledTimes(1);
-      expect(warnSpy).not.toHaveBeenCalled();
+      expect(readinessWarnings()).toHaveLength(0);
 
       await vi.advanceTimersByTimeAsync(4_999);
       expect(env.agent.subscribeSessionsIndexV4).toHaveBeenCalledTimes(1);
@@ -3206,7 +3209,7 @@ describe("createCodezTaskIndexSyncer", () => {
       await vi.advanceTimersByTimeAsync(1);
       expect(env.agent.subscribeSessionsIndexV4).toHaveBeenCalledTimes(2);
       expect(env.agent.subscribeWorkspaceConfigV4).toHaveBeenCalledTimes(2);
-      expect(warnSpy).not.toHaveBeenCalled();
+      expect(readinessWarnings()).toHaveLength(0);
     } finally {
       syncer.disposeAll();
       vi.useRealTimers();

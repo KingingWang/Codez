@@ -208,12 +208,17 @@ vi.mock("@/store/TabStoreProvider.js", () => ({
   }),
 }));
 
-vi.mock("@/WorkspaceHeader.js", () => ({
+vi.mock("@/WorkspaceHeader.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/WorkspaceHeader.js")>()),
   WorkspaceHeader: ({ variant }: { variant?: string }) =>
     createElement("header", {
       "data-testid": "workspace-header",
       "data-workspace-header-variant": variant,
     }),
+}));
+
+vi.mock("@/WorkspaceHelpMenuButton.js", () => ({
+  WorkspaceHelpMenuButton: () => null,
 }));
 
 vi.mock("@/WindowsCaptionMenuButton.js", () => ({

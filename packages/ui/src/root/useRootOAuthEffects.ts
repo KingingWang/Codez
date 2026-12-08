@@ -142,11 +142,7 @@ function reportOAuthLoginSuccess(
     );
   }
   if (flow) {
-    reportOAuthLoginResult(
-      platform,
-      { result: "success", flow, loginProvider },
-      "Root",
-    );
+    reportOAuthLoginResult(platform, { result: "success", flow, loginProvider }, "Root");
   }
   logger.info("[Root] OAuth 登录成功");
 }
@@ -319,9 +315,13 @@ export function useRootOAuthEffects({
     loginScope,
   ]);
 
+  const oauthService = services.oauthService;
   useEffect(() => {
     if (!legacyOAuthEnabled) return;
     let disposed = false;
+    // 此订阅必须校验发起时的 scope；换 Host 后不能用最新回调查旧撤销事件。
+    const isCurrentRevocation = () =>
+      !disposed && mountedRef.current && loginScopeRef.current === loginScope;
     const prompt = new AbortController();
     let promptPending = false;
     const disposable = services.broadcastService.onMessage((message) => {
@@ -337,9 +337,9 @@ export function useRootOAuthEffects({
           if (!disposed) onReauthenticationRequired();
         },
         shouldReauthenticate: async () => {
-          if (disposed || !isCurrentLogin()) return false;
-          const provider = await services.oauthService.getActiveProvider();
-          return !disposed && isCurrentLogin() && provider === null;
+          if (!isCurrentRevocation()) return false;
+          const provider = await oauthService.getActiveProvider();
+          return isCurrentRevocation() && provider === null;
         },
         copy: {
           title: intl.formatMessage({ id: "login.expired.title" }),
@@ -360,6 +360,7 @@ export function useRootOAuthEffects({
   }, [
     intl,
     legacyOAuthEnabled,
+    oauthService,
     onReauthenticationRequired,
     requestAlert,
     services.broadcastService,

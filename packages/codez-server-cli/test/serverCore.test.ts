@@ -1,7 +1,12 @@
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveServerLayout } from "../src/runtime/paths.js";
-import { CORE_HEARTBEAT_INTERVAL_MS, coreMessageSchema } from "../src/contracts.js";
+import {
+  CORE_HEARTBEAT_INTERVAL_MS,
+  SERVER_CREDENTIAL_FORMAT,
+  SERVER_CREDENTIAL_FORMAT_ENV,
+  coreMessageSchema,
+} from "../src/contracts.js";
 
 const createServerHostServices = vi.fn();
 const materializeCodezBuiltinProviderConfig = vi.fn();
@@ -37,6 +42,7 @@ const ENV_KEYS = [
   "CODEZ_SERVER_RUNTIME_ROOT",
   "CODEZ_SERVER_RELEASE_ID",
   "CODEZ_BUILTIN_PROVIDER_CONFIG_FILE",
+  SERVER_CREDENTIAL_FORMAT_ENV,
 ] as const;
 const PROCESS_EVENTS = ["message", "SIGTERM", "SIGINT"] as const;
 // 以通用 EventEmitter 视角操作 process，绕开 process.on/listeners 针对具体事件名的重载。
@@ -112,6 +118,7 @@ describe("runServerCore startup wiring", () => {
   it("materializes the built-in provider config under the environment config root, not the release runtime", async () => {
     process.env.CODEZ_SERVER_RUNTIME_ROOT = join(layout.releasesDir, "release-1", "runtime");
     process.env.CODEZ_SERVER_RELEASE_ID = "release-1";
+    process.env[SERVER_CREDENTIAL_FORMAT_ENV] = String(SERVER_CREDENTIAL_FORMAT);
 
     await runServerCore(7);
 
@@ -126,11 +133,11 @@ describe("runServerCore startup wiring", () => {
       providerProvisioningTargetEnabled: true,
       ephemeralRuntimeKeysEnabled: true,
       topicResourceRelayChannel: expect.any(Function),
-      // 上游 3.18 由 Server Core 注入批量凭据存储的加解密端口（Provisioning schema v3）。
-      credentialCipherProvider: expect.objectContaining({
-        decrypt: expect.any(Function),
-        encrypt: expect.any(Function),
-      }),
+      // 使用当前 Supervisor 协议时，Core 不应尝试初始化回滚专用的旧文件凭据 cipher。
+      credentialCipherProvider: undefined,
+      worktreeActivityReporter: {
+        onDidChangeWorktreeActivities: expect.any(Function),
+      },
     });
     expect(createIngressToken).toHaveBeenCalledWith(layout);
   });

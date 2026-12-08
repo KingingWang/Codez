@@ -32,7 +32,11 @@ export function parseV4VisibleSlashCommand(
   const argument = match?.[2]?.trim() ?? "";
   const hasAttachments = attachments.length > 0 || (options.contextAttachmentCount ?? 0) > 0;
   if (commandName === "plan") {
-    return { kind: hasAttachments ? "unsupportedPlanShortcut" : "planShortcut", task: argument, displayText };
+    return {
+      kind: hasAttachments ? "unsupportedPlanShortcut" : "planShortcut",
+      task: argument,
+      displayText,
+    };
   }
   if (!hasAttachments) {
     if (commandName === "mode") return { kind: "modeShortcut", mode: argument, displayText };

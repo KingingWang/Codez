@@ -60,9 +60,15 @@ describe("系统 default 项目纠偏", () => {
         db
           .prepare("SELECT * FROM tasks ORDER BY task_id")
           .all()
-          // worktree_root 由 fork 的 0010_task_worktree_root 迁移新增（纯加列，默认 NULL），
-          // 本断言校验的是「任务事实值不变」，因此与 project_id 一样从比较中剔除该新列。
-          .map(({ project_id: _project, worktree_root: _worktreeRoot, ...task }) => task);
+          // 两个后续迁移为新组织字段加列，下面另行检查默认值，不混进旧任务事实比较。
+          .map(
+            ({
+              project_id: _project,
+              worktree_root: _worktree,
+              unarchived_at: _unarchived,
+              ...task
+            }) => task,
+          );
       const taskFacts = facts();
       expect((await port.migrate(db, context)).applied).toEqual([
         "0006_default_workspace_tasks",
@@ -73,7 +79,11 @@ describe("系统 default 项目纠偏", () => {
         "0010_remote_task_ownership",
         // fork worktree 特性迁移紧随其后（见 project-storage/CONTRACT.md），同样不改变任务事实。
         "0010_task_worktree_root",
+        "0011_task_unarchived_at",
       ]);
+      expect(db.prepare("SELECT worktree_root, unarchived_at FROM tasks").all()).toEqual(
+        taskFacts.map(() => ({ worktree_root: null, unarchived_at: null })),
+      );
       expect(
         db.prepare("SELECT project_id FROM tasks WHERE task_id IN ('normal','archived')").all(),
       ).toEqual([{ project_id: null }, { project_id: null }]);

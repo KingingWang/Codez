@@ -1090,7 +1090,7 @@ body`,
     ).toBe(false);
   });
 
-  it("description 超过 1024 字符会产出 error 并跳过", async () => {
+  it("description 超过 1024 字符会截断并告警，仍保留技能", async () => {
     const home = makeTempHome();
     const workspacePath = join(home, "workspace");
     const longDescription = "a".repeat(1100);
@@ -1107,10 +1107,12 @@ body`,
     const service = await createSkillsServiceInEnv(home, { isDesktopRuntime: true });
     const result = await service.list({ workspacePath, provider: "glm" });
 
-    expect(result.skills).toEqual([]);
-    expect(
-      result.diagnostics.some((diagnostic) => diagnostic.code === "skill_description_too_long"),
-    ).toBe(true);
+    expect(result.skills).toHaveLength(1);
+    expect(result.skills[0]).toMatchObject({ name: "too-long", body: "body" });
+    expect(result.skills[0]!.description).toHaveLength(1024);
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({ code: "skill_description_too_long", severity: "warning" }),
+    );
   });
 
   it("未识别的 frontmatter key 不产出 warning 且 skill 仍可用", async () => {

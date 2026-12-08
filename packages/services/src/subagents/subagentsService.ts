@@ -92,7 +92,9 @@ interface PluginAgentDiscovery {
 
 const BUILT_IN_AGENT_NAMES = new Set(["general-purpose", "Explore"]);
 /** 保留名比较用：落盘文件名会转小写，所以任何大小写写法都算同一个保留名。 */
-const BUILT_IN_AGENT_NAMES_LOWERCASE = new Set([...BUILT_IN_AGENT_NAMES].map((n) => n.toLowerCase()));
+const BUILT_IN_AGENT_NAMES_LOWERCASE = new Set(
+  [...BUILT_IN_AGENT_NAMES].map((n) => n.toLowerCase()),
+);
 const PLUGIN_MANIFEST_PATHS = [
   join(".codez-plugin", "plugin.json"),
   join(".claude-plugin", "plugin.json"),

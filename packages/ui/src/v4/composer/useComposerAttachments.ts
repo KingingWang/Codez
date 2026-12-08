@@ -550,14 +550,14 @@ export function useComposerAttachments(
                   )
                 : error instanceof UnreadableAttachmentError
                   ? formatUnreadableAttachmentError(intl, error)
-                : error instanceof MissingInlinePdfContentError
-                  ? intl.formatMessage(
-                      { id: "chat.attachments.missingInlinePdfContent" },
-                      { filename: error.filename },
-                    )
-                  : error instanceof Error
-                    ? error.message
-                    : String(error);
+                  : error instanceof MissingInlinePdfContentError
+                    ? intl.formatMessage(
+                        { id: "chat.attachments.missingInlinePdfContent" },
+                        { filename: error.filename },
+                      )
+                    : error instanceof Error
+                      ? error.message
+                      : String(error);
         const transient = isTransientAttachmentUploadError(error);
         if (transient && current.autoRetryCount < 1) {
           updateItem(targetScopeKey, attachmentId, (item) => ({

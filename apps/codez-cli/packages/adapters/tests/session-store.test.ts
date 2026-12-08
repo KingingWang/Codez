@@ -330,7 +330,10 @@ describe("virtual project CLI session facts", () => {
             own.id,
           ]),
         );
-        expect(db.prepare("SELECT * FROM session").get()).toEqual(oldSession);
+        expect(db.prepare("SELECT * FROM session").get()).toEqual({
+          ...oldSession,
+          owner_project_path: null,
+        });
         expect(await store.listSessions()).toEqual([]);
         expect((await store.messages({ sessionID }))[0]).toMatchObject({
           info: { modelSelection: { providerId: "legacy-p", modelId: "legacy-m" } },
@@ -351,7 +354,10 @@ describe("virtual project CLI session facts", () => {
       const reopened = await createSqliteSessionStore({ dbPath });
       reopened.close();
       expect(db.prepare("SELECT * FROM schema_migration ORDER BY id").all()).toEqual(before);
-      expect(db.prepare("SELECT * FROM session").get()).toEqual(oldSession);
+      expect(db.prepare("SELECT * FROM session").get()).toEqual({
+        ...oldSession,
+        owner_project_path: null,
+      });
     } finally {
       db.close();
       await rm(root, { recursive: true, force: true });
@@ -926,6 +932,8 @@ describe("SQLite session store", () => {
       "0023_session_soft_delete_outcome",
       "0024_session_database_identity",
       "0025_session_permanent_deletion",
+      "0026_dwf_run_parent_session_index",
+      "0027_session_owner_project_path",
     ];
 
     try {
@@ -965,6 +973,8 @@ describe("SQLite session store", () => {
         "0.16.9",
         "0.16.9",
         "0.17.1",
+        "0.17.3",
+        "0.17.3",
       ]);
 
       db.close();
@@ -1002,7 +1012,7 @@ describe("SQLite session store", () => {
         ]),
       );
       expect(attempts.flat().filter((result) => !result.ok)).toEqual([]);
-      expect(attempts.flat().every((result) => result.migrationIds?.length === 25)).toBe(true);
+      expect(attempts.flat().every((result) => result.migrationIds?.length === 27)).toBe(true);
     },
     CONCURRENT_STARTUP_TEST_TIMEOUT_MS,
   );
@@ -1230,6 +1240,8 @@ describe("SQLite session store", () => {
         "0023_session_soft_delete_outcome",
         "0024_session_database_identity",
         "0025_session_permanent_deletion",
+        "0026_dwf_run_parent_session_index",
+        "0027_session_owner_project_path",
       ]);
       store.close();
     } finally {

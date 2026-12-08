@@ -4,10 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { basename, isAbsolute, relative } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { pauseAutomationsForArchivedTask } from "#src/session/automationRepo.js";
-import {
-  isRemoteWorkspaceIdentity,
-  resolveWorkspaceKey,
-} from "@codez/shared";
+import { isRemoteWorkspaceIdentity, resolveWorkspaceKey } from "@codez/shared";
 import { resolvePhysicalPathSync, samePhysicalOrExactPath } from "@codez/shared/node";
 import type {
   AutoArchiveInput,
@@ -39,26 +36,6 @@ import {
 
 const executionDirectoriesSchema = z.array(z.string().min(1)).max(256);
 
-/**
- * 受管 worktree 的创建落点：只允许本地、有项目归属、cwd 在 worktree 根内的组合；
- * 其他组合说明调用方装配错误，直接拒绝（docs/git/worktree.md §3.6）。
- */
-function resolveWorktreePlacement(input: {
-  task: { workspaceIdentity?: string };
-  projectId: string | null;
-  cwd?: string;
-  worktreeRoot?: string;
-}): { cwd: string; worktreeRoot: string } | null {
-  if (input.cwd === undefined && input.worktreeRoot === undefined) return null;
-  if (!input.cwd || !input.worktreeRoot) throw new Error("project.worktree-placement-incomplete");
-  if (input.task.workspaceIdentity?.trim()) throw new Error("project.worktree-local-only");
-  if (!input.projectId) throw new Error("project.worktree-requires-project");
-  const relativeCwd = relative(input.worktreeRoot, input.cwd);
-  if (relativeCwd.startsWith("..") || isAbsolute(relativeCwd))
-    throw new Error("project.worktree-cwd-outside-root");
-  return { cwd: input.cwd, worktreeRoot: input.worktreeRoot };
-}
-
 function transaction<T>(db: DatabaseSync, body: () => T, write = true): T {
   db.exec(write ? "BEGIN IMMEDIATE" : "BEGIN");
   try {
@@ -71,7 +48,7 @@ function transaction<T>(db: DatabaseSync, body: () => T, write = true): T {
   }
 }
 
-/** workspace 是项目；受管 worktree 的 cwd 必须留在其已绑定的 worktree 根内。 */
+/** 4.2 同时支持本地与远程；旧版仅本地的 placement 校验会误拒远端受管 worktree。 */
 function resolveWorktreePlacement(input: {
   projectId: string | null;
   cwd?: string;
@@ -107,7 +84,10 @@ function resolveDirectories(
     row && typeof row.worktree_root === "string" ? String(row.workspace_path) : cwd;
   // symlink 项目根与 Codex rollout 统一按物理路径匹配；旧行缺列或空值时现场解析。
   const workspacePhysicalPath =
-    row && workspacePath === cwd && typeof row.physical_root_path === "string" && row.physical_root_path.length > 0
+    row &&
+    workspacePath === cwd &&
+    typeof row.physical_root_path === "string" &&
+    row.physical_root_path.length > 0
       ? row.physical_root_path
       : resolvePhysicalPathSync(workspacePath);
   const project = row?.project_id ? requireProject(db, String(row.project_id)) : null;
@@ -128,7 +108,9 @@ function resolveDirectories(
                 root.rootPath,
                 ownerHostId === "local" ? cwd : workspacePath,
                 root.physicalPath,
-                ownerHostId === "local" && cwd !== workspacePath ? undefined : workspacePhysicalPath,
+                ownerHostId === "local" && cwd !== workspacePath
+                  ? undefined
+                  : workspacePhysicalPath,
               ),
           )
           .map((root) => root.rootPath) ?? []);
@@ -823,15 +805,20 @@ export class ProjectRepository implements ProjectRepositoryContract, ProjectData
             })
           : null;
       if (!readTask(this.db, task)) {
-        // 修复依据：Host 的幂等 task ID 分配先完成，物理校验只读取最终 task 的 cwd，
-        // 不恢复旧输入对象分配路径，也不把 canonical 路径写回既有 workspacePath。
+        // 物理根列跟随执行 cwd；受管 worktree 的项目比较仍按 workspace。
+        // 合并时混用两者会把项目的物理根写到 worktree 的 cwd 行。
         const workspacePhysicalPath = resolvePhysicalPathSync(task.workspacePath) ?? null;
+        const cwd = placement?.cwd ?? inherited?.rootPath ?? task.workspacePath;
+        const rootPhysicalPath =
+          cwd === task.workspacePath
+            ? workspacePhysicalPath
+            : (resolvePhysicalPathSync(cwd) ?? null);
         assertRemoteTaskDirectories(
           this.ownerHostId,
           input.projectId ? requireProject(this.db, input.projectId) : null,
-          placement?.cwd ?? inherited?.rootPath ?? task.workspacePath,
+          cwd,
           input.additionalDirectories,
-          placement?.cwd || inherited?.worktreeRoot ? undefined : workspacePhysicalPath,
+          rootPhysicalPath,
           placement?.worktreeRoot ?? inherited?.worktreeRoot ?? null,
         );
         if (input.projectId) {
@@ -864,8 +851,8 @@ export class ProjectRepository implements ProjectRepositoryContract, ProjectData
             task.workspaceIdentity ?? null,
             task.taskId,
             host,
-            placement?.cwd ?? inherited?.rootPath ?? task.workspacePath,
-            workspacePhysicalPath,
+            cwd,
+            rootPhysicalPath,
             input.projectId,
             OWNERSHIP_DECIDED,
             input.additionalDirectories === undefined

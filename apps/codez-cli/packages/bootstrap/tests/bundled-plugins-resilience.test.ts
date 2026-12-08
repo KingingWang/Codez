@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, sep } from "node:path";
-import type { Logger } from "@codez/contracts";
+import { CODEZ_OFFICIAL_PLUGIN_MARKETPLACE, type Logger } from "@codez/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const faults = vi.hoisted(() => ({
@@ -254,7 +254,8 @@ describe("bundled official plugin cache resilience", () => {
       path,
       sha256: createHash("sha256").update(text).digest("hex"),
     }));
-    const prefix = "codez-official-plugins/zcode-plugins-official/skill-creator/0.1.0/";
+    // 测 fork 自带的 SEA 资源，用运行时实际识别的 marketplace，不能落到文件系统 seed。
+    const prefix = `codez-official-plugins/${CODEZ_OFFICIAL_PLUGIN_MARKETPLACE}/skill-creator/0.1.0/`;
     const getBuiltinModule = process.getBuiltinModule.bind(process);
     const builtin = vi.spyOn(process, "getBuiltinModule").mockImplementation((id) => {
       if (id !== "node:sea") return getBuiltinModule(id);
@@ -265,7 +266,7 @@ describe("bundled official plugin cache resilience", () => {
             version: 1,
             plugins: [
               {
-                marketplace: "zcode-plugins-official",
+                marketplace: CODEZ_OFFICIAL_PLUGIN_MARKETPLACE,
                 name: "skill-creator",
                 version: "0.1.0",
                 files,
@@ -1106,7 +1107,7 @@ describe("bundled official plugin cache resilience", () => {
         degraded: true,
         errorCode: "EXDEV",
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: `browser-use@${CODEZ_OFFICIAL_PLUGIN_MARKETPLACE}`,
       }),
     );
   });

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IPromptAttachmentTransferService } from "@codez/services";
 import type { PromptAttachmentTransferProgress } from "@codez/services";
 import {
+  MAX_CHAT_ATTACHMENTS,
   OversizedInlineImageAttachmentError,
   OversizedInlineVideoAttachmentError,
 } from "@/lib/chatAttachments.js";
@@ -265,9 +266,32 @@ beforeEach(() => {
   picker.queue.length = 0;
   mocks.toast.mockClear();
   useComposerAttachmentUploadStore.setState({ scopes: {} });
+  // 上游上传使用浏览器 FileReader 转换完整字节；最小 DOM 需要补齐该读端口。
+  vi.stubGlobal(
+    "FileReader",
+    class {
+      result: string | null = null;
+      error: unknown = null;
+      onload?: () => void;
+      onerror?: () => void;
+      readAsDataURL(file: File) {
+        void file.arrayBuffer().then(
+          (bytes) => {
+            this.result = `data:${file.type};base64,${Buffer.from(bytes).toString("base64")}`;
+            this.onload?.();
+          },
+          (error) => {
+            this.error = error;
+            this.onerror?.();
+          },
+        );
+      }
+    },
+  );
 });
 
 afterEach(async () => {
+  vi.unstubAllGlobals();
   vi.useRealTimers();
   useComposerAttachmentUploadStore.setState({ scopes: {} });
   // React 19 的 scheduler 可能在 root.unmount() 后仍留有一个 setImmediate 回调。
@@ -307,14 +331,16 @@ describe("useComposerAttachments eager upload", () => {
     act(() => root.unmount());
   });
 
-  it("满 8 个后每次粘贴都提示，且点击添加不再打开文件选择器", async () => {
+  it("达到附件上限后每次粘贴都提示，且点击添加不再打开文件选择器", async () => {
     mocks.service = createTransferService().service;
     const { root } = renderProbe({
       attachmentSessionId: null,
       scopeId: "full-limit",
       localDesktop: true,
     });
-    armPicker(Array.from({ length: 8 }, (_, index) => `/workspace/${index}.txt`));
+    armPicker(
+      Array.from({ length: MAX_CHAT_ATTACHMENTS }, (_, index) => `/workspace/${index}.txt`),
+    );
     await act(async () => latestApi?.openAttachmentPicker());
     picker.clicks = 0;
 
@@ -338,13 +364,13 @@ describe("useComposerAttachments eager upload", () => {
       );
     }
     expect(mocks.toast).toHaveBeenCalledTimes(3);
-    expect(latestApi?.attachments).toHaveLength(8);
+    expect(latestApi?.attachments).toHaveLength(MAX_CHAT_ATTACHMENTS);
     expect(latestApi?.attachments.some((item) => item.filename === "extra.txt")).toBe(false);
 
     act(() => latestApi?.removeAttachment(latestApi.attachments[0]!.id));
     armPicker(["/workspace/replacement.txt"]);
     await act(async () => latestApi?.openAttachmentPicker());
-    await vi.waitFor(() => expect(latestApi?.attachments).toHaveLength(8));
+    await vi.waitFor(() => expect(latestApi?.attachments).toHaveLength(MAX_CHAT_ATTACHMENTS));
     expect(picker.clicks).toBe(1);
     expect(mocks.toast).toHaveBeenCalledTimes(3);
     act(() => root.unmount());
@@ -357,11 +383,13 @@ describe("useComposerAttachments eager upload", () => {
       scopeId: "partial-limit",
       localDesktop: true,
     });
-    armPicker(Array.from({ length: 7 }, (_, index) => `/workspace/${index}.txt`));
+    armPicker(
+      Array.from({ length: MAX_CHAT_ATTACHMENTS - 1 }, (_, index) => `/workspace/${index}.txt`),
+    );
     await act(async () => latestApi?.openAttachmentPicker());
     armPicker(["/workspace/accepted.txt", "/workspace/rejected.txt"]);
     await act(async () => latestApi?.openAttachmentPicker());
-    await vi.waitFor(() => expect(latestApi?.attachments).toHaveLength(8));
+    await vi.waitFor(() => expect(latestApi?.attachments).toHaveLength(MAX_CHAT_ATTACHMENTS));
     expect(latestApi?.attachments.at(-1)?.filename).toBe("accepted.txt");
     expect(mocks.toast).toHaveBeenCalledTimes(1);
     expect(mocks.toast).toHaveBeenCalledWith(

@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { BUILT_IN_MODEL_DEFAULTS_REVISION } from "@codez/shared";
 
 import {
   parseSubagentMarkdown,
@@ -607,7 +608,7 @@ describe("createSubagentsService", () => {
     expect(await readFile(path, "utf8")).toBe(original);
   });
 
-  it("启动准备将旧内置选择落盘，让独立 Agent loader 不必等待用户编辑", async () => {
+  it("启动按 4.2 修订一次重置旧内置覆盖，之后保留用户再次保存的选择", async () => {
     const home = await makeTempHome();
     const statePath = await resolveSubagentStateFile({ homeDir: home });
     await mkdir(join(home, ".codez", "v2"), { recursive: true });
@@ -623,11 +624,18 @@ describe("createSubagentsService", () => {
     await service.prepareRuntimeState();
     const saved = JSON.parse(await readFile(statePath, "utf8"));
     expect(saved).toMatchObject(legacy);
-    expect(saved.builtInModelSelectionOverrides.Explore).toEqual({
+    expect(saved.builtInModelDefaultsRevision).toBe(BUILT_IN_MODEL_DEFAULTS_REVISION);
+    expect(saved.builtInModelSelectionOverrides).toEqual({});
+    const selection = {
       providerId: "account:zai-individual-coding-plan",
       modelId: "GLM-5.3-Flash",
       options: { reasoningLevel: "high" },
-    });
+    };
+    await service.setBuiltInModelOverride({ agentName: "Explore", modelSelection: selection });
+    await service.prepareRuntimeState();
+    expect(
+      JSON.parse(await readFile(statePath, "utf8")).builtInModelSelectionOverrides.Explore,
+    ).toEqual(selection);
     await service.setBuiltInModelOverride({ agentName: "Explore", modelSelection: undefined });
     await service.prepareRuntimeState();
     expect(JSON.parse(await readFile(statePath, "utf8")).builtInModelSelectionOverrides).toEqual(
@@ -659,6 +667,7 @@ describe("createSubagentsService", () => {
     const statePath = await resolveSubagentStateFile({ homeDir: home });
     await mkdir(join(home, ".codez", "v2"), { recursive: true });
     const legacy = {
+      builtInModelDefaultsRevision: BUILT_IN_MODEL_DEFAULTS_REVISION,
       builtInModelOverrides: { Explore: "custom:builtin%3Azai-coding-plan:GLM-5.3-Flash" },
       builtInThoughtLevelOverrides: { Explore: "high" },
       disabledAgentIds: [],
@@ -994,9 +1003,15 @@ tools:
   it("persists plugin agent model overrides by agent id and echoes them in list", async () => {
     const home = await makeTempHome();
     const workspacePath = join(home, "workspace");
-    const pluginRoot = await writeOfficialPluginFixture(home, "documents", "0.1.4", "visual-judge", {
-      model: "custom:custom-openai:gpt-5.4",
-    });
+    const pluginRoot = await writeOfficialPluginFixture(
+      home,
+      "documents",
+      "0.1.4",
+      "visual-judge",
+      {
+        model: "custom:custom-openai:gpt-5.4",
+      },
+    );
     const agentId = "plugin:documents@codez-plugins-official:visual-judge";
     const service = createSubagentsService({ homeDir: home, isDesktopRuntime: true });
 

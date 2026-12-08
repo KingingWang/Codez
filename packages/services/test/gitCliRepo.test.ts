@@ -165,15 +165,13 @@ describe("gitCliRepo", () => {
     expect(
       run.mock.calls.filter(
         ([options]) =>
-          options.args.join(" ") ===
-          "status --porcelain=v2 --branch --untracked-files=all -z",
+          options.args.join(" ") === "status --porcelain=v2 --branch --untracked-files=all -z",
       ),
     ).toHaveLength(1);
     expect(
       run.mock.calls.filter(
         ([options]) =>
-          options.args.join(" ") ===
-          "status --porcelain=v2 --branch --untracked-files=normal -z",
+          options.args.join(" ") === "status --porcelain=v2 --branch --untracked-files=normal -z",
       ),
     ).toHaveLength(3);
   });
@@ -447,6 +445,8 @@ describe("gitCliRepo", () => {
             });
           case "diff --no-color --binary -- packages/app/index.vue":
             return createCommandResult(options, { stdout: patch });
+          case "ls-files --unmerged -z -- :(top,literal)packages/app/index.vue":
+            return createCommandResult(options, { stdout: "" });
           case "show :packages/app/index.vue":
             return createCommandResult(options, {
               stdout: "<template>\n</template>\n",

@@ -47,13 +47,9 @@ export function assertRemoteTaskDirectories(
   const primaryRoot = project.roots[0];
   if (
     primaryRoot &&
-    samePhysicalOrExactPath(
-      primaryRoot.rootPath,
-      cwd,
-      primaryRoot.physicalPath,
-      cwdPhysicalPath,
-    )
-  ) return;
+    samePhysicalOrExactPath(primaryRoot.rootPath, cwd, primaryRoot.physicalPath, cwdPhysicalPath)
+  )
+    return;
   // worktree 有独立的 cwd；物理项目根的判等不能代替其放置校验。
   const relativeCwd = worktreeRoot ? relative(worktreeRoot, cwd) : "..";
   if (!relativeCwd.startsWith("..") && !isAbsolute(relativeCwd)) return;

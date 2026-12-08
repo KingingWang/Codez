@@ -22,6 +22,16 @@ fail-closed 占位包，保留自研实现。E2EE 保持原已部署的 cipher�
 逐文件核对冲突解决与自动合并的双方新增行为，重点覆盖单根历史/冷恢复、Provider 写目标、
 会话标题保护、Codex 原生工具、远控首帧 readiness、Source Server 下载和构建产物。
 4.2.0 版本断言只更新实际随 App 发布变动的位置；历史夹具和既有迁移账本不改。
+4.2.0 拆出了 Electron Main 的 Helper 工厂。Main 权限引导和 Local Host 启动仍应从
+`@codez/services/node` 共用随包 Helper 的安装策略；来源、bundle id、架构、quarantine
+和替换回滚仍由 broker 安装器校验。独立安装继续使用默认签名策略。
+会话继续使用两步 Composer 编辑及原命令 admission；重发埋点只观察已构造命令和 ACK，
+记录实际生效的回退方式（Codex 编辑发送 `preserve`），不从埋点发起文件或历史改写。
+Composer 草稿按 scope 恢复，不按正文变化重放；按钮投影必须跟随实际运行态、语音禁用及
+窄屏布局变化。OAuth 撤销提示只查询发起时的 Host，发现登录 scope 过期即放弃。
+提交配置读取器只闭包持有草稿 ref、可用模型及原生模式，保留上游旧会话回收边界。
+已准入的定制回归以 4.2 schema 和可信 workspace ref 为准，继续断言旧字段和业务事实不变，
+不改已发布的迁移。内置子代理的上游修订标记行为单独与旧覆盖导入区分；带标记的文件仍可导入旧字段。
 验收后先用旧远端 SHA 创建 `origin/backup/pre-rebase-4.2.0`，再以该 SHA 为显式 lease
 推送 `main`。每十分钟查询推送 SHA 的构建，旧 SHA 的成功不能替代当前发布验证。
 
@@ -501,24 +511,24 @@ credential-recovery-fence、exec、mcp-oauth-cross-process、provider-builtin-to
 最终结果（`env -u CODEZ_SERVER_CREDENTIAL_FORMAT -u CODEZ_SERVER_RUNTIME_ROOT
 -u CODEZ_SERVER_ROOT` 干净环境，本机常驻服务会注入这些变量掩盖失败）：
 
-| 范围 | 修复前 | 修复后 |
-| ---- | ------ | ------ |
-| packages/ui fork vitest（140 文件） | 446 失败 | 2244/2244 通过，0 unhandled error |
-| packages/services fork vitest（40 文件） | 27 失败 | 793/793 通过 |
-| packages/desktop fork vitest（29 文件） | 8 失败 | 548 通过（10 skip） |
-| packages/shared CAS 命令集 | 1 失败 | 通过 |
-| apps/codez-cli adapters vitest（214 文件） | 12+1+2+4 失败 | 3368+ 通过，仅 skills root 误报 1 例 |
-| apps/codez-cli CLI sea-runtime-tools（node:test） | 6 失败 | 8/8 通过 |
-| packages/ui tsx node 测试 codexRetryStatus | 加载即失败 | 4/4 通过 |
+| 范围                                              | 修复前        | 修复后                               |
+| ------------------------------------------------- | ------------- | ------------------------------------ |
+| packages/ui fork vitest（140 文件）               | 446 失败      | 2244/2244 通过，0 unhandled error    |
+| packages/services fork vitest（40 文件）          | 27 失败       | 793/793 通过                         |
+| packages/desktop fork vitest（29 文件）           | 8 失败        | 548 通过（10 skip）                  |
+| packages/shared CAS 命令集                        | 1 失败        | 通过                                 |
+| apps/codez-cli adapters vitest（214 文件）        | 12+1+2+4 失败 | 3368+ 通过，仅 skills root 误报 1 例 |
+| apps/codez-cli CLI sea-runtime-tools（node:test） | 6 失败        | 8/8 通过                             |
+| packages/ui tsx node 测试 codexRetryStatus        | 加载即失败    | 4/4 通过                             |
 
 #### 恢复的 fork 接缝（源码改动）
 
-| 位置 | 丢失原因 | 恢复内容 |
-| ---- | -------- | -------- |
-| `packages/ui/src/v4/agentConversationTransport.ts` | v3.18.0 sync 冲掉两处调用点（`logWire` 助手本身仍在） | `v4.conversation.wire.received`（initial/recovery 的最后一片物理帧）与 `v4.conversation.runtime.invalidated`（只记订阅数与代次，不含 workspace 路径） |
-| `packages/ui/src/root/useRootOAuthEffects.ts` | v4.0.0 把「设置快照刷新」收敛为选择刷新后无条件执行一次，fork 旧的条件刷新段被保留，叠加成两次读盘 | 合并为单一出口：无论有无新选择、连接域初始化是否冲突、选择刷新是否抛错，登录收尾只刷新一次 App settings |
-| `packages/ui/src/v4/CodexRetryStatus.tsx` + 新增 `chat-input-toolbar/RetryErrorDetailsPopover.tsx` | `display.tsx` 转出 contextUsage → CodingPlanUsageRemainingPanel → oauthProviderIcon（`.svg`），纯 Node/tsx 回归加载即 `ERR_UNKNOWN_FILE_EXTENSION` | 把只依赖 `cn` + Popover 的 `RetryErrorDetailsPopover` 拆成窄模块，`display.tsx` 原样转出，公开面不变 |
-| `packages/services/src/project-storage/test-fixture.ts` | 旧库夹具的 `automations` 缺列，而 fork「归档同时暂停自动化」在同一事务里 UPDATE `enabled/lifecycle_status/target_task_id/updated_at` | 夹具按真实基线（`session/tasksDatabase/schema-v1.ts`）补列 |
+| 位置                                                                                               | 丢失原因                                                                                                                                           | 恢复内容                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/ui/src/v4/agentConversationTransport.ts`                                                 | v3.18.0 sync 冲掉两处调用点（`logWire` 助手本身仍在）                                                                                              | `v4.conversation.wire.received`（initial/recovery 的最后一片物理帧）与 `v4.conversation.runtime.invalidated`（只记订阅数与代次，不含 workspace 路径） |
+| `packages/ui/src/root/useRootOAuthEffects.ts`                                                      | v4.0.0 把「设置快照刷新」收敛为选择刷新后无条件执行一次，fork 旧的条件刷新段被保留，叠加成两次读盘                                                 | 合并为单一出口：无论有无新选择、连接域初始化是否冲突、选择刷新是否抛错，登录收尾只刷新一次 App settings                                               |
+| `packages/ui/src/v4/CodexRetryStatus.tsx` + 新增 `chat-input-toolbar/RetryErrorDetailsPopover.tsx` | `display.tsx` 转出 contextUsage → CodingPlanUsageRemainingPanel → oauthProviderIcon（`.svg`），纯 Node/tsx 回归加载即 `ERR_UNKNOWN_FILE_EXTENSION` | 把只依赖 `cn` + Popover 的 `RetryErrorDetailsPopover` 拆成窄模块，`display.tsx` 原样转出，公开面不变                                                  |
+| `packages/services/src/project-storage/test-fixture.ts`                                            | 旧库夹具的 `automations` 缺列，而 fork「归档同时暂停自动化」在同一事务里 UPDATE `enabled/lifecycle_status/target_task_id/updated_at`               | 夹具按真实基线（`session/tasksDatabase/schema-v1.ts`）补列                                                                                            |
 
 架构治理口径：新增的 `RetryErrorDetailsPopover.tsx` 落在 unmanaged 的 `ui` 模块，按仓库既有做法在
 `architecture-policy.yaml` 追加 `unmanaged-new-file` 例外（id `retry-error-details-popover-new-file`），
@@ -532,7 +542,7 @@ credential-recovery-fence、exec、mcp-oauth-cross-process、provider-builtin-to
 依赖」，本轮只对齐测试与文档口径，未擅自把特性加回来：
 
 1. **工具分组（Explore / Terminal / Changes / CUA 合成父节点）**：`b95ebaffe chore: sync
-   ZCode source v3.18.0` 删除 654 行（`conversationCuaGroups.ts` 整文件、
+ZCode source v3.18.0` 删除 654 行（`conversationCuaGroups.ts` 整文件、
    `exploreToolCall.ts` 的 `isExploreToolCall`/`isExecuteToolCall`、设置页三个开关），
    上游改由 `groupConsecutiveAssistantSummaries` 的摘要分组接管同一块 UI。
    影响 `v4AssistantWorkRenderItems`（16 例）、`v4ConversationTurnGroup`（5 例）、

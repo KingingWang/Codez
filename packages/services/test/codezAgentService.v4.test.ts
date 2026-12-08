@@ -1965,6 +1965,7 @@ describe("codezAgentService v4 conversation channel", () => {
         // 上游 3.17.1 起 service 在 envelope 顶层按可信 attachment 注入 inputOrigin；
         // 组合 rewind 命令本身仍原样透传，手机链路标记为 mobile。
         inputOrigin: "mobile",
+        workspace: { workspaceKey: workspaceIdentity, workspaceIdentity, workspacePath },
         payload: {
           target: { rowId: 18, entityId: "msg-mobile-user" },
           newText: "mobile edited query",

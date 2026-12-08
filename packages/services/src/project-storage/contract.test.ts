@@ -112,9 +112,9 @@ describe("project-storage migration contract", () => {
       { id: "0010_remote_task_ownership" },
       // fork worktree 迁移（CONTRACT.md）：与上一行是独立 ID，字典序在其后，各自保留 SQL/checksum。
       { id: "0010_task_worktree_root" },
+      { id: "0011_task_unarchived_at" },
     ]);
   });
-
   it("runs after upstream task migrations and preserves old columns and unrelated data", async () => {
     const { db, add, context } = await fixture(["/work/a"]);
     add("s", "/work/a");
@@ -139,6 +139,7 @@ describe("project-storage migration contract", () => {
       "0009_session_creation_commands",
       "0010_remote_task_ownership",
       "0010_task_worktree_root",
+      "0011_task_unarchived_at",
     ]);
     expect(
       db.prepare("SELECT id,checksum FROM schema_migration WHERE id='0005_projects'").all(),
@@ -165,12 +166,11 @@ describe("project-storage migration contract", () => {
     });
     const project = db.prepare("SELECT project_id,name FROM projects").get();
     expect(project?.name).toBe("a");
-    expect(
-      db.prepare("SELECT additional_directories FROM automations").get()?.additional_directories,
-    ).toBe("[]");
-    expect(db.prepare("SELECT project_id FROM automations").get()?.project_id).toBe(
-      project?.project_id,
-    );
+    const automation = db.prepare("SELECT additional_directories,project_id FROM automations");
+    expect(automation.get()).toMatchObject({
+      additional_directories: "[]",
+      project_id: project?.project_id,
+    });
     expect(db.prepare("SELECT title,updated_at,deleted FROM tasks").get()).toEqual({
       title: "title s",
       updated_at: 2,
@@ -181,7 +181,6 @@ describe("project-storage migration contract", () => {
     ]);
     expect((await port.migrate(db, context)).applied).toEqual([]);
   });
-
   it("preserves mixed host membership and assigns projects only from workspaces", async () => {
     const { db, add, context } = await fixture(["/one/repo", "/two/repo"]);
     add("a", "/one/repo");

@@ -36,6 +36,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -1264,6 +1265,8 @@ function ConversationComposerImpl({
 
   // 最近一次已把草稿载入 Lexical 的 edit scope；只用于编辑态顶部内容的显示时机。
   const [appliedDraftScopeId, setAppliedDraftScopeId] = useState<string | null>(null);
+  // 正文变化已归编辑器与草稿写链路；重读正文只在恢复作用域时做，不能每次输入都回填。
+  const readDraftForRestore = useEffectEvent(() => composerDraft);
   // scope 切换时同步完成正文归属交接（editorStateJson 优先，退纯文本）。
   useEffect(() => {
     const previousTarget = draftTargetRef.current;
@@ -1304,7 +1307,7 @@ function ConversationComposerImpl({
       scopeToken: composerDraftScopeToken,
     };
 
-    const draft = transferredDraft ?? composerDraft;
+    const draft = transferredDraft ?? readDraftForRestore();
     const restoreDraftInto = (api: LexicalChatInputHandle) => {
       // Composer 跨会话复用时，恢复正文也曾推入同一 undo 栈，留下旧会话内容。
       // 在新 scope 回填前断开旧历史；晋升沿用 token，项目解绑沿用正文，都不结束编辑周期。
@@ -1397,6 +1400,7 @@ function ConversationComposerImpl({
     updateText,
     updateComposerContent,
     workspaceIdentity,
+    workspaceKey,
     workspacePath,
     replaceComposerDraft,
   ]);
@@ -3063,6 +3067,7 @@ function ConversationComposerImpl({
     ),
     [
       canSend,
+      canStop,
       activeConfigPicker,
       composerPhase,
       voiceInput.available,
@@ -3070,6 +3075,8 @@ function ConversationComposerImpl({
       voiceInput.toggle,
       voiceInput.subscribeLevel,
       voiceInput.permissionGuide,
+      voiceInputBlocked,
+      voiceInputShortcut,
       composerUsage,
       disabled,
       modelSelectionPending,
@@ -3084,6 +3091,8 @@ function ConversationComposerImpl({
       highspeedEntranceAnimated,
       highspeedPresented,
       highspeedSweepActive,
+      intl,
+      isMobileTextInputViewport,
       isWebRemoteControl,
       layout,
       mode,
@@ -3108,8 +3117,6 @@ function ConversationComposerImpl({
       resolvedSendTooltipTitle,
       sendTooltipOpen,
       remoteAvailable,
-      sendShortcut,
-      sendTooltipTitle,
       sessionId,
       pluginUiSessionId,
       showStopControl,

@@ -5,11 +5,7 @@ import {
   resolveWorkspaceKey,
   CODEZ_AGENT_PROVIDER,
 } from "@codez/shared";
-import type {
-  ProjectTask,
-  ProjectTaskRef,
-  VirtualProject,
-} from "#src/project-storage/contract.js";
+import type { ProjectTask, ProjectTaskRef, VirtualProject } from "#src/project-storage/contract.js";
 
 // 只读记录查询；事务、Host 过滤与全部写操作仍由 ProjectRepository 持有。
 export function readProjects(db: DatabaseSync, includeDeleted = true): VirtualProject[] {
@@ -81,7 +77,9 @@ export function readTasks(db: DatabaseSync): ProjectTask[] {
         ...(row.root_path && row.root_path !== row.workspace_path
           ? { cwd: String(row.root_path) }
           : {}),
-        ...(typeof row.physical_root_path === "string" && row.physical_root_path.length > 0
+        ...(row.root_path === row.workspace_path &&
+        typeof row.physical_root_path === "string" &&
+        row.physical_root_path.length > 0
           ? { workspacePhysicalPath: row.physical_root_path }
           : {}),
         workspaceIdentity:

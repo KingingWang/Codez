@@ -39,6 +39,7 @@ MR / Web / API pipeline ──手动──┬─▶ full:win ─▶ 子 pipeline
 - macOS 的 Bash 合同放在隐藏模板 `.test:e2e:mac:runner`（`.gitlab/ci/20-test.yml`）。全量与增量都继承它，只使用 `mac-e2e` tag；不再有带通用 `macos` tag 的 E2E job，避免和构建、发布 job 抢占。
 - Windows 常驻脚本 `scripts/ci/run-e2e-bitable-loop.ps1` 不是 GitLab 入口，跑完整集合，按 `full-windows` 上报。
 - runner 不足时 job 在 GitLab 中排队（pending），不改变结果。同一 MR 推送新提交后，旧 pipeline 中 `interruptible` 的 job 会被取消。
+
 ## 手动正式集合
 
 `CODEZ_E2E_SPEC` 当前使用正式目录 glob：

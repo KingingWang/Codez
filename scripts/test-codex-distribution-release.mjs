@@ -4,6 +4,7 @@ import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import appPackage from "../package.json" with { type: "json" };
 import { resolveCodexUpdaterAssetPlan } from "./codex-runtime-artifacts.mjs";
 import {
   createCodexRemoteIndex,
@@ -18,6 +19,7 @@ import {
 } from "./codex-runtime-release.mjs";
 
 const sha = "a".repeat(40);
+const { version } = appPackage;
 const env = {
   GITHUB_REPOSITORY: "KingingWang/Codez",
   GITHUB_SHA: sha,
@@ -31,9 +33,9 @@ const platforms = { darwin: "mac", linux: "linux", win32: "win" };
 const targetAssetNames = (os, arch) => {
   const plan = resolveCodexUpdaterAssetPlan(os, arch);
   return [
-    ...plan.installers.map((ext) => `Codez-4.0.0-${platforms[os]}-${arch}-unsigned${ext}`),
+    ...plan.installers.map((ext) => `Codez-${version}-${platforms[os]}-${arch}-unsigned${ext}`),
     ...plan.blockmapped.map(
-      (ext) => `Codez-4.0.0-${platforms[os]}-${arch}-unsigned${ext}.blockmap`,
+      (ext) => `Codez-${version}-${platforms[os]}-${arch}-unsigned${ext}.blockmap`,
     ),
     plan.channelYml,
   ];
@@ -73,7 +75,7 @@ async function fixture(t) {
       await writeFile(join(dir, `SHA256SUMS-${os}-${arch}.txt`), `${lines.join("\n")}\n`);
     }
   const remoteRoot = join(root, "codex-remote-assets");
-  await mkdir(join(remoteRoot, "releases", "4.0.0"), { recursive: true });
+  await mkdir(join(remoteRoot, "releases", version), { recursive: true });
   for (const target of remoteTargets) {
     const components = [];
     for (const [id, mount] of Object.entries(remoteMounts(target))) {
@@ -85,16 +87,16 @@ async function fixture(t) {
       components.push({ id, version: "fixture", sha256: checksum, artifactPath, mount });
     }
     await writeFile(
-      join(remoteRoot, "releases", "4.0.0", `manifest-${target}.json`),
+      join(remoteRoot, "releases", version, `manifest-${target}.json`),
       JSON.stringify({
         schemaVersion: 1,
-        appVersion: "4.0.0",
+        appVersion: version,
         platformArch: target,
         components,
       }),
     );
     await writeFile(
-      join(remoteRoot, "releases", "4.0.0", `runtime-${target}.json`),
+      join(remoteRoot, "releases", version, `runtime-${target}.json`),
       JSON.stringify({
         files: Object.fromEntries(
           [
@@ -109,7 +111,7 @@ async function fixture(t) {
       }),
     );
   }
-  await createCodexRemoteIndex({ root: remoteRoot, version: "4.0.0", env });
+  await createCodexRemoteIndex({ root: remoteRoot, version, env });
   const sourceServerReleaseDir = join(root, "source-server-release");
   await mkdir(sourceServerReleaseDir, { recursive: true });
   const sourceServerArchives = sourceServerTargets.map((target) => {
@@ -117,7 +119,7 @@ async function fixture(t) {
     const fileName = `codez-server-${target}.tar.gz`;
     return {
       target,
-      version: "4.0.0",
+      version,
       fileName,
       sha256: digest(bytes),
       sizeBytes: bytes.length,
@@ -130,11 +132,7 @@ async function fixture(t) {
   }
   await writeFile(
     join(sourceServerReleaseDir, "source-server-release.json"),
-    `${JSON.stringify(
-      { schemaVersion: 1, version: "4.0.0", archives: sourceServerArchives },
-      null,
-      2,
-    )}\n`,
+    `${JSON.stringify({ schemaVersion: 1, version, archives: sourceServerArchives }, null, 2)}\n`,
   );
   for (const os of Object.keys(platforms))
     for (const arch of ["x64", "arm64"])
@@ -318,7 +316,7 @@ test("missing targets, corrupt content and traversal checksums fail before publi
     const dir = join(root, "codez-win32-arm64-unsigned");
     if (fault === "missing") await rm(dir, { recursive: true });
     if (fault === "corrupt")
-      await writeFile(join(dir, "Codez-4.0.0-win-arm64-unsigned.exe"), "corrupt");
+      await writeFile(join(dir, `Codez-${version}-win-arm64-unsigned.exe`), "corrupt");
     if (fault === "traversal")
       await writeFile(
         join(dir, "SHA256SUMS-win32-arm64.txt"),
@@ -409,7 +407,7 @@ test("a valid regenerated Windows index with the same release tag blocks publica
   const root = await fixture(t);
   const rebuiltRoot = join(root, "windows-regenerated");
   await cp(join(root, "codex-remote-assets"), rebuiltRoot, { recursive: true });
-  const manifestPath = join(rebuiltRoot, "releases", "4.0.0", "manifest-linux-x64.json");
+  const manifestPath = join(rebuiltRoot, "releases", version, "manifest-linux-x64.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   const component = manifest.components.find(({ id }) => id === "server-bundle");
   const bytes = "different Windows-built remote server";
@@ -417,8 +415,8 @@ test("a valid regenerated Windows index with the same release tag blocks publica
   component.artifactPath = `components/linux-x64/server-bundle/${component.sha256}.tar.gz`;
   await writeFile(join(rebuiltRoot, component.artifactPath), bytes);
   await writeFile(manifestPath, JSON.stringify(manifest));
-  await createCodexRemoteIndex({ root: rebuiltRoot, version: "4.0.0", env });
-  await verifyCodexRemoteIndex({ root: rebuiltRoot, version: "4.0.0", env });
+  await createCodexRemoteIndex({ root: rebuiltRoot, version, env });
+  await verifyCodexRemoteIndex({ root: rebuiltRoot, version, env });
   await copyFile(
     join(rebuiltRoot, "index.json"),
     join(root, "codez-win32-x64-unsigned", "codex-remote-index-win32-x64.json"),

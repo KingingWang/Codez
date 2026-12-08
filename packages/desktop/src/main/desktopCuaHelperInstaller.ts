@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { app } from "electron";
 import { HELPER_APP_NAME } from "@codez/codez-cua/broker/helperConstants";
 import {
-  createCuaHelperInstaller,
+  createCanonicalCuaHelperInstaller,
   type CuaHelperInstaller,
   type CuaHelperInstallerOptions,
 } from "@codez/services/node";
@@ -34,7 +34,8 @@ export function resolvePackagedCuaHelperAppPath(
 
 export function createDesktopCuaHelperInstaller(
   options: DesktopCuaHelperInstallerOptions,
-  createInstaller: InstallerFactory = createCuaHelperInstaller,
+  // 上游拆出的 Main 工厂绕开了随包 ad-hoc Helper 的既有安装规则；保持与 Local Host 同入口。
+  createInstaller: InstallerFactory = createCanonicalCuaHelperInstaller,
 ): CuaHelperInstaller {
   const bundledAppPath = options.bundledHelperAppPath ?? resolvePackagedCuaHelperAppPath(options);
   const env = { ...options.env };

@@ -58,6 +58,10 @@ Host 在拿到原生分配的 `sessionId`（新建或 fork）后立即预留空�
 
 `reserveCreatedTask` 在 CLI fork 成功后、ACK 返回前，原子继承同 owner / workspace / root 父任务的项目与执行目录。事实先到与 ACK 先到顺序可交换；已完成归属判定的行（含 NULL）不重分配。受管 worktree 的两条首次写入路径共用父行继承函数，同时保存 cwd、worktree_root 和附加目录，不能将 cwd 当成 workspace。CLI 事实首次摄入优先使用持久化 fork 父引用，不把同目录的其他项目当作父归属。
 
+4.2.0 的受管 worktree 放置校验适用于本地和远程项目，远程继续要求单 root、无附加目录。
+`physical_root_path` 与执行 cwd 对应；任务列表仅在执行目录等于 workspace 时将该值
+投影为 `workspacePhysicalPath`，避免把 worktree 物理目录当成项目根。
+
 `0010_remote_task_ownership` 仅修复历史远端 NULL：完整同 workspace 父引用，或无父引用时唯一未删除 root 匹配。只写 tasks 的项目与判定位，不改事实/排序/未读/归档/执行目录，不创建项目，不修改旧 migration。本地 NULL 始终保留。
 
 3.17.2 集成裁决：该修复是一次性数据迁移，不延伸到事实摄入。`admitTaskIdentity` 仍只在

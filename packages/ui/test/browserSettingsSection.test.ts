@@ -195,7 +195,7 @@ describe("BrowserSettingsSection", () => {
     }
   });
 
-  it("导入登录状态与原生浏览器控制位于同一分区，且排在开关之后", () => {
+  it("原生浏览器控制卡片不包含登录数据导入行", () => {
     renderSection();
 
     const controlSwitch = screen.getByRole("switch", { name: "允许 Agent 控制内置浏览器" });
@@ -204,14 +204,10 @@ describe("BrowserSettingsSection", () => {
 
     // 断言前先确认取到了卡片容器，避免 closest 返回 null 时后续断言退化成永真
     expect(controlCard).not.toBeNull();
-    // fork 复用原生 MCP 卡片；登录数据导入仍在同一分区中跟随开关。
-    expect(controlCard?.contains(importButton)).toBe(true);
-    expect(
-      controlSwitch.compareDocumentPosition(importButton) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(controlCard?.contains(importButton)).toBe(false);
   });
 
-  it("BS-037 浏览器数据分组只保留清除类操作", () => {
+  it("BS-037 浏览器数据分组将登录数据导入排在清除操作之前", () => {
     renderSection();
 
     const clearCacheButton = screen.getByRole("button", {
@@ -221,7 +217,10 @@ describe("BrowserSettingsSection", () => {
     const dataCard = clearCacheButton.closest('[data-slot="card"]');
 
     expect(dataCard).not.toBeNull();
-    expect(dataCard?.contains(importButton)).toBe(false);
+    expect(dataCard?.contains(importButton)).toBe(true);
+    expect(
+      importButton.compareDocumentPosition(clearCacheButton) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(
       dataCard?.contains(screen.getByRole("button", { name: "settings.browser.clearAll.action" })),
     ).toBe(true);

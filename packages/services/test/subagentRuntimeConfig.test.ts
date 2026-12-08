@@ -78,6 +78,7 @@ async function fixture() {
   const state = {
     disabledAgentIds: [] as string[],
     builtInModelSelectionOverrides: {},
+    builtInModelInheritParent: [],
     pluginAgentModelSelectionOverrides: {},
   };
   const readState = vi.fn(async () => structuredClone(state));

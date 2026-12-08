@@ -194,8 +194,11 @@ export function PreviewPaneContent({
     unavailable: intl.formatMessage({ id: "codeViewer.mediaUnavailable" }),
     unsupported: intl.formatMessage({ id: "codeViewer.mediaUnsupported" }),
   };
+  const diffName = source.type === "multi-file-diff" ? (source.path ?? source.title) : null;
+  const before = source.type === "multi-file-diff" ? source.beforeContent : "";
+  const after = source.type === "multi-file-diff" ? source.afterContent : "";
   const multiFileDiffFiles = useMemo(() => {
-    if (source.type !== "multi-file-diff") {
+    if (diffName === null) {
       return null;
     }
 
@@ -203,23 +206,17 @@ export function PreviewPaneContent({
     // JSX 内联 oldFile/newFile 会生成新对象并强制 diff 重新渲染。
     return {
       oldFile: {
-        name: source.path ?? source.title,
-        contents: source.beforeContent,
-        cacheKey: `old:${source.path ?? source.title}:${source.beforeContent.length}:${source.beforeContent.slice(0, 100)}:${source.beforeContent.slice(-100)}`,
+        name: diffName,
+        contents: before,
+        cacheKey: `old:${diffName}:${before.length}:${before.slice(0, 100)}:${before.slice(-100)}`,
       },
       newFile: {
-        name: source.path ?? source.title,
-        contents: source.afterContent,
-        cacheKey: `new:${source.path ?? source.title}:${source.afterContent.length}:${source.afterContent.slice(0, 100)}:${source.afterContent.slice(-100)}`,
+        name: diffName,
+        contents: after,
+        cacheKey: `new:${diffName}:${after.length}:${after.slice(0, 100)}:${after.slice(-100)}`,
       },
     };
-  }, [
-    source.type,
-    source.type === "multi-file-diff" ? source.afterContent : null,
-    source.type === "multi-file-diff" ? source.beforeContent : null,
-    source.type === "multi-file-diff" ? source.path : null,
-    source.type === "multi-file-diff" ? source.title : null,
-  ]);
+  }, [diffName, before, after]);
 
   if (source.type === "patch") {
     return (

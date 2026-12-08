@@ -4,8 +4,10 @@ import {
   type CuaHelperInstaller,
   type CuaHelperInstallerOptions,
 } from "@codez/codez-cua/broker/server";
-
-type CuaHelperInstallerFactory = (options: CuaHelperInstallerOptions) => CuaHelperInstaller;
+import type {
+  CuaHelperInstallerFactory,
+  CuaPermissionUnavailableErrorKind,
+} from "./helper-installation/contract.js";
 
 /**
  * macOS `lipo -archs` 对 Intel 二进制返回 `x86_64`，而 Node 的运行时架构名是 `x64`。
@@ -64,7 +66,7 @@ export function createCanonicalCuaHelperInstaller(
  */
 export function resolveCuaPermissionUnavailableErrorKind(
   error: unknown,
-): "helper_launch_blocked" | "helper_quarantine_present" | undefined {
+): CuaPermissionUnavailableErrorKind | undefined {
   const code = (error as { code?: unknown } | null)?.code;
   return code === "helper_launch_blocked" || code === "helper_quarantine_present"
     ? code

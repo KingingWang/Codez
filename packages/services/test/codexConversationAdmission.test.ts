@@ -146,6 +146,17 @@ for (const { runtime, clientMode } of nativeRoutes) {
             // 上游 3.17.1 起 service 在 envelope 顶层按可信 attachment 注入 inputOrigin；
             // sendText 仍额外在 payload 内注入，供 CLI 区分桌面/手机输入。
             inputOrigin: clientMode === "web-remote-replayable" ? "mobile" : "desktop",
+            // 4.2 的桌面 Host 同时注入可信 workspace ref，供共享 CLI 识别逻辑工作区。
+            ...(runtime === "desktop"
+              ? {
+                  workspace: {
+                    workspaceKey: target.workspaceIdentity,
+                    workspaceIdentity: target.workspaceIdentity,
+                    workspacePath: target.workspacePath,
+                    remoteSessionId: undefined,
+                  },
+                }
+              : {}),
             ...(envelope.type === "sendText"
               ? {
                   payload: {

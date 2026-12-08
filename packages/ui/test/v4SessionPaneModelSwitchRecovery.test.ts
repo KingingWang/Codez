@@ -185,9 +185,9 @@ const mocks = vi.hoisted(() => ({
     healthy: vi.fn(),
     invalidateCard: vi.fn(async () => true),
     share: vi.fn(),
-  
-      getCurrentOwnerKey: vi.fn(async () => null),
-    },
+
+    getCurrentOwnerKey: vi.fn(async () => null),
+  },
   recoverFromStaleAuthority: vi.fn(),
   layer: {
     acquire: vi.fn((sessionId: string) => {
@@ -291,31 +291,31 @@ vi.mock("@/hooks/useServices.js", () => {
   let cachedServices: Record<string, unknown> | null = null;
   const services = () =>
     (cachedServices ??= {
-    // useSubagents 用 subagentsService 作 WeakMap authority 键并发起 list；给惰性桩避免 WeakMap 崩溃。
-    subagentsService: {
-      list: vi.fn(async () => ({ agents: [], capability: null })),
-      setEnabled: vi.fn(async () => {}),
-    },
-    // SessionPane 的 Highspeed owner effect 无守卫地订阅 oauthService.onDidChangeSession。
-    oauthService: {
-      onDidChangeSession: vi.fn(() => ({ dispose() {} })),
-    },
-    // AgentRuntimeExitBanner 等直接解构 codezAgentService；给惰性桩避免 undefined 成员访问。
-    codezAgentService: {
-      onAgentRuntimeExited: vi.fn(() => ({ dispose() {} })),
-      onDynamicPluginStartupDegraded: vi.fn(() => () => ({ dispose() {} })),
-    },
-    projectService: {
-      resolveSessionDirectories: vi.fn(async (task) => ({
-        ...task,
-        projectId: null,
-        additionalDirectories: [],
-      })),
-    },
-    highspeedCardService: mocks.highspeedCardService,
-    modelSelectionService: mocks.modelSelectionService,
-    codezSessionService: mocks.codezSessionService,
-    codezTaskService: mocks.codezTaskService,
+      // useSubagents 用 subagentsService 作 WeakMap authority 键并发起 list；给惰性桩避免 WeakMap 崩溃。
+      subagentsService: {
+        list: vi.fn(async () => ({ agents: [], capability: null })),
+        setEnabled: vi.fn(async () => {}),
+      },
+      // SessionPane 的 Highspeed owner effect 无守卫地订阅 oauthService.onDidChangeSession。
+      oauthService: {
+        onDidChangeSession: vi.fn(() => ({ dispose() {} })),
+      },
+      // AgentRuntimeExitBanner 等直接解构 codezAgentService；给惰性桩避免 undefined 成员访问。
+      codezAgentService: {
+        onAgentRuntimeExited: vi.fn(() => ({ dispose() {} })),
+        onDynamicPluginStartupDegraded: vi.fn(() => () => ({ dispose() {} })),
+      },
+      projectService: {
+        resolveSessionDirectories: vi.fn(async (task) => ({
+          ...task,
+          projectId: null,
+          additionalDirectories: [],
+        })),
+      },
+      highspeedCardService: mocks.highspeedCardService,
+      modelSelectionService: mocks.modelSelectionService,
+      codezSessionService: mocks.codezSessionService,
+      codezTaskService: mocks.codezTaskService,
     });
   return {
     useComposerClientNamespace: () => "desktop",
@@ -3633,7 +3633,11 @@ describe("SessionPane Plan mode goal guard", () => {
 
       expect(sendResult).toBe("blocked");
       expect(mocks.sendCommand).not.toHaveBeenCalled();
-      expect(mocks.toast).toHaveBeenCalledWith("Goal 无法在 Plan 模式下使用，请切换模式。");
+      expect(mocks.toast).toHaveBeenCalledWith(
+        command === "/goal"
+          ? "请在 /goal 后输入目标内容。"
+          : "Goal 无法在 Plan 模式下使用，请切换模式。",
+      );
 
       await act(async () => {
         root.unmount();

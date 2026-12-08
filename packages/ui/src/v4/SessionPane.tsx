@@ -108,6 +108,11 @@ import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js"
 import { useServices } from "@/hooks/useServices.js";
 import { useCodexTitleModel } from "@/hooks/useCodexTitleModel.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
+import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
+import {
+  buildConversationRewindTelemetryEvent,
+  resolveConversationRewindTarget,
+} from "@codez/shared/conversation-telemetry";
 import { browserGlobalNoticeStore } from "@/global-notice/globalNoticeStore.js";
 import {
   HIGHSPEED_SEND_WAIT_BUDGET_MS,
@@ -667,8 +672,16 @@ export function useSessionPaneLease(sessionId: string | null, layer: object) {
 function createSubmissionConfigReader(
   draftConfigRef: ReturnType<typeof useDraftConfigControl>["draftConfigRef"],
   modelSelectionView: Parameters<typeof createComposerSubmissionConfig>[1],
+  codexCatalog: Parameters<typeof createComposerSubmissionConfig>[2],
+  nativeCodex: boolean,
 ) {
-  return () => createComposerSubmissionConfig(draftConfigRef.current, modelSelectionView);
+  return () =>
+    createComposerSubmissionConfig(
+      draftConfigRef.current,
+      modelSelectionView,
+      codexCatalog,
+      nativeCodex,
+    );
 }
 
 function createDraftConfigReader(
@@ -740,6 +753,7 @@ export function SessionPane({
   summaryPanelVariantOverride,
   onSummaryPanelVariantOverrideChange,
   onRefreshGit,
+  onOpenGitReview,
   onOpenBrowserUrl,
   onOpenAutomationsMain,
   onOpenCodeViewer,
@@ -2240,31 +2254,26 @@ export function SessionPane({
     undefined,
     !nativeCodexSession,
   );
-  const createSubmissionFromComposer = useCallback(
+  const submissionCatalog = nativeCodexSession ? codexModels.catalog : undefined;
+  const createSubmissionFromComposer = useMemo(
     () =>
-      createComposerSubmissionConfig(
-        draftConfigRef.current,
+      createSubmissionConfigReader(
+        draftConfigRef,
         modelSelectionView,
-        nativeCodexSession ? codexModels.catalog : undefined,
+        submissionCatalog,
         nativeCodexConfig,
       ),
-    [
-      draftConfigRef,
-      modelSelectionView,
-      codexModels.catalog,
-      nativeCodexSession,
-      nativeCodexConfig,
-    ],
+    [draftConfigRef, modelSelectionView, submissionCatalog, nativeCodexConfig],
   );
   const composerSubmissionReady = useMemo(
     () =>
       createComposerSubmissionConfig(
         draftConfig,
         modelSelectionView,
-        nativeCodexSession ? codexModels.catalog : undefined,
+        submissionCatalog,
         nativeCodexConfig,
       ) !== null,
-    [draftConfig, modelSelectionView, codexModels.catalog, nativeCodexSession, nativeCodexConfig],
+    [draftConfig, modelSelectionView, submissionCatalog, nativeCodexConfig],
   );
   // 会话常驻模型已不在 Registry（套餐到期 / 切账号）时，View 只给出 selectionIssue、draftConfig 没有模型，
   // 提交门禁会静默禁用发送；这里把同一个 selectionIssue 派生成一条可关闭的横幅，告诉用户去重选模型。
@@ -4377,9 +4386,11 @@ export function SessionPane({
       const sharedContextRefs = options?.sharedContextRefs;
       const contextAttachmentCount = options?.contextAttachmentCount ?? 0;
       const continueTarget = options?.interruptedContinueTarget;
-      const localShortcut = continueTarget ? null : parseV4VisibleSlashCommand(text, readyAttachments, {
-        contextAttachmentCount,
-      });
+      const localShortcut = continueTarget
+        ? null
+        : parseV4VisibleSlashCommand(text, readyAttachments, {
+            contextAttachmentCount,
+          });
       const nativeFollowup =
         nativeCodexSession &&
         sessionId !== null &&
@@ -4434,7 +4445,9 @@ export function SessionPane({
           !normalizedMode ||
           (nativeCodexSession && normalizedMode === "edit" && !codexAutoReviewSupported)
         ) {
-          toast(intl.formatMessage({ id: "chat.slash.mode.unknown" }, { mode: localShortcut.mode }));
+          toast(
+            intl.formatMessage({ id: "chat.slash.mode.unknown" }, { mode: localShortcut.mode }),
+          );
           return "blocked" as const;
         }
         handleDraftSwitchMode(normalizedMode);
@@ -4540,13 +4553,15 @@ export function SessionPane({
           : localShortcut?.kind === "pauseGoal"
             ? localShortcut
             : resolveConversationSubmission(text, readyAttachments, {
-              contextAttachmentCount,
-              enabledCommandNames:
-                sessionId &&
-                appSlashCommands?.some((command) => command.value === "side" || command.value === "btw")
-                  ? availableSelectionSideSlashCommandNames
-                  : [],
-            });
+                contextAttachmentCount,
+                enabledCommandNames:
+                  sessionId &&
+                  appSlashCommands?.some(
+                    (command) => command.value === "side" || command.value === "btw",
+                  )
+                    ? availableSelectionSideSlashCommandNames
+                    : [],
+              });
       if (inputIntent.kind === "emptyGoal" || inputIntent.kind === "unsupportedGoal") {
         toast(
           intl.formatMessage({
@@ -4866,11 +4881,6 @@ export function SessionPane({
       sendModelProviders,
       codexText,
       codexAutoReviewSupported,
-      handleDraftSelectModel,
-      handleDraftSelectThought,
-      handleDraftSwitchMode,
-      workspaceIdentity,
-      workspacePath,
       captureAcceptedModelSelection,
       dispatchSlashCommand,
       draftConfigRef,
@@ -5203,6 +5213,7 @@ export function SessionPane({
         ? resolveConversationRewindTarget(latest.rows.window, target.rowId)
         : null;
       let editCommandId: string | null = null;
+      const effectiveWorkspaceMode = nativeCodexConfig ? "preserve" : workspaceMode;
       // 运行中编辑重发会先打断当前轮（空闲时没有 active 轮，不记）。
       const revokeEditIntent = conversationTelemetry?.noteInterruptIntent({
         sessionId,
@@ -5222,7 +5233,7 @@ export function SessionPane({
             ? { context_refs: options.sharedContextRefs }
             : {}),
           // 手机同样不能通过 legacy edit 请求改写原生会话的工作区文件。
-          workspaceMode: nativeCodexConfig ? "preserve" : workspaceMode,
+          workspaceMode: effectiveWorkspaceMode,
           conversationQuotes,
           // 编辑态复用普通发送的工具栏：本次重跑使用编辑时冻结的模型/模式/Plan。
           ...submission,
@@ -5246,6 +5257,21 @@ export function SessionPane({
           editCommandId = envelope.commandId;
         },
       );
+      // 合并时只有埋点采集留了下来；按实际命令的回退方式上报，避免把 Codex 编辑误报为文件回退。
+      if (platform && rewindTarget && editCommandId) {
+        void reportAppTelemetryEvent(
+          platform,
+          buildConversationRewindTelemetryEvent({
+            action: "edit_resend",
+            sessionId,
+            commandId: editCommandId,
+            target: rewindTarget,
+            workspaceMode: effectiveWorkspaceMode,
+            ack,
+          }),
+          "SessionPane",
+        );
+      }
       if (ack.status !== "accepted" && ack.status !== "duplicate") {
         revokeEditIntent?.();
         logger.warn(`[v4-pane] edit 被拒绝: ${ack.status} ${ack.reasonCode ?? ""}`);
@@ -5675,7 +5701,6 @@ export function SessionPane({
       captureHighspeedPaneOrigin,
       conversationTelemetry,
       dispatchCommand,
-      focusTimelineToLatest,
       prepareHighspeedTurnFrom,
       sessionId,
     ],

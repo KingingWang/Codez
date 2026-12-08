@@ -15,7 +15,11 @@ import {
 } from "@/lib/workspaceSidePane.js";
 /* eslint-disable max-lines */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { BROWSER_VIEW_DRAFT_SESSION_ID, NATIVE_BROWSER_CUA_SESSION_ID, createUuid } from "@codez/shared";
+import {
+  BROWSER_VIEW_DRAFT_SESSION_ID,
+  NATIVE_BROWSER_CUA_SESSION_ID,
+  createUuid,
+} from "@codez/shared";
 import type { EmbeddedBrowserOpenUrlRequest, IPlatformService } from "@codez/shared";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 // 保活：side pane terminal 跨 workspace 会话上移到模块级 registry。

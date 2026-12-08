@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importSubagentStateSelections } from "../src/subagent-state-migration.js";
+import { BUILT_IN_MODEL_DEFAULTS_REVISION } from "../src/subagents-types.js";
 
 describe("Subagent 内置 state 单向导入", () => {
   const pluginId = "plugin:document-skills@codez-plugins-official:judge";
@@ -41,6 +42,7 @@ describe("Subagent 内置 state 单向导入", () => {
   });
 
   const legacy = {
+    builtInModelDefaultsRevision: BUILT_IN_MODEL_DEFAULTS_REVISION,
     builtInModelOverrides: { Explore: "custom:builtin%3Azai-coding-plan:m" },
     builtInThoughtLevelOverrides: { Explore: "high" },
     disabledAgentIds: ["a"],

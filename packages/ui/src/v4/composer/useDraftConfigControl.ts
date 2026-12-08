@@ -500,11 +500,9 @@ export function useDraftConfigControl(params: {
         ...draft,
         // 恢复原生会话必须保留权限/plan；强制默认会让 busy guide 与线程设置不一致。
         // Codex 新任务默认 custom（跟随 config.toml，不静默覆盖用户权限配置）。
-        mode:
-          !initializeAsNewTask && mode.success && mode.data !== "plan" ? mode.data : "custom",
+        mode: !initializeAsNewTask && mode.success && mode.data !== "plan" ? mode.data : "custom",
         permissionModeGen: 2 as const,
-        planEnabled:
-          !initializeAsNewTask && resolveExecutionState(sessionConfig ?? {}).planEnabled,
+        planEnabled: !initializeAsNewTask && resolveExecutionState(sessionConfig ?? {}).planEnabled,
         modelSelection:
           resolveCodexSelection(
             codexCatalog,

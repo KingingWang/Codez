@@ -151,10 +151,10 @@ const servicesMock = vi.hoisted(() => ({
     })),
     healthy: vi.fn(),
     share: vi.fn(),
-  
-      getCurrentOwnerKey: vi.fn(async () => null),
-      invalidateCard: vi.fn(async () => {}),
-    },
+
+    getCurrentOwnerKey: vi.fn(async () => null),
+    invalidateCard: vi.fn(async () => {}),
+  },
   // 修复原因：readiness hook 将 service 作为 effect 依赖；每次 render 重建会导致无限重渲染直至 OOM。
   codezSessionService: {
     updateProviderRegistry: vi.fn(),
@@ -262,7 +262,11 @@ vi.mock("@/v4/ConversationComposer.js", async () => {
   return {
     ConversationComposer: (props: Record<string, unknown>) => {
       composerProps.push(props as unknown as (typeof composerProps)[number]);
-      return React.createElement("div", { "data-testid": "mock-composer" });
+      return React.createElement(
+        "div",
+        { "data-testid": "mock-composer" },
+        props.queueContent as ReactNode,
+      );
     },
   };
 });
@@ -575,11 +579,13 @@ afterEach(() => {
   // mockImplementationOnce 队列。编辑类用例一旦没有真正发出命令，排好的 ACK 就会泄漏到
   // 下一个用例，把它的 fork/edit ACK 顶掉（表现为 fork 收到默认 accepted 而不导航）。
   sendCommandMock.mockReset();
-  sendCommandMock.mockImplementation(async (envelope: CommandEnvelope): Promise<CommandAck> => ({
-    commandId: envelope.commandId,
-    revisionAtDecision: envelope.baseRevision ?? 0,
-    status: "accepted",
-  }));
+  sendCommandMock.mockImplementation(
+    async (envelope: CommandEnvelope): Promise<CommandAck> => ({
+      commandId: envelope.commandId,
+      revisionAtDecision: envelope.baseRevision ?? 0,
+      status: "accepted",
+    }),
+  );
   layerMock.acquire.mockImplementation(() => ({
     store: {
       markCommandPending: vi.fn(),
@@ -1629,15 +1635,23 @@ describe("SessionPane user query editing", () => {
     const target = { rowId: 42, entityId: "message-target-42" };
     await act(async () => {
       await timelineProps.at(-1)?.onEdit?.(target);
-      await composerProps.at(-1)?.onSendText?.("duplicate edit", { attachments: [], conversationQuotes: [] });
+      await composerProps
+        .at(-1)
+        ?.onSendText?.("duplicate edit", { attachments: [], conversationQuotes: [] });
       timelineProps.at(-1)?.onFork?.(target);
       await flushMicrotasks();
       await timelineProps.at(-1)?.onEdit?.(target);
-      await composerProps.at(-1)?.onSendText?.("failed edit", { attachments: [], conversationQuotes: [] });
+      await composerProps
+        .at(-1)
+        ?.onSendText?.("failed edit", { attachments: [], conversationQuotes: [] });
       await timelineProps.at(-1)?.onEdit?.(target);
-      await composerProps.at(-1)?.onSendText?.("rejected edit", { attachments: [], conversationQuotes: [] });
+      await composerProps
+        .at(-1)
+        ?.onSendText?.("rejected edit", { attachments: [], conversationQuotes: [] });
       await timelineProps.at(-1)?.onEdit?.(target);
-      await composerProps.at(-1)?.onSendText?.("stale edit", { attachments: [], conversationQuotes: [] });
+      await composerProps
+        .at(-1)
+        ?.onSendText?.("stale edit", { attachments: [], conversationQuotes: [] });
       await flushMicrotasks();
       // handleFork 是 void dispatchCommand(...).then(...)，dispatchCommand 内部有多次 await
       // （lease 获取、ACK 后处理），两轮微任务不足以让 fork 的 then 落地；补一次宏任务排空。

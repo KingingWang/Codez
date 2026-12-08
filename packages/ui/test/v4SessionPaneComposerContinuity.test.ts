@@ -86,6 +86,7 @@ const composerLifecycle = vi.hoisted(() => ({
 const scrollFocus = vi.hoisted(() => ({
   composerProps: null as null | {
     onOpenRunningBackgroundWorks?: () => void;
+    queueContent?: ReactNode;
     onSendText: (
       text: string,
       options?: {
@@ -198,10 +199,10 @@ const servicesMock = vi.hoisted(() => ({
     })),
     healthy: vi.fn(),
     share: vi.fn(),
-  
-      getCurrentOwnerKey: vi.fn(async () => null),
-      invalidateCard: vi.fn(async () => {}),
-    },
+
+    getCurrentOwnerKey: vi.fn(async () => null),
+    invalidateCard: vi.fn(async () => {}),
+  },
   // 修复原因：readiness hook 将 service 作为 effect 依赖；每次 render 重建会导致无限重渲染直至 OOM。
   modelSelectionService: {
     getView: vi.fn(async () => ({
@@ -372,6 +373,7 @@ vi.mock("@/v4/ConversationComposer.js", () => ({
   ConversationComposer: (props: {
     disabled?: boolean;
     onOpenRunningBackgroundWorks?: () => void;
+    queueContent?: ReactNode;
     onSendText: (
       text: string,
       options?: {
@@ -397,7 +399,7 @@ vi.mock("@/v4/ConversationComposer.js", () => ({
         composerLifecycle.unmounts += 1;
       };
     }, []);
-    return createElement("div", { "data-testid": "mock-composer" });
+    return createElement("div", { "data-testid": "mock-composer" }, props.queueContent);
   },
 }));
 

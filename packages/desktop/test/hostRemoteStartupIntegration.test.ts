@@ -206,6 +206,7 @@ describe("Window Host 的 Source 重连与数据库启动整合", () => {
         // 抽出来的 handler 在新上下文里执行，缺这个绑定会直接 ReferenceError，
         // 后续 createHostDatabaseStartup / createLocalServices 全都不会发生。
         browserBackendIdentity: undefined,
+        browserExtensionBackends: [],
         // 同理：上游在 initializeServices 里新增注册「数据同步状态」与「provider provisioning 状态」，
         // 这两个 token、工厂与模块级状态都不在抽取出的 handler 作用域内，必须显式注入，
         // 否则启动屏障（数据库准备前不创建业务服务）根本走不到断言点。
@@ -218,6 +219,8 @@ describe("Window Host 的 Source 重连与数据库启动整合", () => {
         nativeBrowserCuaMcpState: { set() {}, get: () => undefined },
         activeSessionRealtimePort: null,
         activeServices: null,
+        // 4.2 将数据目录迁移注册到 Host 私有闭包；抽取的 handler 仍需有该写入目标。
+        desktopDataBaseDirMigration: undefined,
         activeHostApiNetworkTransport: null,
         sourceServerDirectory: null,
         sourceServerArtifactPolicy: null,
@@ -327,11 +330,13 @@ describe("Window Host 的 Source 重连与数据库启动整合", () => {
         // 本用例只验证「数据库准备前不创建业务服务 + Source 初始化不阻塞 base attachment/ready」
         // 的启动屏障顺序，因此给惰性桩，避免逐个 ReferenceError 打断在断言点之前。
         appControlNavigation: null,
+        appControlForExtensions: undefined,
         // createLocalServices 会把 credentialCipherBridge.cipher 作为 credentialCipherProvider 传入。
         credentialCipherBridge: { cipher: {}, dispose() {}, receive() {} },
         managerProjectIdentityRegistrations: new Map(),
         registryProjectIdentityRegistrations: new Map(),
         quitBlockerReporter: {},
+        worktreeActivityReporter: { onDidChangeWorktreeActivities() {} },
         replyLanguage: undefined,
         windowHostControllerRuntime: {
           readTaskRows: async () => [],
@@ -348,6 +353,7 @@ describe("Window Host 的 Source 重连与数据库启动整合", () => {
         IExtensionGrantsService: {},
         IExtensionViewsService: {},
         IExtensionsService: {},
+        IManagedWorktreeService: {},
         IModelSelectionService: {},
         IPluginManagementService: {},
         IProjectService: {},
