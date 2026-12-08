@@ -276,6 +276,11 @@ default enablement semantics.
   marketplace path.
 - Bridge: native installed/enabled/catalog and marketplace lifecycle using
   an isolated Codex home and mock RPC; no developer configuration mutated.
+- Native timeout regression: on the same isolated thread, require successful
+  MCP discovery and the blocking tool in its advertised catalog before timing
+  `tools/call`. Startup protocol negotiation and tool execution have separate
+  deadlines. The blocking tool must fail with a native timeout within the
+  existing execution bound; do not relax it to accommodate cold startup.
 - UI: public catalog and personal sources, install/disable/uninstall/error,
   desktop browser broker remains separate, and English/Chinese labels.
 - Desktop: launch the actual Electron client with isolated test data, visit
