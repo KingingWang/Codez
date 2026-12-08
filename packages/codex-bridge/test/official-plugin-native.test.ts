@@ -374,17 +374,28 @@ async function assertNativeToolTimeout(options: {
       modelProvider: "official-plugin-native",
       threadSource: "codez_project:official-plugin-native-timeout",
     });
-    const startedAt = Date.now();
+    // 修复原因：冷连接的 stdio 协议协商也会计入首次 RPC 耗时，最新原生版因此
+    // 把 10 秒协商与 1.2 秒工具超时一起测成 11.2 秒。先确认同一线程的工具可用，
+    // 再单独验证工具执行期限；MCP 启动失败不能被当成工具超时。
+    const threadId = started.thread.id;
+    const status = await rpc.request<{
+      data: Array<{ name: string; tools: Record<string, unknown>; toolsError: string | null }>;
+    }>("mcpServerStatus/list", { threadId, detail: "toolsAndAuthOnly", serverName: SERVER_NAME });
+    const server = status.data.find((entry) => entry.name === SERVER_NAME);
+    assert.ok(server, "expected the timeout fixture's MCP server");
+    assert.equal(server.toolsError, null);
+    assert.ok(Object.hasOwn(server.tools, "block"), "expected a discoverable blocking tool");
+    const startedAt = performance.now();
     await assert.rejects(
       rpc.request("mcpServer/tool/call", {
-        threadId: started.thread.id,
+        threadId,
         server: SERVER_NAME,
         tool: "block",
         arguments: {},
       }),
       /timed? ?out|timeout/iu,
     );
-    const elapsed = Date.now() - startedAt;
+    const elapsed = Math.round(performance.now() - startedAt);
     assert.ok(
       elapsed > 0 && elapsed < 5_000,
       `tool timeout did not use the configured short timeout: ${elapsed}ms`,
