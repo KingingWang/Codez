@@ -60,7 +60,7 @@ for (const mode of ["no identity", "repo identity", "author only", "committer on
         GIT_CONFIG_GLOBAL: globalConfig,
       });
       const user = "Developer <developer@example.invalid>";
-      const fallback = "ZCode <zcode@users.invalid>";
+      const fallback = "Codez <codez@users.invalid>";
       if (mode === "author only" || mode === "committer only") {
         const role = mode === "author only" ? "AUTHOR" : "COMMITTER";
         env[`GIT_${role}_NAME`] = "Developer";
@@ -104,11 +104,11 @@ it(
   { skip: process.platform === "win32" },
   async () => {
     const previous = process.env.PATH;
-    const binary = process.env.ZCODE_GIT_BINARY;
+    const binary = process.env.CODEZ_GIT_BINARY;
     try {
       const env = createGitEnvironmentProvider();
-      process.env.PATH = "/nonexistent-zcode-test-path";
-      delete process.env.ZCODE_GIT_BINARY;
+      process.env.PATH = "/nonexistent-codez-test-path";
+      delete process.env.CODEZ_GIT_BINARY;
       assert.deepEqual(await Promise.all([env.resolveGitBinary(), env.resolveGitVersion()]), [
         null,
         null,
@@ -119,8 +119,8 @@ it(
     } finally {
       if (previous !== undefined) process.env.PATH = previous;
       else delete process.env.PATH;
-      if (binary !== undefined) process.env.ZCODE_GIT_BINARY = binary;
-      else delete process.env.ZCODE_GIT_BINARY;
+      if (binary !== undefined) process.env.CODEZ_GIT_BINARY = binary;
+      else delete process.env.CODEZ_GIT_BINARY;
     }
   },
 );

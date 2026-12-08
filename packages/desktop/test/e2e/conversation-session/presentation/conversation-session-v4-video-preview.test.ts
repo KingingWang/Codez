@@ -11,8 +11,8 @@ import {
   TID_ATTACHMENT_PREVIEW_PANE,
   TID_V4_ATTACHMENT,
   TID_V4_ROW_ATTACHMENTS,
-} from "@zcode/shared/test-ids";
-import { PROTOCOL_V4_LIMITS } from "@zcode/shared/zcode-protocol-v4";
+} from "@codez/shared/test-ids";
+import { PROTOCOL_V4_LIMITS } from "@codez/shared/codez-protocol-v4";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart";
 import { removeV4ComposerAttachmentAt } from "#e2e/helpers/v4-composer-edit";
@@ -28,7 +28,7 @@ import {
   waitForV4TimelineContaining,
 } from "#e2e/helpers/v4-conversation";
 
-const CASE_ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", "conversation-session-v4-video-preview");
+const CASE_ROOT = join(DEFAULT_WORKSPACE, ".codez-e2e", "conversation-session-v4-video-preview");
 const PLAYABLE_VIDEO_FILENAME = "e2e-composer-preview.mp4";
 const GALLERY_IMAGE_FILENAME = "e2e-gallery-image.png";
 const UNSUPPORTED_VIDEO_FILENAME = "e2e-unsupported.mov";
@@ -123,8 +123,8 @@ describe("v4 VI06/VI07：image/video 媒体 gallery 与 edit", () => {
         );
         if (!file || !target) throw new Error("缺少本地视频 File 或会话 drop surface");
         const bridge = (
-          window as Window & { zcode?: { getPathForFile(file: File): string | null } }
-        ).zcode;
+          window as Window & { codez?: { getPathForFile(file: File): string | null } }
+        ).codez;
         const data = new DataTransfer();
         data.items.add(file);
         const result = [bridge?.getPathForFile(file), bridge?.getPathForFile(data.files[0]!)];
@@ -196,11 +196,11 @@ describe("v4 VI06/VI07：image/video 媒体 gallery 与 edit", () => {
     expect(sentCards.map(({ width }) => width)).toEqual([80, 80, 80, 80, 80]);
     expect(sentCards.map(({ height }) => height)).toEqual([80, 80, 80, 80, 80]);
     expect(sentCards.every(({ role }) => role === "button")).toBe(true);
-    expect(sentCards[0]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(sentCards[0]?.src.startsWith("codez-media:")).toBe(true);
     expect(sentCards[1]?.src.startsWith("blob:")).toBe(true);
-    expect(sentCards[2]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(sentCards[2]?.src.startsWith("codez-media:")).toBe(true);
     expect(sentCards[3]?.src.startsWith("blob:")).toBe(true);
-    expect(sentCards[4]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(sentCards[4]?.src.startsWith("codez-media:")).toBe(true);
     expect(localMediaPath(sentCards[0]?.src).split(/[\\/]/)).toContain("video-cache");
     // 修复原因：Windows 路径大小写不敏感，实际路径盘符后目录大小写（Code/code）可能与测试拼出的不同；
     // 比较时在 Windows 上忽略大小写，避免把大小写差异当成路径不一致。
@@ -254,7 +254,7 @@ describe("v4 VI06/VI07：image/video 媒体 gallery 与 edit", () => {
     await clickV4Send();
     await waitForV4TimelineContaining("V4_VIDEO_PREVIEW_EDIT_OK", 45_000);
     const editedSentCards = await waitForSentMediaCards(["image", "video", "video", "video"]);
-    expect(editedSentCards[3]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(editedSentCards[3]?.src.startsWith("codez-media:")).toBe(true);
     await openSentMedia(3);
     await waitForPlayableVideo(LARGE_VIDEO_FILENAME, editedSentCards[3]?.src);
 
@@ -461,11 +461,11 @@ async function waitForPlayableVideo(filename: string, expectedSrc?: string) {
           last &&
           last.filename === filename &&
           last.kind === "video" &&
-          // 输入框视频：有本机路径（拖入、文件选择器）时 tab 按路径播放授权的 zcode-media URL，
+          // 输入框视频：有本机路径（拖入、文件选择器）时 tab 按路径播放授权的 codez-media URL，
           // 没有路径（粘贴）时播放 tab 自己创建的 blob URL（ASP01）。
           (expectedSrc
             ? last.src === expectedSrc
-            : last.src.startsWith("blob:") || last.src.startsWith("zcode-media:")) &&
+            : last.src.startsWith("blob:") || last.src.startsWith("codez-media:")) &&
           last.readyState >= 1 &&
           !last.error &&
           last.controls &&
@@ -520,14 +520,14 @@ async function waitForUnsupportedVideo(filename: string) {
 async function installVideoBlobProbe() {
   await browser.execute(() => {
     const probeWindow = window as Window & {
-      __zcodeVideoBlobProbe?: {
+      __codezVideoBlobProbe?: {
         calls: Array<{ size: number; type: string }>;
         original: typeof URL.createObjectURL;
       };
     };
     const original = URL.createObjectURL.bind(URL);
     const calls: Array<{ size: number; type: string }> = [];
-    probeWindow.__zcodeVideoBlobProbe = { calls, original };
+    probeWindow.__codezVideoBlobProbe = { calls, original };
     URL.createObjectURL = (object: Blob | MediaSource) => {
       if (object instanceof Blob) calls.push({ size: object.size, type: object.type });
       return original(object);
@@ -540,10 +540,10 @@ async function waitForVideoBlob(mediaType: string) {
     () =>
       browser.execute((expectedMediaType) => {
         const probeWindow = window as Window & {
-          __zcodeVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
+          __codezVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
         };
         return (
-          probeWindow.__zcodeVideoBlobProbe?.calls.some(
+          probeWindow.__codezVideoBlobProbe?.calls.some(
             (call) => call.type === expectedMediaType && call.size > 0,
           ) === true
         );
@@ -555,20 +555,20 @@ async function waitForVideoBlob(mediaType: string) {
 async function readVideoBlobCalls(): Promise<Array<{ size: number; type: string }>> {
   return browser.execute(() => {
     const probeWindow = window as Window & {
-      __zcodeVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
+      __codezVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
     };
-    return probeWindow.__zcodeVideoBlobProbe?.calls ?? [];
+    return probeWindow.__codezVideoBlobProbe?.calls ?? [];
   });
 }
 
 async function restoreVideoBlobProbe() {
   await browser.execute(() => {
     const probeWindow = window as Window & {
-      __zcodeVideoBlobProbe?: { original: typeof URL.createObjectURL };
+      __codezVideoBlobProbe?: { original: typeof URL.createObjectURL };
     };
-    const probe = probeWindow.__zcodeVideoBlobProbe;
+    const probe = probeWindow.__codezVideoBlobProbe;
     if (probe) URL.createObjectURL = probe.original;
-    delete probeWindow.__zcodeVideoBlobProbe;
+    delete probeWindow.__codezVideoBlobProbe;
   });
 }
 
@@ -583,7 +583,7 @@ async function closeMediaPreview() {
 function localMediaPath(src: string | undefined): string {
   if (!src) throw new Error("本地媒体 URL 不存在");
   const url = new URL(src);
-  expect(url.protocol).toBe("zcode-media:");
+  expect(url.protocol).toBe("codez-media:");
   const path = url.searchParams.get("path");
   if (!path) throw new Error(`本地媒体 URL 缺少 path: ${src}`);
   return path;
@@ -591,7 +591,7 @@ function localMediaPath(src: string | undefined): string {
 
 async function expectUnauthorizedLocalMediaPathRejected(path: string) {
   const result = await browser.executeAsync((candidatePath, done) => {
-    const url = new URL("zcode-media://local/preview");
+    const url = new URL("codez-media://local/preview");
     url.searchParams.set("path", candidatePath);
     // 旧协议会被这个 renderer 自报 MIME 绕过；新协议只认 Main 的精确路径授权集合。
     url.searchParams.set("mediaType", "video/mp4");

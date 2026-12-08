@@ -1,6 +1,6 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { TID_PREVIEW_PANE } from "@zcode/shared/test-ids";
+import { TID_PREVIEW_PANE } from "@codez/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import {
   prepareV4ConversationE2E,

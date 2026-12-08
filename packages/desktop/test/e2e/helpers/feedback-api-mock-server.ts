@@ -3,13 +3,13 @@
  *
  * 目的：让真实应用走完整的提交链路（Renderer 表单 → Host feedbackService → HTTP），
  * 但请求落在本机，不向线上反馈平台创建工单。必须在 Electron 启动前通过
- * `ZCODE_FEEDBACK_API_BASE` 改写接口基址，因为 Host 创建 feedbackService 时只读一次。
+ * `CODEZ_FEEDBACK_API_BASE` 改写接口基址，因为 Host 创建 feedbackService 时只读一次。
  * spec 通过 `/__e2e/feedback/state` 读取实际收到的创建工单请求体。
  */
 import { once } from "node:events";
 import { createServer, type IncomingMessage } from "node:http";
 
-export const FEEDBACK_API_MOCK_URL_ENV = "ZCODE_E2E_FEEDBACK_API_MOCK_URL";
+export const FEEDBACK_API_MOCK_URL_ENV = "CODEZ_E2E_FEEDBACK_API_MOCK_URL";
 export const FEEDBACK_CURRENT_MODEL_SPEC = "conversation-session-feedback-current-model.test.ts";
 
 export interface FeedbackApiMockTicketRequest {
@@ -122,7 +122,7 @@ export async function prepareFeedbackApiFixture(
   const mock = await startFeedbackApiMockServer();
   const envPatch = {
     [FEEDBACK_API_MOCK_URL_ENV]: mock.origin,
-    ZCODE_FEEDBACK_API_BASE: `${mock.origin}/api/v1`,
+    CODEZ_FEEDBACK_API_BASE: `${mock.origin}/api/v1`,
   };
   const previous = Object.fromEntries(Object.keys(envPatch).map((key) => [key, process.env[key]]));
   Object.assign(process.env, envPatch);

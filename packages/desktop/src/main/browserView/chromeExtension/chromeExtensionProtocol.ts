@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * ZCode Desktop ↔ ZCode Browser Bridge（Chrome 扩展）之间的线协议。
+ * Codez Desktop ↔ Codez Browser Bridge（Chrome 扩展）之间的线协议。
  *
  * 传输层是 127.0.0.1 上的 WebSocket，扩展 service worker 是 client，Desktop main 是 server。
  * 扩展只做三件事：tab 生命周期（tabs.*）、chrome.debugger CDP 透传（debugger.*）、把
@@ -14,20 +14,20 @@ import { z } from "zod";
 export const CHROME_EXTENSION_PROTOCOL_VERSION = 1;
 
 /** WebSocket 路径带协议主版本，扩展与 Desktop 版本不兼容时直接握手失败。 */
-export const CHROME_EXTENSION_BRIDGE_PATH = `/zcode-browser-bridge/v${CHROME_EXTENSION_PROTOCOL_VERSION}`;
+export const CHROME_EXTENSION_BRIDGE_PATH = `/codez-browser-bridge/v${CHROME_EXTENSION_PROTOCOL_VERSION}`;
 
 /**
- * 扩展按顺序探测的端口。多个 ZCode 实例（如正式版与开发版）各占一个端口，扩展同时连接全部
+ * 扩展按顺序探测的端口。多个 Codez 实例（如正式版与开发版）各占一个端口，扩展同时连接全部
  * 可达实例；数组顺序与扩展 service-worker.js 中的常量必须一致。
  */
 export const CHROME_EXTENSION_BRIDGE_PORTS = [47821, 47822, 47823, 47824] as const;
 
 /** 稳定扩展 ID：由 manifest.json 的 `key` 公钥派生，未打包加载与开发构建共用。 */
-export const ZCODE_CHROME_EXTENSION_DEV_ID = "ofnaepbiekfnncjlhlplgnoiogkcjhpg";
+export const CODEZ_CHROME_EXTENSION_DEV_ID = "ofnaepbiekfnncjlhlplgnoiogkcjhpg";
 
 /** 允许连接的扩展 ID 白名单。上架 Chrome Web Store 后在这里追加商店分配的 ID。 */
-export const ZCODE_CHROME_EXTENSION_ALLOWED_IDS: readonly string[] = [
-  ZCODE_CHROME_EXTENSION_DEV_ID,
+export const CODEZ_CHROME_EXTENSION_ALLOWED_IDS: readonly string[] = [
+  CODEZ_CHROME_EXTENSION_DEV_ID,
 ];
 
 const tabIdSchema = z.number().int().nonnegative();
@@ -131,7 +131,7 @@ export interface ChromeExtensionRequestParams {
   /** 激活 tab 并把它所在窗口带到前台；只在需要用户看见时调用。 */
   "tabs.reveal": { tabId: number };
   "tabs.close": { tabId: number };
-  /** 交还给用户：解除调试并把 tab 移出 ZCode 分组，tab 本身保留。 */
+  /** 交还给用户：解除调试并把 tab 移出 Codez 分组，tab 本身保留。 */
   "tabs.release": { tabId: number };
   "debugger.attach": { tabId: number };
   "debugger.detach": { tabId: number };

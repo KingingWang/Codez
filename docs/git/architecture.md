@@ -339,8 +339,8 @@ expandedPaths: Set<path>
 - Git LFS 仓库中，未修改且命中 index stat 缓存的文件仍显示干净；若 LFS 文件仅 `mtime` 变化而内容未变，自动 `status` 在禁用 filter 下会短暂将其标记为已修改，执行常规 Git 操作后恢复。
 - 子模块自带的 `.git/modules/<name>/config` 不在父仓库 `git config` 探测范围内。
 
-- CLI 工作流（`apps/zcode-cli` 的 `workflow-git-world-read.ts`）是非自动执行的独立进程，沿用其固定 argv 契约（`--no-ext-diff --no-textconv`）。
-- CLI 自动 git 快照（`apps/zcode-cli/packages/adapters/src/context/git-snapshot.ts`）使用自己的固定环境与配置覆写，并在执行自动 `status` 前采用同款全作用域 filter 探测与禁用逻辑。
+- CLI 工作流（`apps/codez-cli` 的 `workflow-git-world-read.ts`）是非自动执行的独立进程，沿用其固定 argv 契约（`--no-ext-diff --no-textconv`）。
+- CLI 自动 git 快照（`apps/codez-cli/packages/adapters/src/context/git-snapshot.ts`）使用自己的固定环境与配置覆写，并在执行自动 `status` 前采用同款全作用域 filter 探测与禁用逻辑。
 
 回归验收：`pnpm test:git-invocation`，在临时目录创建同时带 `diff.external`、`diff.<driver>.textconv`、`core.fsmonitor`
 以及 `filter.<driver>.clean` / `filter.<driver>.process`（覆盖 local、global、`include.path`、含 `=` 的 driver 名、`required=true`）

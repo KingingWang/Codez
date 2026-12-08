@@ -56,7 +56,7 @@ const PDF_OMITTED_TEXT =
   "Media omitted from provider request because the selected model does not support PDF input.";
 const PDF_DATA_URL_PREFIX = "data:application/pdf;base64,";
 const PDF_SOURCE_PREFIX = "[PDF: source: ";
-const CASE_ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", CASE_NAME);
+const CASE_ROOT = join(DEFAULT_WORKSPACE, ".codez-e2e", CASE_NAME);
 
 // 真实的 12 页和 10 页 PDF：Agent 可能用宿主系统的 pdfinfo 取页数，也可能用用例注入的 pdfinfo
 // 夹具，两者对同一文件必须给出同一个页数（见 helpers/pdf-page-limit-fixture.ts）。
@@ -76,7 +76,7 @@ describe("Composer PDF 附件页数上限 E2E", () => {
 
   afterEach(async function () {
     if (this.currentTest?.state !== "failed") return;
-    const artifacts = process.env.ZCODE_E2E_ARTIFACT_DIR ?? join(process.cwd(), ".e2e-artifacts");
+    const artifacts = process.env.CODEZ_E2E_ARTIFACT_DIR ?? join(process.cwd(), ".e2e-artifacts");
     await browser.saveScreenshot(join(artifacts, "pdf-page-limit-failure.png"));
     console.info(
       "PDF07 failure UI",

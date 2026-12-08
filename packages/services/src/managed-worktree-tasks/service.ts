@@ -3,7 +3,7 @@
 // 创建记录只在内存中，是创建阶段的唯一数据源；renderer 只订阅，不推算。设备级列表与删除在 inventory.ts。
 import { randomUUID } from "node:crypto";
 import { stat } from "node:fs/promises";
-import { Emitter } from "@zcode/rpc";
+import { Emitter } from "@codez/rpc";
 import {
   MANAGED_WORKTREE_OUTPUT_LIMIT,
   GIT_BINARY_UNAVAILABLE_ERROR,
@@ -12,14 +12,14 @@ import {
   type ManagedWorktreeCreation,
   type ManagedWorktreeCreationSettlement,
   type ManagedWorktreeError,
-} from "@zcode/shared";
-import { mapProjectRootsIntoWorktree, isSamePath } from "@zcode/shared/managed-worktree";
+} from "@codez/shared";
+import { mapProjectRootsIntoWorktree, isSamePath } from "@codez/shared/managed-worktree";
 import {
   COMMAND_QUERY_UNAVAILABLE_REASON,
   type CommandAck,
   type CommandEnvelope,
   type CommandKey,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@codez/shared/codez-protocol-v4";
 import { createWorktreeInventory } from "#src/managed-worktree-tasks/inventory.js";
 import type { ManagedWorktreeServicePorts } from "#src/managed-worktree-tasks/ports.js";
 import { errorOf } from "#src/managed-worktree-tasks/removal.js";

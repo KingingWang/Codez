@@ -7,7 +7,7 @@
 
 ## 1. 功能摘要
 
-用户在自己的 Google Chrome 或 Microsoft Edge 里加载「ZCode 浏览器连接器」扩展后，Browser Use 在内置浏览器
+用户在自己的 Google Chrome 或 Microsoft Edge 里加载「Codez 浏览器连接器」扩展后，Browser Use 在内置浏览器
 （`iab`）之外多出 `type: "extension"` 的 backend（每个连上的浏览器用户资料一个）。模型继续使用同一套
 `agent.browsers` 对象图，操作的是用户真实浏览器里的标签页，因此可以直接使用该用户资料里的登录状态。
 其他 Chromium 浏览器（Brave、Opera 等）理论上可加载同一扩展，但未验证，设置里也不提供选项。
@@ -19,7 +19,7 @@ model
   -> Host BrowserControlMainBridge（按 browserId 路由）
   -> Main ChromeExtensionBrowserBackend（会话与 tab 归属的唯一事实源）
   -> 复用内置浏览器 executeBrowserCommandOnView（ControlledView 适配）
-  -> ws://127.0.0.1:4782x/zcode-browser-bridge/v1
+  -> ws://127.0.0.1:4782x/codez-browser-bridge/v1
   -> Chrome 扩展 service worker（无业务状态，只做 tab 管理与 CDP 透传）
   -> chrome.debugger（CDP 1.3）-> 页面
 ```
@@ -34,16 +34,16 @@ model
 | 端口                      | 依次尝试 47821–47824；扩展同时连接全部可达实例                                                                          | 正式版、开发版可以并存；不与其他本机工具的常用端口冲突            |
 | backend 身份              | `extension:<扩展安装实例 ID>`；同一实例重连时 generation +1                                                             | 一个 Chrome 用户资料一个 backend；旧代次对象不能漂移到新连接      |
 | 默认选择                  | 由设置「默认浏览器」决定（内置浏览器 / Google Chrome / Microsoft Edge，默认内置浏览器，见 §5.1）；对话里明确指定的浏览器优先于设置 | 用户决定 AI 是否默认操作其个人浏览器                              |
-| Agent tab 放在哪          | 每个 ZCode 实例一个专用 Chrome 窗口（`focused:false`），tab 放进「ZCode」分组                                           | 不改变用户自己窗口的活动标签页；专用窗口里的活动 tab 不被后台节流 |
+| Agent tab 放在哪          | 每个 Codez 实例一个专用 Chrome 窗口（`focused:false`），tab 放进「Codez」分组                                           | 不改变用户自己窗口的活动标签页；专用窗口里的活动 tab 不被后台节流 |
 | 用户已打开的 tab          | 只能 `user.openTabs()` → `user.claimTab()` 显式认领                                                                     | 不读取、不控制用户没有指向的页面                                  |
-| 回合结束                  | 解除该会话全部 tab 的调试；tab 与会话归属保留，下一条命令自动重新 attach                                                | Chrome 的调试提示栏只在 ZCode 实际操作时出现                      |
+| 回合结束                  | 解除该会话全部 tab 的调试；tab 与会话归属保留，下一条命令自动重新 attach                                                | Chrome 的调试提示栏只在 Codez 实际操作时出现                      |
 | `tabs.finalize({ keep })` | 与 IAB 同语义：只标记 `deliverable`/`handoff` 并解除调试，遗漏的 tab 不关闭；未知 id 报错                               | 三类 backend 合同一致                                             |
-| `tab.close()`             | ZCode 打开的 tab 关闭；认领的用户 tab 只交还（解除调试、移出分组）不关闭                                                | 不销毁用户自己的页面                                              |
-| `closeSession`            | 解除调试并忘记会话；`closeTabs: true` 时关闭 ZCode 打开的 tab                                                           | 与 IAB 的 dwf 子会话语义一致                                      |
+| `tab.close()`             | Codez 打开的 tab 关闭；认领的用户 tab 只交还（解除调试、移出分组）不关闭                                                | 不销毁用户自己的页面                                              |
+| `closeSession`            | 解除调试并忘记会话；`closeTabs: true` 时关闭 Codez 打开的 tab                                                           | 与 IAB 的 dwf 子会话语义一致                                      |
 | 用户点调试提示栏「取消」  | 该 tab 标记为用户已停止；后续命令失败并提示先征求用户同意，不静默重连                                                   | 尊重用户的明确中断                                                |
 | 断线                      | descriptor 立即下线；会话与 tab 归属保留到同一实例重连                                                                  | 扩展 service worker 重启不应让模型手里的 tab 全部失效             |
 | 安装                      | v1 未上架商店：扩展随 App 打包，设置页同步到数据目录并引导开发者模式下加载该目录（步骤见 §8）                           | 商店上架需要独立审核流程                                          |
-| E2E                       | `ZCODE_E2E_RUN_ID` 存在时不监听扩展端口                                                                                 | 开发机 Chrome 装了扩展会改变测试的 browser discovery              |
+| E2E                       | `CODEZ_E2E_RUN_ID` 存在时不监听扩展端口                                                                                 | 开发机 Chrome 装了扩展会改变测试的 browser discovery              |
 
 ## 3. 组件与文件
 
@@ -64,10 +64,10 @@ model
 
 ```text
 扩展                                   Desktop main
- │ GET /zcode-browser-bridge/v1/ping ──▶ │  { app:"zcode", protocolVersion:1, appName }
+ │ GET /codez-browser-bridge/v1/ping ──▶ │  { app:"codez", protocolVersion:1, appName }
  │ WS upgrade（Origin=chrome-extension://<白名单 ID>，Host=127.0.0.1:<port>）
  │ ── hello { protocolVersion, extensionVersion, instanceId, browserName, browserVersion } ──▶
- │ ◀── welcome { app:"zcode", protocolVersion, appName }
+ │ ◀── welcome { app:"codez", protocolVersion, appName }
  │ ◀── request { id, method, params } / ── response { id, result | error{code,message} } ──▶
  │ ── event { event, params } ──▶
  │ ── ping ──▶ / ◀── pong   （扩展每 20s；Desktop 另有 15s WebSocket ping，连续两次无 pong 断开）
@@ -79,12 +79,12 @@ Desktop → 扩展的方法：
 
 | 方法                                  | 作用                                                               |
 | ------------------------------------- | ------------------------------------------------------------------ |
-| `tabs.create`                         | 在 ZCode 专用窗口新建 tab 并放进「ZCode」分组                      |
+| `tabs.create`                         | 在 Codez 专用窗口新建 tab 并放进「Codez」分组                      |
 | `tabs.get` / `tabs.list`              | 读取 tab 信息（url、title、分组、尺寸、最近访问时间）              |
 | `tabs.activate`                       | 在所属窗口内激活 tab（不抢系统焦点）                               |
 | `tabs.reveal`                         | 激活 tab 并把窗口带到前台（预留给可见性能力）                      |
 | `tabs.close`                          | 解除调试并关闭 tab                                                 |
-| `tabs.release`                        | 解除调试并移出 ZCode 分组，tab 保留                                |
+| `tabs.release`                        | 解除调试并移出 Codez 分组，tab 保留                                |
 | `debugger.attach` / `debugger.detach` | attach 前拒绝 `chrome://`、扩展页、商店页等受限页面                |
 | `debugger.send`                       | `chrome.debugger.sendCommand({tabId, sessionId?}, method, params)` |
 
@@ -147,7 +147,7 @@ CLI agent.browsers.getDefault()/getForUrl()
  ◀─ descriptors ─ CLI 纯函数选择：只认 type=extension 且 metadata.browserName 等于该值的浏览器
 ```
 
-选择规则（`apps/zcode-cli/packages/core/src/browser-client/selection.ts`）：
+选择规则（`apps/codez-cli/packages/core/src/browser-client/selection.ts`）：
 
 | 情况                   | `defaultBrowserName` 缺省（原规则）                              | `defaultBrowserName = <浏览器名>`                                              |
 | ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -174,7 +174,7 @@ Descriptor：
   id: "extension:<instanceId>",
   generation,
   type: "extension",
-  name: "Google Chrome (ZCode extension)",
+  name: "Google Chrome (Codez extension)",
   capabilities: { browser: [], tab: [] },
   apiSupportOverrides: {
     "BrowserUser.history": false,
@@ -185,7 +185,7 @@ Descriptor：
     "CUAAPI.downloadMedia": false,
     "DomCUAAPI.downloadMedia": false,
   },
-  metadata: { provider: "zcode-chrome-extension", extensionVersion, browserName, browserVersion },
+  metadata: { provider: "codez-chrome-extension", extensionVersion, browserName, browserVersion },
 }
 ```
 
@@ -203,9 +203,9 @@ goto/back/forward/reload、DOM snapshot、Playwright locator/wait/evaluate、ref
 - Server 只监听 127.0.0.1；HTTP 与 WebSocket 都校验 `Host: 127.0.0.1:<port>`，阻止 DNS rebinding。
 - WebSocket 升级要求 `Origin` 为白名单内的 `chrome-extension://<id>`。网页无法伪造 `Origin`，其他扩展的 Origin 不在白名单内。
 - 入站消息全部经 zod schema 校验；未知消息丢弃。
-- 扩展只 attach ZCode 打开或用户显式认领的 tab；受限页面拒绝 attach。
+- 扩展只 attach Codez 打开或用户显式认领的 tab；受限页面拒绝 attach。
 - 不读取 Cookie、密码或浏览历史；`user.openTabs()` 只返回 http(s) 页面的 url/title/分组。
-- 已知边界：同一操作系统用户下的恶意本机进程可以抢先占用端口冒充 ZCode，或伪造 Origin 连接。该进程本身已能读取
+- 已知边界：同一操作系统用户下的恶意本机进程可以抢先占用端口冒充 Codez，或伪造 Origin 连接。该进程本身已能读取
   Chrome 用户资料，P0 不防护。后续可用 native messaging 做首次握手并下发一次性配对密钥，让扩展验证 server 身份。
 
 ## 8. 设置页
@@ -219,7 +219,7 @@ goto/back/forward/reload、DOM snapshot、Playwright locator/wait/evaluate、ref
    下拉的说明文字只介绍可选项（内置浏览器或 Google Chrome 等外部浏览器）；未连接时的处理由 AI 在对话里告诉用户（§5.1 的错误提示）。
 2. 只在选了 Chrome 或 Edge 时出现「控制我的 Google Chrome」/「控制我的 Microsoft Edge」（同样用全名），按该浏览器的连接状态显示：
    - 已连接（有 `browsers[].name` 等于该浏览器名的连接）：只显示「已连接」，不显示说明、步骤和按钮。
-   - 未连接：只提示「未检测到扩展。请在 <浏览器全名> 中安装「ZCode 浏览器连接器」扩展。」，再给出该浏览器的安装步骤、
+   - 未连接：只提示「未检测到扩展。请在 <浏览器全名> 中安装「Codez 浏览器连接器」扩展。」，再给出该浏览器的安装步骤、
      扩展目录路径与「打开扩展文件夹」按钮。步骤以「在浏览器中打开 …」开头，写清开关和按钮在页面上的位置（2026-11-24 在 Chrome 157、Edge 157 的
      中、英、日、韩、俄界面下逐一核对，按钮名照抄浏览器当前文案）：
      - Chrome：打开 `chrome://extensions`，打开页面右上角的「开发者模式」，再点左上角出现的「加载未打包的扩展程序」，选择下面的文件夹。
@@ -231,9 +231,9 @@ goto/back/forward/reload、DOM snapshot、Playwright locator/wait/evaluate、ref
      浏览器只接受命令行传入的 http/https/file/about:blank，`chrome://`、`edge://` 内部页会被丢掉、改开新标签页，
      这条检查不分平台；macOS 的 `open -a` 走系统 URL 事件，不经过这条检查。Windows、Linux 只能走命令行，所以改为复制。
      「已安装」以「已连接」判断，不读取浏览器的用户资料文件；装了扩展但浏览器没开时同样显示未检测到。
-   - 本机端口全部被占用（`listening=false`）：提示关闭多余的 ZCode 实例后重启。
+   - 本机端口全部被占用（`listening=false`）：提示关闭多余的 Codez 实例后重启。
 
-- 「打开扩展文件夹」：把随包扩展同步到 `<ZCode 数据目录>/v2/browser-extension` 后在文件管理器中打开。Chrome 与 Edge 用同一个目录，所以目录名不带浏览器名（随包目录仍是 `resources/chrome-extension`）。
+- 「打开扩展文件夹」：把随包扩展同步到 `<Codez 数据目录>/v2/browser-extension` 后在文件管理器中打开。Chrome 与 Edge 用同一个目录，所以目录名不带浏览器名（随包目录仍是 `resources/chrome-extension`）。
 - 状态来源：Main 的 backend；该行挂载时读取一次，之后只接收连接/断开推送，不轮询。
 - App 启动时若该目录已存在且版本不同，自动同步到当前版本；用户需要在浏览器扩展页点「重新加载」才会用上新版本。
 - 扩展图标：所有图标用同一份图案，即应用图标裁成圆角方块、字母放大到约占方块宽度的 75%，各处字母比例一致。
@@ -243,7 +243,7 @@ goto/back/forward/reload、DOM snapshot、Playwright locator/wait/evaluate、ref
 
 ## 9. 验收
 
-可重复的真实浏览器验收：`pnpm --filter @zcode/desktop test:chrome-extension-bridge-smoke [-- --headed] [--channel=msedge]`
+可重复的真实浏览器验收：`pnpm --filter @codez/desktop test:chrome-extension-bridge-smoke [-- --headed] [--channel=msedge]`
 
 Playwright 启动的 Chromium（默认）或本机 Microsoft Edge（`--channel=msedge`）加载真实扩展，连接真实 server，
 backend 执行与模型相同的 `BrowserCommand`。扩展会连接本机所有可达的 bridge，开发机自己的 Chrome 若装了扩展也会连上
@@ -261,10 +261,10 @@ backend 执行与模型相同的 `BrowserCommand`。扩展会连接本机所有�
 10. finalizeTabs 只标记状态、不关闭遗漏 tab、拒绝未知 id；close 关闭 agent tab、交还认领的用户 tab。
 
 真实 Chrome 手动验收：在设置页打开扩展文件夹并加载扩展，确认状态变为已连接；在对话中要求「用我的 Chrome 打开某个已登录站点」，
-确认在专用窗口的「ZCode」分组中打开且已登录；回合结束后调试提示栏消失。
+确认在专用窗口的「Codez」分组中打开且已登录；回合结束后调试提示栏消失。
 
 Microsoft Edge：与 Chrome 用同一份扩展，`key` 算出的扩展 ID 相同，Origin 同为 `chrome-extension://<id>`，
-descriptor 名称为「Microsoft Edge (ZCode extension)」。Edge 157 仍接受 `--load-extension`，上面的脚本可直接验收。
+descriptor 名称为「Microsoft Edge (Codez extension)」。Edge 157 仍接受 `--load-extension`，上面的脚本可直接验收。
 
 Google Chrome 137 起不再支持 `--load-extension`。脚本化验收可用临时资料目录启动 Chrome，带
 `--enable-unsafe-extension-debugging` 并通过 `--remote-debugging-pipe`（Playwright `launch` 默认使用 pipe）

@@ -3,12 +3,12 @@
 // 并在主区展示这条记录。
 import { LoaderCircle, TriangleAlertIcon } from "lucide-react";
 import { memo, useCallback } from "react";
-import type { ManagedWorktreeCreation } from "@zcode/shared";
-import { TID_WORKTREE_CREATING_ROW } from "@zcode/shared/test-ids";
+import type { ManagedWorktreeCreation } from "@codez/shared";
+import { TID_WORKTREE_CREATING_ROW } from "@codez/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { useTabStoreApi } from "@/store/TabStoreProvider.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useCodezSessionStore } from "@/store/codezSessionStore.js";
 import { useManagedWorktreeCreations } from "./useManagedWorktreeCreations.js";
 
 export const ManagedWorktreeCreatingRows = memo(function ManagedWorktreeCreatingRows({
@@ -43,10 +43,10 @@ function CreatingRow({
   creation: ManagedWorktreeCreation;
   onOpenProjectDraft(onReady: () => void): void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const tabStore = useTabStoreApi();
-  const viewWorktreeCreation = useZCodeSessionStore((state) => state.viewWorktreeCreation);
-  const active = useZCodeSessionStore((state) => {
+  const viewWorktreeCreation = useCodezSessionStore((state) => state.viewWorktreeCreation);
+  const active = useCodezSessionStore((state) => {
     const workspace = state.getWorkspaceState(creation.workspacePath, creation.workspaceIdentity);
     return workspace.activeTaskId === null && workspace.draftWorktreeCreationId === creation.id;
   });

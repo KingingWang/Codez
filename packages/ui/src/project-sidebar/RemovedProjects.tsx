@@ -6,7 +6,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible.js";
-import { useRelativeTime, useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useRelativeTime, useCodezIntl } from "@/i18n/IntlProvider.js";
 import type { VirtualProject } from "@/project-sidebar/contract.js";
 import { formatCountMessage } from "@/project-sidebar/project-management-view.js";
 
@@ -22,7 +22,7 @@ export function RemovedProjects({
   disabled: boolean;
   onRestore(project: VirtualProject): void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const relative = useRelativeTime();
   const msg = (id: string, values?: Record<string, string | number>) =>
     intl.formatMessage({ id: `projectManagement.${id}` }, values);

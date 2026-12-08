@@ -4,8 +4,8 @@
  * 本模块不发起 Git 请求，也不解析错误字符串。
  */
 import type { ReactNode } from "react";
-export type { GitBranchComparisonFailure, GitBranchComparisonTruncation } from "@zcode/shared";
-import type { GitBranchComparisonTruncation } from "@zcode/shared";
+export type { GitBranchComparisonFailure, GitBranchComparisonTruncation } from "@codez/shared";
+import type { GitBranchComparisonTruncation } from "@codez/shared";
 
 export interface GitBranchTruncationNoticeProps {
   truncation: GitBranchComparisonTruncation;

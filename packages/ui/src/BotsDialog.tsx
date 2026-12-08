@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- BotsDialog 现在保留数据加载、保存和轮询编排；右侧卡片已拆到 BotsDialog/* 子组件，后续再继续下沉状态 hook。 */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import QRCode from "qrcode";
-import type { BotStorageIssue } from "@zcode/services";
+import type { BotStorageIssue } from "@codez/services";
 import { Bot, LoaderCircle, Plus } from "lucide-react";
 import type {
   BotConfig,
@@ -10,14 +10,14 @@ import type {
   BotState,
   BotWorkspaceRef,
   BotsConfigFile,
-} from "@zcode/shared";
+} from "@codez/shared";
 import {
   ALL_BOT_WORKSPACES,
   createUuid,
   DEFAULT_BOT_REPLY_GRANULARITY,
   isFeishuBotProvider,
   normalizeBotReplyGranularity,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,
@@ -30,7 +30,7 @@ import { toast } from "@/components/ui/toast.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { useServices } from "@/hooks/useServices.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { isImeComposingKeyEvent } from "@/lib/imeComposition.js";
 import { logger } from "@/logger.js";
 import {
@@ -91,7 +91,7 @@ export function BotsDialog({
   onOpenChange: (open: boolean) => void;
   entryProvider?: BotProvider | null;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const platform = usePlatform();
   const confirmDialog = useConfirmDialog();
   const { botsService } = useServices();
@@ -701,7 +701,7 @@ export function BotsDialog({
         await saveBot({
           ...bot,
           name: "",
-          ...(provider === "webhook" ? { webhookAuthHeaderName: "x-zcode-bot-secret" } : {}),
+          ...(provider === "webhook" ? { webhookAuthHeaderName: "x-codez-bot-secret" } : {}),
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);

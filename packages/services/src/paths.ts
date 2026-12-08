@@ -5,13 +5,13 @@ import { createHash, randomUUID } from "node:crypto";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
 import { homedir } from "node:os";
 import { z } from "zod";
-import { readAssignedCredentialsFile } from "@zcode/shared/credential-security";
+import { readAssignedCredentialsFile } from "@codez/shared/credential-security";
 import {
   DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE,
-  ZCODE_AGENT_RUNTIME,
-  ZCODE_FILE_LOCK_TIMEOUT_ERROR_CODE,
+  CODEZ_AGENT_RUNTIME,
+  CODEZ_FILE_LOCK_TIMEOUT_ERROR_CODE,
   classifyDatabaseStartupError,
-} from "@zcode/shared";
+} from "@codez/shared";
 import {
   atomicWriteJson,
   readJsonObjectFileForUpdate,
@@ -54,8 +54,8 @@ import {
 export { CorruptDataDirectoryTarget };
 
 let _dataBaseDir: string | null = null;
-export const ZCODE_WINDOWS_APP_INSTALL_DIR_ENV = "ZCODE_WINDOWS_APP_INSTALL_DIR";
-const envDataBaseDir = process.env.ZCODE_DATA_BASE_DIR?.trim() || null;
+export const CODEZ_WINDOWS_APP_INSTALL_DIR_ENV = "CODEZ_WINDOWS_APP_INSTALL_DIR";
+const envDataBaseDir = process.env.CODEZ_DATA_BASE_DIR?.trim() || null;
 const defaultDataBaseDir = process.env.HOME?.trim() || homedir();
 
 export interface DataBaseDirTargetValidationOptions {
@@ -77,7 +77,7 @@ export function setDataBaseDir(dir: string | null): void {
   _dataBaseDir = dir?.trim() || null;
 }
 
-/** Get the current base directory. Priority: setDataBaseDir() > env ZCODE_DATA_BASE_DIR > homedir(). */
+/** Get the current base directory. Priority: setDataBaseDir() > env CODEZ_DATA_BASE_DIR > homedir(). */
 export function getDataBaseDir(): string {
   if (_dataBaseDir) return _dataBaseDir;
   if (envDataBaseDir) return envDataBaseDir;
@@ -86,24 +86,24 @@ export function getDataBaseDir(): string {
   return defaultDataBaseDir;
 }
 
-/** {dataBaseDir}/.zcode */
-export function getZCodeDataRootDir(): string {
-  return join(getDataBaseDir(), ".zcode");
+/** {dataBaseDir}/.codez */
+export function getCodezDataRootDir(): string {
+  return join(getDataBaseDir(), ".codez");
 }
 
-/** 非项目对话共享的真实工作目录；默认 ~/.zcode/workspace/default。 */
+/** 非项目对话共享的真实工作目录；默认 ~/.codez/workspace/default。 */
 export function getConversationWorkspaceDir(): string {
-  return join(getZCodeDataRootDir(), "workspace", "default");
+  return join(getCodezDataRootDir(), "workspace", "default");
 }
 
-/** {dataBaseDir}/.zcode/v2 */
+/** {dataBaseDir}/.codez/v2 */
 export function getAppConfigDir(): string {
-  return join(getZCodeDataRootDir(), "v2");
+  return join(getCodezDataRootDir(), "v2");
 }
 
 /**
  * 本进程读写的凭据文件，所有凭据读写方的唯一解析入口。
- * 进程装配的 ZCODE_CREDENTIALS_FILE 优先（只有使用自有凭据库的 Source Server Core 设置，
+ * 进程装配的 CODEZ_CREDENTIALS_FILE 优先（只有使用自有凭据库的 Source Server Core 设置，
  * 其 Agent 继承）；否则为 {appConfigDir}/credentials.json。调用时读取，不在模块加载时缓存。
  */
 export function getCredentialsFilePath(): string {
@@ -112,9 +112,9 @@ export function getCredentialsFilePath(): string {
 
 /**
  * Agent 侧用户级默认指令（个性化）文件的 home 解析。
- * 必须与 CLI adapter（apps/zcode-cli/packages/adapters/src/context/index.ts 的
+ * 必须与 CLI adapter（apps/codez-cli/packages/adapters/src/context/index.ts 的
  * resolveUserHomeDir）保持完全一致：只认 HOME/USERPROFILE。不能改用
- * ZCODE_DATA_BASE_DIR（CLI 读该文件时忽略它）或 ZCODE_DESKTOP_HOME_DIR
+ * CODEZ_DATA_BASE_DIR（CLI 读该文件时忽略它）或 CODEZ_DESKTOP_HOME_DIR
  * （agent 子进程不认），否则 App 写的文件和 Agent 读的文件会分叉。
  */
 export function resolveAgentUserInstructionsHomeDir(env: NodeJS.ProcessEnv = process.env): string {
@@ -122,9 +122,9 @@ export function resolveAgentUserInstructionsHomeDir(env: NodeJS.ProcessEnv = pro
   return envHome && envHome.length > 0 ? envHome : homedir();
 }
 
-/** `{home}/.zcode/AGENTS.md`：用户自定义指令（个性化）的唯一事实源文件。 */
+/** `{home}/.codez/AGENTS.md`：用户自定义指令（个性化）的唯一事实源文件。 */
 export function getAgentUserInstructionsFilePath(env: NodeJS.ProcessEnv = process.env): string {
-  return join(resolveAgentUserInstructionsHomeDir(env), ".zcode", "AGENTS.md");
+  return join(resolveAgentUserInstructionsHomeDir(env), ".codez", "AGENTS.md");
 }
 
 function readEnvValue(env: Record<string, string | undefined>, key: string): string | undefined {
@@ -185,11 +185,11 @@ function collectWindowsForbiddenAppInstallDirs(
   const localAppData = readEnvValue(env, "LOCALAPPDATA");
   const candidates = [
     options.appInstallDir,
-    readEnvValue(env, ZCODE_WINDOWS_APP_INSTALL_DIR_ENV),
-    programFiles ? win32.join(programFiles, "ZCode") : null,
-    programFilesX86 ? win32.join(programFilesX86, "ZCode") : null,
-    programW6432 ? win32.join(programW6432, "ZCode") : null,
-    localAppData ? win32.join(localAppData, "Programs", "ZCode") : null,
+    readEnvValue(env, CODEZ_WINDOWS_APP_INSTALL_DIR_ENV),
+    programFiles ? win32.join(programFiles, "Codez") : null,
+    programFilesX86 ? win32.join(programFilesX86, "Codez") : null,
+    programW6432 ? win32.join(programW6432, "Codez") : null,
+    localAppData ? win32.join(localAppData, "Programs", "Codez") : null,
   ];
   const seen = new Set<string>();
   const result: string[] = [];
@@ -232,15 +232,15 @@ export function validateDataBaseDirTarget(
 }
 
 export function getExportLogStageDir(): string {
-  return join(getZCodeDataRootDir(), "export-log-stage");
+  return join(getCodezDataRootDir(), "export-log-stage");
 }
 
 export function getExportLogDir(): string {
-  return join(getZCodeDataRootDir(), "export-log");
+  return join(getCodezDataRootDir(), "export-log");
 }
 
 export function getFeedbackRootDir(): string {
-  return join(getZCodeDataRootDir(), "feedback");
+  return join(getCodezDataRootDir(), "feedback");
 }
 
 export function getFeedbackAttachmentDir(): string {
@@ -252,10 +252,10 @@ export function getFeedbackLogArchiveDir(): string {
 }
 
 export function getGitCheckpointIndexRootDir(): string {
-  return join(getZCodeDataRootDir(), "git-checkpoint-index");
+  return join(getCodezDataRootDir(), "git-checkpoint-index");
 }
 
-/** ~/.zcode/v2/tasks-index.sqlite */
+/** ~/.codez/v2/tasks-index.sqlite */
 export function getTasksIndexDatabasePath(): string {
   return join(getAppConfigDir(), TASKS_INDEX_FILE);
 }
@@ -265,7 +265,7 @@ function getWorkspaceKey(workspacePath: string, workspaceIdentity?: string): str
   return workspaceIdentity?.trim() || workspacePath;
 }
 
-/** 与 ZCode session 持久化一致：使用 workspaceKey 的 SHA-256 前 12 位 */
+/** 与 Codez session 持久化一致：使用 workspaceKey 的 SHA-256 前 12 位 */
 export function getWorkspaceHash(workspacePath: string, workspaceIdentity?: string): string {
   return createHash("sha256")
     .update(getWorkspaceKey(workspacePath, workspaceIdentity))
@@ -273,12 +273,12 @@ export function getWorkspaceHash(workspacePath: string, workspaceIdentity?: stri
     .slice(0, 12);
 }
 
-/** ~/.zcode/v2/sessions/{workspaceHash} */
+/** ~/.codez/v2/sessions/{workspaceHash} */
 function getTaskSessionDir(workspacePath: string, workspaceIdentity?: string): string {
   return join(getAppConfigDir(), "sessions", getWorkspaceHash(workspacePath, workspaceIdentity));
 }
 
-/** ~/.zcode/v2/sessions/{workspaceHash}/{taskId}.json */
+/** ~/.codez/v2/sessions/{workspaceHash}/{taskId}.json */
 export function getLegacyTaskSessionSnapshotPath(
   workspacePath: string,
   taskId: string,
@@ -287,7 +287,7 @@ export function getLegacyTaskSessionSnapshotPath(
   return join(getTaskSessionDir(workspacePath, workspaceIdentity), `${taskId}.json`);
 }
 
-/** ~/.zcode/v2/sessions/{workspaceHash}/{taskId}.deleted.json */
+/** ~/.codez/v2/sessions/{workspaceHash}/{taskId}.deleted.json */
 export function getLegacyDeletedTaskSessionSnapshotPath(
   workspacePath: string,
   taskId: string,
@@ -297,14 +297,14 @@ export function getLegacyDeletedTaskSessionSnapshotPath(
 }
 
 /**
- * GLM（唯一 agent provider）的配置目录：~/.zcode/cli。
- * Bugfix：GLM 配置改为直接读写新版 zcode-cli 的全局配置目录，不做 workspace 隔离，
+ * GLM（唯一 agent provider）的配置目录：~/.codez/cli。
+ * Bugfix：GLM 配置改为直接读写新版 codez-cli 的全局配置目录，不做 workspace 隔离，
  * 避免同机不同工作区配置漂移。
  */
 export function getProviderWorkspaceConfigDir(): string {
-  return ZCODE_AGENT_RUNTIME.nativeConfigDir
-    ? join(getDataBaseDir(), ZCODE_AGENT_RUNTIME.nativeConfigDir)
-    : join(getDataBaseDir(), ".zcode", "cli");
+  return CODEZ_AGENT_RUNTIME.nativeConfigDir
+    ? join(getDataBaseDir(), CODEZ_AGENT_RUNTIME.nativeConfigDir)
+    : join(getDataBaseDir(), ".codez", "cli");
 }
 
 const MIGRATION_RECEIPT = ".data-directory-migration.jsonl";
@@ -367,7 +367,7 @@ async function canonicalPath(path: string): Promise<string> {
 }
 
 function appConfigPath(base: string): Promise<string> {
-  return canonicalPath(resolve(base, ".zcode", "v2"));
+  return canonicalPath(resolve(base, ".codez", "v2"));
 }
 
 async function readDataDirectorySelection(bootstrap: string) {
@@ -490,7 +490,7 @@ function isExcludedMigrationFile(path: string, includeDatabase = false): boolean
   // 内置模型缓存刷新会在扫描后释放锁或替换临时文件；它们不是可迁移的业务数据。
   const providerWriteArtifact =
     name.startsWith("runtime/provider/") &&
-    /^\.?zcode-builtin(?:-refresh)?\.json\.(?:lock|.+\.tmp)$/.test(file);
+    /^\.?codez-builtin(?:-refresh)?\.json\.(?:lock|.+\.tmp)$/.test(file);
   return (
     providerWriteArtifact ||
     file === "setting.json" ||
@@ -633,7 +633,7 @@ export async function verifyDataDirectoryMigrationOnStartup(
     if (kind !== "sql_failed") throw error;
     const native = error as { code?: string; errcode?: number } | undefined;
     const locked =
-      native?.code === ZCODE_FILE_LOCK_TIMEOUT_ERROR_CODE ||
+      native?.code === CODEZ_FILE_LOCK_TIMEOUT_ERROR_CODE ||
       (typeof native?.errcode === "number" && (native.errcode & 0xff) === 6);
     throw verificationError(
       "Unable to verify selected data directory migration",

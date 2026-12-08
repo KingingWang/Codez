@@ -7,13 +7,13 @@ import type {
 } from "./contract.js";
 import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 
 // 交互沿用设置页 ModelConfigHelp：鼠标移入、键盘聚焦打开；触屏没有 hover，点击打开。
 // 内容有多行，触屏也要能看到，所以用 Popover 而不是 Tooltip。
 function GitHelpPopoverButton({ testId, children }: { testId: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -73,7 +73,7 @@ export function GitBranchTruncationNotice({
   shownCount,
   comparisonLabel,
 }: GitBranchTruncationNoticeProps) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useCodezIntl();
   const number = new Intl.NumberFormat(locale);
   const msg = (id: string, values?: Record<string, string>) => intl.formatMessage({ id }, values);
   const shown = number.format(shownCount);
@@ -117,7 +117,7 @@ export function GitBranchTruncationNotice({
 
 /** 分支对比失败时空状态的文案；no-common-history 带说明浮层。intl 由调用方传入，保持 useMemo 依赖稳定。 */
 export function getGitBranchFailureCopy(
-  intl: ReturnType<typeof useZCodeIntl>["intl"],
+  intl: ReturnType<typeof useCodezIntl>["intl"],
   failure: GitBranchComparisonFailure,
 ): GitBranchFailureCopy {
   if (failure.code === "failed") {

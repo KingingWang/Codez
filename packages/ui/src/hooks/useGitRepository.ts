@@ -10,7 +10,7 @@ import type {
   GitFileChange,
   GitIdentity,
   GitRepositorySummary,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { logger } from "@/logger.js";
 import { shouldEnableWorkspaceRpc } from "@/lib/workspaceRpcAvailability.js";
 import { useServices } from "@/hooks/useServices.js";

@@ -13,7 +13,7 @@ import {
 import type { ProjectTaskRef, TaskRevealRequest } from "@/project-sidebar/contract.js";
 import { useTabStoreApi } from "@/store/TabStoreProvider.js";
 import { isWorkspaceTab } from "@/store/tabStore.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useCodezSessionStore } from "@/store/codezSessionStore.js";
 import { matchesRevealTask } from "@/project-sidebar/task-reveal.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import {
@@ -23,7 +23,7 @@ import {
 } from "@/project-sidebar/view.js";
 import { useProjectTree } from "@/project-sidebar/useProjectTree.js";
 import { useProjectSidebarPreferences } from "@/project-sidebar/useProjectSidebarPreferences.js";
-import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
+import { useCodezStoreWithDefault } from "@/store/StoreProvider.js";
 import { useTaskGroups } from "@/project-sidebar/useTaskGroups.js";
 import { selectSortedProjects } from "@/project-sidebar/view.js";
 import { useProjectDisplayOrderSync } from "@/project-sidebar/useProjectDisplayOrderSync.js";
@@ -60,7 +60,7 @@ function useDirectoryState(isDesktop: boolean) {
       const { activeTabId, tabs: openTabs } = tabs.getState();
       const tab = openTabs.find((item) => item.id === activeTabId);
       if (!tab || !isWorkspaceTab(tab)) return false;
-      const activeTaskId = useZCodeSessionStore
+      const activeTaskId = useCodezSessionStore
         .getState()
         .getWorkspaceState(tab.workspacePath, tab.workspaceIdentity).activeTaskId;
       return Boolean(
@@ -99,7 +99,7 @@ function useDirectoryState(isDesktop: boolean) {
         finishReveal(revealRequest);
     };
     const unsubscribeTabs = tabs.subscribe(check);
-    const unsubscribeSessions = useZCodeSessionStore.subscribe(check);
+    const unsubscribeSessions = useCodezSessionStore.subscribe(check);
     check();
     return () => {
       unsubscribeTabs();
@@ -210,7 +210,7 @@ function DirectoryOwner({ children, isDesktop }: { children: ReactNode; isDeskto
   const platform = useOptionalPlatform();
   // 任务通知开关同时门控任务栏/托盘角标：关掉通知 = 连常驻提醒一起关闭
   // （同步 0 清空角标），侧栏蓝点作为应用内状态不受影响。
-  const notificationEnabled = useZCodeStoreWithDefault((state) => state.notificationEnabled, true);
+  const notificationEnabled = useCodezStoreWithDefault((state) => state.notificationEnabled, true);
   // 角标基线（per-host，机制见 view.ts 注释与 docs/desktop/windows-taskbar-unread-badge.md）：
   // host 第一次成功读取（onlineHostIds 由读取层显式返回，含空树 host）时快照它的
   // 未读；此后角标只计基线外的新未读——用户带着历史未读开机时角标为 0，只有本次

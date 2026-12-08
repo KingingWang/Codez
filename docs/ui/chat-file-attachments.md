@@ -76,7 +76,7 @@ Composer 草稿和已发送 user row 均可用现有 PdfViewer 打开，落点�
 local/staged path 或 V4 upload bytes
   -> TurnAttachment(type=pdf)
   -> 校验 MIME、20MiB 上限和 %PDF magic
-  -> durable zcode-artifact:// URI
+  -> durable codez-artifact:// URI
   -> part.data 中的 FilePart link + metadata
   -> 解析时用 pdfinfo 取页数，记入 metadata.pageCount；取不到则不记录
   -> <storageRoot>/cli/pdf-cache/<sessionId>/pdf-<uri-hash>.pdf
@@ -100,7 +100,7 @@ local/staged path 或 V4 upload bytes
   `supportsPdf=true` 且 `supportsImage !== false` 的模型生效，并且引用文字里的路径要以 `.pdf` 结尾；
   没有页数信息、页数未知或路径不以 `.pdf` 结尾时照常整份发送。
   Composer 卡片和已发送预览不变。规则见
-  [消息附件与多模态输入](../../apps/zcode-cli/docs/design/v2/message-attachments.md)。
+  [消息附件与多模态输入](../../apps/codez-cli/docs/design/v2/message-attachments.md)。
 - 不新增 attachment DB 表。已有 `application/pdf` FilePart 直接 hydrate；只有旧 local path 的
   历史附件在请求前尝试重新 artifact 化，源文件失效时保留明确不可用的 source 文本，禁止按 UTF-8
   普通文件解码。
@@ -198,7 +198,7 @@ row.attachments
   ```text
   已发送附件 ── attachment/read(session, ref, row target, 序号) ─┐  stat = totalBytes
   输入框附件 ── tab 持有的 Blob ───────────────────────────────┼─ range = 分片读取 / slice
-  编辑态本地视频 ── 已授权的 zcode-media URL ───────────────────┘  媒体 = URL 或 objectUrl
+  编辑态本地视频 ── 已授权的 codez-media URL ───────────────────┘  媒体 = URL 或 objectUrl
   只有本机路径的输入框附件 ── 本机 host 的 fileService / mediaPreviewService
   ```
 
@@ -225,7 +225,7 @@ row.attachments
     不把 `File` 当内容；路径来自本机文件选择器，远程工作区下也用本机 host（base services）读取。
     没有路径时把 `File`（编辑态 session-owned 媒体则是 Blob URL 取回的 `Blob`）放进 tab；
     tab 自己创建并 revoke objectUrl，与输入框附件的 objectUrl 生命周期无关；发送或删除附件
-    不影响已打开的 tab。编辑态 Desktop 本地视频的预览地址是已授权的 `zcode-media:` URL，
+    不影响已打开的 tab。编辑态 Desktop 本地视频的预览地址是已授权的 `codez-media:` URL，
     输入框不会 revoke 它，直接交给 tab，不把大视频整份读进内存。
   - 右侧面板状态只在 renderer 内存（`taskSidePaneMemory`），不落盘、不过 IPC，所以 tab 可以直接
     持有 `Blob`；关闭 tab 后随状态一起释放。
@@ -251,7 +251,7 @@ ConversationRow.userInput.attachments
      -> workspace service（沿当前 workspaceIdentity / remoteSessionId attachment）
         -> v4/attachment/read(sessionId, previewRef ?? ref, offset, limit)
            -> CLI 先验证 ref 属于当前 session 的图片 row
-              -> zcode-artifact:// ref：读取持久化 artifact
+              -> codez-artifact:// ref：读取持久化 artifact
               -> local / SSH / WSL / Docker path：由该 session 所在 runtime 读取
            -> <= 512 KiB decoded chunk，NDJSON 返回 base64
         -> renderer 拼成 Blob URL -> 图片预览 dialog

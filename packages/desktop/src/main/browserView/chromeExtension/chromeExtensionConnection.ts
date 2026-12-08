@@ -188,7 +188,7 @@ export class ChromeExtensionConnection {
   }
 
   close(): void {
-    this.#closeReason ??= "closed by ZCode";
+    this.#closeReason ??= "closed by Codez";
     try {
       this.#socket.close();
     } catch {

@@ -19,11 +19,11 @@ import {
   REMOTE_WORKSPACE_DIRECTORY_UNRESPONSIVE_ERROR_CODE,
   resolveWorkspaceKey,
   SOURCE_SERVER_UPDATE_IN_PROGRESS_ERROR_CODE,
-  ZCODE_VERSION,
+  CODEZ_VERSION,
   type ConnectionProfile,
   type SourceServerRunningTask,
   type RemoteTarget,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { useCancelPendingRemoteConnection } from "@/hooks/useCancelPendingRemoteConnection.js";
 import { useConfirmDialogStore } from "@/store/confirmDialogStore.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
@@ -31,7 +31,7 @@ import { useRemoteConnectionForm } from "@/hooks/useRemoteConnectionForm.js";
 import { useRemoteConnectionLogs } from "@/hooks/useRemoteConnectionLogs.js";
 import { useSourceServerManagementSnapshot } from "@/hooks/useSourceServerManagementSnapshot.js";
 import { useSourceServerOperationLogs } from "@/hooks/useSourceServerOperationLogs.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { getErrorMessage } from "@/lib/errorMessage.js";
 import { formatTaskRelativeTime } from "@/lib/taskListItemPresentation.js";
 import {
@@ -127,7 +127,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
     !preferredSourceServerId &&
     !preferredProfileId &&
     !preferredTarget;
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useCodezIntl();
   const confirmDialog = useConfirmDialog();
   const acknowledgeBoundary = useRemoteBoundaryAcknowledgement();
   const cancelPendingRemoteConnection = useCancelPendingRemoteConnection();
@@ -1391,7 +1391,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
     deviceBusy: reinstallDeviceBusy,
     installState: reinstallServer?.installState,
     lastSeenVersion: reinstallServer?.lastSeenVersion,
-    localVersion: ZCODE_VERSION,
+    localVersion: CODEZ_VERSION,
   });
   const reinstallAvailable =
     Boolean(reinstallProfile) && reinstallAvailability.visible && reinstallAvailability.enabled;
@@ -1405,7 +1405,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
           recognizedDeviceName ??
           activeProfileName ??
           formatRemoteLinkRailTarget(pendingRemoteTarget),
-        version: ZCODE_VERSION,
+        version: CODEZ_VERSION,
         formatMessage: intl.formatMessage,
       }),
     );
@@ -2328,7 +2328,7 @@ export function useRemoteConnectionFlow(options: RemoteConnectionFlowOptions) {
       recognizedDeviceName: recognizedDeviceName,
       profileName: activeProfileName,
       recognizedDeviceMeta: recognizedServer ? formatDeviceCardMeta(recognizedServer) : undefined,
-      localVersion: ZCODE_VERSION,
+      localVersion: CODEZ_VERSION,
       onUseRemoteDownload:
         pendingRemoteTarget?.kind === "ssh"
           ? () => {

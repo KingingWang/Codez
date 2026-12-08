@@ -6,7 +6,7 @@ import type {
   BrowserTabSummary,
   BrowserUserTabInfo,
   BrowserViewportSize,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { executeBrowserCommandOnView } from "../browserCommandExecutor.js";
 import { isAllowedBrowserUrl, sanitizeBrowserMetaUrl } from "../browserCommandState.js";
 import type { ControlledView } from "../browserCommandTypes.js";
@@ -219,7 +219,7 @@ export class ChromeExtensionBrowserBackend {
           code: "backend_unavailable",
           message: browser
             ? `Chrome backend '${context.browserId}' generation ${context.browserGeneration} is stale; list browsers again`
-            : "The ZCode Chrome extension is not connected. Ask the user to open Chrome with the ZCode extension enabled.",
+            : "The Codez Chrome extension is not connected. Ask the user to open Chrome with the Codez extension enabled.",
           sideEffect: "none",
         },
       });
@@ -363,7 +363,7 @@ export class ChromeExtensionBrowserBackend {
           const tab = session.tabs.get(tabId);
           if (!tab) continue;
           tab.lifecycle = status;
-          // 交付/交接后 ZCode 不再操作它：解除调试，Chrome 的调试提示栏随之消失。
+          // 交付/交接后 Codez 不再操作它：解除调试，Chrome 的调试提示栏随之消失。
           await tab.view.detach();
         }
         return { ok: true };
@@ -392,7 +392,7 @@ export class ChromeExtensionBrowserBackend {
             pending.controller.abort(abortError());
           }
         }
-        // 回合结束即解除调试：Chrome 的「正在调试此浏览器」提示栏只在 ZCode 真正操作时出现。
+        // 回合结束即解除调试：Chrome 的「正在调试此浏览器」提示栏只在 Codez 真正操作时出现。
         // tab 与会话归属保留，下一条命令按需重新 attach。
         await Promise.all([...session.tabs.values()].map(async (tab) => tab.view.detach()));
         return { ok: true };
@@ -540,7 +540,7 @@ export class ChromeExtensionBrowserBackend {
     if (target.userCancelled) {
       throw new ExtensionCommandError(
         "backend_unavailable",
-        "The user stopped ZCode from controlling this Chrome tab (Cancel on Chrome's debugging bar). Ask the user before trying again.",
+        "The user stopped Codez from controlling this Chrome tab (Cancel on Chrome's debugging bar). Ask the user before trying again.",
       );
     }
     try {
@@ -589,7 +589,7 @@ export class ChromeExtensionBrowserBackend {
     if (owner && owner !== session) {
       throw new ExtensionCommandError(
         "backend_unavailable",
-        `Chrome tab '${tabId}' is already controlled by another ZCode task`,
+        `Chrome tab '${tabId}' is already controlled by another Codez task`,
       );
     }
     const existing = session.tabs.get(tabId);

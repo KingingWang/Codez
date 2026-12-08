@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream, type BigIntStats } from "node:fs";
 import { open, readdir, type FileHandle } from "node:fs/promises";
 import { join } from "node:path";
-import { DATA_BASE_DIR_MIGRATION_SYMLINK_ERROR_CODE } from "@zcode/shared";
+import { DATA_BASE_DIR_MIGRATION_SYMLINK_ERROR_CODE } from "@codez/shared";
 import {
   identity,
   inspect,

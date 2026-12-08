@@ -5,7 +5,7 @@ import { LoaderCircle } from "lucide-react";
 import type { HTMLAttributes } from "react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 import type { Theme } from "@/useTheme.js";
 import { useResolvedTheme } from "@/useTheme.js";
@@ -219,7 +219,7 @@ export function MermaidBlock({
   onPreviewSvgChange,
   ...props
 }: MermaidBlockProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const renderIdPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const trimmedCode = code.trim();
   // 系统外观订阅统一走 useResolvedTheme，系统切换时 resolvedTheme 变化即触发重新渲染。
@@ -251,7 +251,7 @@ export function MermaidBlock({
     setRenderState({ status: "loading" });
     // 换肤重画期间不清空预览图：清空会让已打开的大图卸载再淡入（看起来像闪一下关掉又打开）。
     // 旧图保留到新图画好后原地替换；渲染失败、退回纯文本时仍会清空。
-    const renderId = `zcode-mermaid-${renderIdPrefix}-${hashMermaidCode(renderKey)}`;
+    const renderId = `codez-mermaid-${renderIdPrefix}-${hashMermaidCode(renderKey)}`;
 
     void enqueueMermaidRender(async () => {
       const renderer = mermaidPlugin.getMermaid(mermaidConfig);

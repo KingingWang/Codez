@@ -7,12 +7,12 @@ import {
   hasTasksIndexWalFrames,
   verifyTasksIndexStorageIntegrity,
   verifyConfiguredDataDirectoryMigrationOnStartup,
-} from "@zcode/services/storage-startup";
+} from "@codez/services/storage-startup";
 import {
   classifyDatabaseStartupError,
   databaseStartupErrorDetails,
   databaseMigrationFactsSchema,
-} from "@zcode/shared";
+} from "@codez/shared";
 
 const data = tasksStorageWorkerDataSchema.parse(workerData);
 try {

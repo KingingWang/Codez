@@ -15,7 +15,7 @@ ZCT-2125034051092520960（Windows → SSH，虚拟机断电后 fsck 修复过文
 ## 根因（2026-11-24 确认）
 
 03 的修复只处理“记录完好、内容偏离记录”。记录自身缺失或无法解析时，`inspectExistingRelease`
-（`packages/zcode-server-cli/src/runtime/immutableRelease.ts`）仍按规格判为冲突。断电、fsck 这类损坏不会只放过
+（`packages/codez-server-cli/src/runtime/immutableRelease.ts`）仍按规格判为冲突。断电、fsck 这类损坏不会只放过
 `.release-integrity.json`，所以同一 archive 重装必然失败，只能 SSH 上去删除 `releases/<id>`。
 
 ```text
@@ -52,5 +52,5 @@ release 损坏（含 .release-integrity.json 丢失或不可解析）
 - E2E：R3A-BLD-12 第二轮损坏同时删除 `.release-integrity.json`，从向导失败页重装后 releaseId 不变、文件与记录恢复。
   本机 Docker runner（macOS → Linux arm64）PASS，run `local-docker-20261124091641-b47145`。该次运行临时让 onPrepare
   同时写 `process.env` 才拿到 remote release 目录（未提交）：自 `d31d79f19cc` 起本机 runner 的 worker 收不到
-  `ZCODE_E2E_REMOTE_RELEASE_DIR`，同一 spec 未打补丁时在用例开始前失败（run `local-docker-20261124091023-a74c5a`），属 harness 存量问题。
+  `CODEZ_E2E_REMOTE_RELEASE_DIR`，同一 spec 未打补丁时在用例开始前失败（run `local-docker-20261124091023-a74c5a`），属 harness 存量问题。
 - 未验证：Windows / WSL / Docker transport 的实际重装；x64 远端只经真实 CLI 验证，未跑 E2E。

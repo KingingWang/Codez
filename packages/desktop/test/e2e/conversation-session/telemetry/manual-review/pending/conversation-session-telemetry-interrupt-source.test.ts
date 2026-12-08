@@ -1,7 +1,7 @@
 // 中断来源 pending：运行中的轮被用户打断时，/event/report 的 message_completion 带 interrupt_source
 // （docs/monitoring/business-monitoring.md 的 message_completion 节）。三种打断方式各跑一轮：
 // 停止按钮、Esc、队列项「立即」、Ctrl+Enter 立即发送、编辑重发。默认用捕获 helper（net.fetch 记为 204，不出网）。
-import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { TID_V4_COMPOSER_INPUT } from "@codez/shared/test-ids";
 import { clearAppData, clickTestIdByDom } from "#e2e/helpers/desktop-app";
 import {
   clickV4QueueItemSendNow,

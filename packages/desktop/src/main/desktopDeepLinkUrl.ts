@@ -1,8 +1,8 @@
 import { posix, win32 } from "node:path";
 import { hasAttachmentFileAssociationExtension } from "../../scripts/attachment-file-associations.mjs";
 
-const DEEP_LINK_SCHEME = "zcode";
-const DEEP_LINK_RE = /\bzcode:(?:\/\/|\/)?[^\s"'<>]+/i;
+const DEEP_LINK_SCHEME = "codez";
+const DEEP_LINK_RE = /\bcodez:(?:\/\/|\/)?[^\s"'<>]+/i;
 const OAUTH_CALLBACK_HOSTS = new Set(["oauth"]);
 const PAYMENT_CALLBACK_HOST = "payment";
 const WORKSPACE_OPEN_HOST = "workspace";
@@ -196,7 +196,7 @@ export function extractDeepLinkUrlFromArgs(args: readonly string[]): string | nu
       if (match) {
         // Debian/xdg 的协议回调可能被浏览器或桌面门户多次编码，
         // 也可能把 query 片段拆成相邻 argv。这里先生成有限候选再多轮解码，
-        // 避免浏览器确认“打开 ZCode”后主进程拿不到完整回调 URL。
+        // 避免浏览器确认“打开 Codez”后主进程拿不到完整回调 URL。
         if (isCompleteDeepLinkUrl(match)) {
           return match;
         }
@@ -253,7 +253,7 @@ export function extractOpenWorkspacePathFromArgs(args: readonly string[]): strin
 }
 
 /**
- * 系统「用 ZCode 打开」（Windows / Linux 的文件关联）把文件路径作为普通参数传进来。
+ * 系统「用 Codez 打开」（Windows / Linux 的文件关联）把文件路径作为普通参数传进来。
  * 只认登记过的附件扩展名的绝对路径；跳过 argv[0]（可执行文件）、开关参数和 deep link，
  * 开发态 `electron .` 的入口参数和 --open-workspace 的目录都不会被当成附件。
  */

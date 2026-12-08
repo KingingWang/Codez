@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+import { BUILTIN_MODEL_PROVIDER_IDS } from "@codez/shared";
 import {
   TID_CHAT_ERROR_BANNER,
   TID_MODEL_PROVIDER_ADD_MODEL_BUTTON,
@@ -10,7 +10,7 @@ import {
   TID_TASK_SETTINGS_BUTTON,
   TID_VIRTUAL_PROJECT_CREATE_TASK,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import {
   clearAppData,
   DEFAULT_WORKSPACE,
@@ -33,7 +33,7 @@ import {
 
 const paths = getE2EAppDataPaths();
 const base = () => {
-  const value = process.env.ZCODE_CODING_PLAN_TEAM_MOCK_BASE_URL;
+  const value = process.env.CODEZ_CODING_PLAN_TEAM_MOCK_BASE_URL;
   if (!value) throw new Error("missing business mock");
   return value;
 };
@@ -57,7 +57,7 @@ async function prepare(
 ) {
   await browser.execute(() => {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith("zcode:usage-entitlement:")) localStorage.removeItem(key);
+      if (key.startsWith("codez:usage-entitlement:")) localStorage.removeItem(key);
     }
   });
   await quitElectronAppGracefully();
@@ -74,7 +74,7 @@ async function prepare(
             username: "bigmodel-e2e-user",
           })
         : "",
-      zcodejwttoken: connected ? "e2e-zcode-jwt" : "",
+      codezjwttoken: connected ? "e2e-codez-jwt" : "",
     }),
   );
   const file = join(paths.appDataDir, "setting.json");
@@ -193,10 +193,10 @@ describe("套餐权益展示与购买入口", () => {
   afterEach(async function () {
     if (this.currentTest?.state === "failed") {
       console.log("[entitlement-presentation] visible page:", await $("body").getText());
-      if (process.env.ZCODE_E2E_ARTIFACT_DIR)
+      if (process.env.CODEZ_E2E_ARTIFACT_DIR)
         await browser.saveScreenshot(
           join(
-            process.env.ZCODE_E2E_ARTIFACT_DIR,
+            process.env.CODEZ_E2E_ARTIFACT_DIR,
             `${this.currentTest.title.replace(/[^a-zA-Z0-9-]/g, "_")}.png`,
           ),
         );
@@ -438,9 +438,9 @@ describe("套餐权益展示与购买入口", () => {
         );
       });
       expect(overflow).toBe(false);
-      if (process.env.ZCODE_E2E_ARTIFACT_DIR)
+      if (process.env.CODEZ_E2E_ARTIFACT_DIR)
         await browser.saveScreenshot(
-          join(process.env.ZCODE_E2E_ARTIFACT_DIR, `credits-${theme}-${width}.png`),
+          join(process.env.CODEZ_E2E_ARTIFACT_DIR, `credits-${theme}-${width}.png`),
         );
       await browser.keys("Escape");
     }
@@ -520,7 +520,7 @@ describe("套餐权益展示与购买入口", () => {
   it("CTP-18: 同时存在过期和有效 Start，仅显示有效计划", async function () {
     this.timeout(120000);
     await prepare({ ...empty, start: "mixed" }, "start");
-    await textVisible("ZCode V3 Start Plan");
+    await textVisible("Codez V3 Start Plan");
     await textVisible("Today's balance");
     await textVisible("E2E_EXPIRED_PLAN", false);
     await textVisible("E2E_EXPIRED_BALANCE", false);
@@ -533,7 +533,7 @@ describe("套餐权益展示与购买入口", () => {
     // 待生效时账号权益 pending/entitled=false，但余额快照仍带套餐详情，
     // 不能因为 status=purchased 就渲染“没有配置模型、可添加模型”的配置区。
     await prepare({ ...empty, start: "pending" }, "start");
-    await textVisible("ZCode V3 Start Plan");
+    await textVisible("Codez V3 Start Plan");
     await textVisible("Pending");
     await textVisible("Today's balance", false);
     await models(false);
@@ -551,7 +551,7 @@ describe("套餐权益展示与购买入口", () => {
           `coding-plan:${BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan}`,
         ),
       );
-      await textVisible("ZCode V3 Start Plan");
+      await textVisible("Codez V3 Start Plan");
       await models(true);
       await banners(false);
       await textVisible("Upgrade", false);
@@ -632,14 +632,14 @@ describe("套餐权益展示与购买入口", () => {
           return close.contains(hit) ? "ok" : (hit?.outerHTML.slice(0, 160) ?? "none");
         }),
       ).toBe("ok");
-      if (process.env.ZCODE_E2E_ARTIFACT_DIR)
+      if (process.env.CODEZ_E2E_ARTIFACT_DIR)
         await browser.saveScreenshot(
-          join(process.env.ZCODE_E2E_ARTIFACT_DIR, `credits-conversation-${theme}-${width}.png`),
+          join(process.env.CODEZ_E2E_ARTIFACT_DIR, `credits-conversation-${theme}-${width}.png`),
         );
     }
-    if (process.env.ZCODE_E2E_ARTIFACT_DIR)
+    if (process.env.CODEZ_E2E_ARTIFACT_DIR)
       await browser.saveScreenshot(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR, "credits-conversation-low.png"),
+        join(process.env.CODEZ_E2E_ARTIFACT_DIR, "credits-conversation-low.png"),
       );
     const buyCredits = $('[data-testid="conversation-credits-buy"]');
     await buyCredits.waitForClickable({ timeout: 20000 });
@@ -669,12 +669,12 @@ describe("套餐权益展示与购买入口", () => {
           if (
             !guest ||
             !(await guest.executeJavaScript(
-              'typeof window.zcodeBridge?.notifyPurchaseComplete === "function"',
+              'typeof window.codezBridge?.notifyPurchaseComplete === "function"',
             ))
           )
             return false;
           await guest.executeJavaScript(
-            'setTimeout(() => window.zcodeBridge.notifyPurchaseComplete({ provider: "bigmodel" }), 0); true',
+            'setTimeout(() => window.codezBridge.notifyPurchaseComplete({ provider: "bigmodel" }), 0); true',
           );
           return true;
         }, contentsId);
@@ -688,7 +688,7 @@ describe("套餐权益展示与购买入口", () => {
     await browser.electron.execute(async (electron, id) => {
       await electron.webContents
         .fromId(id)
-        ?.executeJavaScript("setTimeout(() => window.zcodeBridge.close(), 0); true");
+        ?.executeJavaScript("setTimeout(() => window.codezBridge.close(), 0); true");
     }, contentsId);
     await webview.waitForExist({ reverse: true });
     await browser.waitUntil(
@@ -697,9 +697,9 @@ describe("套餐权益展示与购买入口", () => {
         timeout: 20000,
       },
     );
-    if (process.env.ZCODE_E2E_ARTIFACT_DIR)
+    if (process.env.CODEZ_E2E_ARTIFACT_DIR)
       await browser.saveScreenshot(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR, "credits-conversation-using.png"),
+        join(process.env.CODEZ_E2E_ARTIFACT_DIR, "credits-conversation-using.png"),
       );
     await banner().$('[data-testid="conversation-credits-history"]').click();
     await webview.waitForExist();

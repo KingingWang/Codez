@@ -52,7 +52,7 @@ export interface ControlledView {
     target: { height: number; width: number },
   ) => Promise<string | undefined> | string | undefined;
   /**
-   * 键盘事件统一走 CDP `Input.dispatchKeyEvent`。内置浏览器的 guest 与 ZCode 宿主共用窗口焦点，
+   * 键盘事件统一走 CDP `Input.dispatchKeyEvent`。内置浏览器的 guest 与 Codez 宿主共用窗口焦点，
    * 只能用 sendInputEvent；Chrome 扩展 tab 是独立的浏览器标签页，CDP 键盘事件直接投给该 tab，
    * 也没有可用的 sendInputEvent。
    */

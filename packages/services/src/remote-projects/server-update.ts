@@ -3,7 +3,7 @@ import {
   SOURCE_SERVER_UPDATE_RUNNING_TASKS_ERROR_CODE,
   type SourceServerManagementSnapshot,
   type SourceServerUpdateTarget,
-} from "@zcode/shared";
+} from "@codez/shared";
 import type { ISourceServerManagementService } from "#src/source-server-management/sourceServerManagement.js";
 import type {
   RemoteProjectHost,

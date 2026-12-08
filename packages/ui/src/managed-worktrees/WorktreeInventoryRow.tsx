@@ -8,7 +8,7 @@ import {
   createOpenInEditorRemoteTarget,
   type EditorInfo,
   type OpenInEditorRemoteTarget,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
 import {
@@ -24,7 +24,7 @@ import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { useFileContextActions } from "@/hooks/useFileContextActions.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useRemoteDevicePresentationInput } from "@/hooks/useSourceServerStatuses.js";
-import { useRelativeTime, useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useRelativeTime, useCodezIntl } from "@/i18n/IntlProvider.js";
 import { readLastSelectedEditorId } from "@/lib/editorPreference.js";
 import { getEditorDisplayName, isFileManagerOpenTarget } from "@/lib/openWithEditors.js";
 import { resolveWorkspaceEditorSelection } from "@/lib/workspaceEditorSelection.js";
@@ -39,7 +39,7 @@ import type {
   ManagedWorktreeUsage,
 } from "@/managed-worktrees/contract.js";
 
-type ZCodeIntl = ReturnType<typeof useZCodeIntl>["intl"];
+type CodezIntl = ReturnType<typeof useCodezIntl>["intl"];
 
 /** 打开任务的目标；远端设备的 identity 由 renderer 按设备构造（§3.10）。 */
 export interface WorktreeTaskTarget {
@@ -119,7 +119,7 @@ export function useWorktreeOpenActions(device: SettingsScopeDevice): WorktreeOpe
 }
 
 /** 主标题：使用它的第一个任务的标题；没有任务时为 `<仓库名> · <bucket>`。 */
-export function worktreeTitle(intl: ZCodeIntl, entry: ManagedWorktreeInventoryEntry): string {
+export function worktreeTitle(intl: CodezIntl, entry: ManagedWorktreeInventoryEntry): string {
   const [first] = entry.tasks;
   if (first)
     return first.title || intl.formatMessage({ id: "git.managedWorktree.manage.untitledTask" });
@@ -131,7 +131,7 @@ export function worktreeTitle(intl: ZCodeIntl, entry: ManagedWorktreeInventoryEn
 
 /** 只按结构化 code（及 in-use 的 detail）选择文案，不解析 git 原始报错；通用失败附带诊断信息。 */
 function describeError(
-  intl: ZCodeIntl,
+  intl: CodezIntl,
   error: ManagedWorktreeError,
 ): { message: string; detail?: string } {
   const msg = (id: string) => intl.formatMessage({ id: `git.managedWorktree.manage.${id}` });
@@ -181,7 +181,7 @@ function TaskActions({
   tasks: ManagedWorktreeInventoryTask[];
   onOpen(task: ManagedWorktreeInventoryTask): void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const msg = (id: string) => intl.formatMessage({ id: `git.managedWorktree.manage.${id}` });
   const [task] = tasks;
   if (!task) return null;
@@ -255,7 +255,7 @@ export function WorktreeInventoryRow({
   onDelete(): void;
   onPrune(): Promise<void>;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const msg = (id: string, values?: Record<string, string>) =>
     intl.formatMessage({ id: `git.managedWorktree.manage.${id}` }, values);
   const relative = useRelativeTime();

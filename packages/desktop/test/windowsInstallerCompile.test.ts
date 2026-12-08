@@ -39,7 +39,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
     throw new Error("electron-builder NSIS toolset 缺少 NSISDIR");
   }
   const compiler = makeNsis.path;
-  const temp = await mkdtemp(join(tmpdir(), "zcode-nsis-compile-"));
+  const temp = await mkdtemp(join(tmpdir(), "codez-nsis-compile-"));
   try {
     for (const uninstaller of [false, true]) {
       const output = join(temp, uninstaller ? "uninstaller.exe" : "installer.exe");
@@ -52,8 +52,8 @@ it("compiles real UAC calls when the plugin directory follows the custom include
         `-DNSIS_INCLUDE_DIR=${join(nsisDir, "Include")}`,
         `-DELECTRON_BUILDER_NSIS_INCLUDE_DIR=${join(builderDir, "templates/nsis/include")}`,
         `-DNSIS_PLUGIN_DIR=${join(pluginsDir, "x86-unicode")}`,
-        `-DZCODE_INSTALLER_NSH=${join(desktopDir, "build/installer.nsh")}`,
-        `-DZCODE_INSTALLER_PROCESS_HELPER=${import.meta.filename}`,
+        `-DCODEZ_INSTALLER_NSH=${join(desktopDir, "build/installer.nsh")}`,
+        `-DCODEZ_INSTALLER_PROCESS_HELPER=${import.meta.filename}`,
         `-DFIXTURE_EXE=${import.meta.filename}`,
         `-DOUTPUT_FILE=${output}`,
         `-DDEFAULT_LOG_PATH=${join(temp, "default.log")}`,
@@ -78,8 +78,8 @@ it("compiles real UAC calls when the plugin directory follows the custom include
           `-DNSIS_INCLUDE_DIR=${join(nsisDir, "Include")}`,
           `-DELECTRON_BUILDER_NSIS_INCLUDE_DIR=${join(builderDir, "templates/nsis/include")}`,
           `-DNSIS_PLUGIN_DIR=${join(pluginsDir, "x86-unicode")}`,
-          `-DZCODE_INSTALLER_NSH=${join(desktopDir, "build/installer.nsh")}`,
-          `-DZCODE_INSTALLER_PROCESS_HELPER=${import.meta.filename}`,
+          `-DCODEZ_INSTALLER_NSH=${join(desktopDir, "build/installer.nsh")}`,
+          `-DCODEZ_INSTALLER_PROCESS_HELPER=${import.meta.filename}`,
           `-DFIXTURE_EXE=${import.meta.filename}`,
           `-DOUTPUT_FILE=${recoveryOutput}`,
           "-DRECOVERY_TEST",
@@ -98,7 +98,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
     const stagedInclude = join(temp, "installer.nsh");
     await copyFile(join(desktopDir, "build", "installer.nsh"), stagedInclude);
     const generatedDir = join(temp, "generated");
-    const generatedDefine = join(generatedDir, "zcode-process-helper-x64.nsh");
+    const generatedDefine = join(generatedDir, "codez-process-helper-x64.nsh");
     const officialDefineArgs = [
       "-V2",
       "-INPUTCHARSET",
@@ -106,7 +106,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
       `-DNSIS_INCLUDE_DIR=${join(nsisDir, "Include")}`,
       `-DELECTRON_BUILDER_NSIS_INCLUDE_DIR=${join(builderDir, "templates/nsis/include")}`,
       `-DNSIS_PLUGIN_DIR=${join(pluginsDir, "x86-unicode")}`,
-      `-DZCODE_INSTALLER_NSH=${stagedInclude}`,
+      `-DCODEZ_INSTALLER_NSH=${stagedInclude}`,
       `-DFIXTURE_EXE=${import.meta.filename}`,
       `-DOUTPUT_FILE=${join(temp, "official-define.exe")}`,
       "-DRECOVERY_TEST",
@@ -116,7 +116,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
     await mkdir(generatedDir, { recursive: true });
     await writeFile(
       generatedDefine,
-      `!define ZCODE_INSTALLER_PROCESS_HELPER "${import.meta.filename.replaceAll("$", "$$")}"\n`,
+      `!define CODEZ_INSTALLER_PROCESS_HELPER "${import.meta.filename.replaceAll("$", "$$")}"\n`,
       "utf8",
     );
     try {
@@ -131,7 +131,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
         execFileAsync(compiler, officialDefineArgs, {
           env: { ...process.env, ...makeNsis.env },
         }),
-      ).rejects.toThrow(/ZCODE_INSTALLER_PROCESS_HELPER or generated define/);
+      ).rejects.toThrow(/CODEZ_INSTALLER_PROCESS_HELPER or generated define/);
     } finally {
       await rm(generatedDir, { recursive: true, force: true });
     }

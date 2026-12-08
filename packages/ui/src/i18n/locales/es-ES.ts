@@ -17,7 +17,7 @@ const esES: Record<string, string> = {
   "preinstalledTools.deleteNotice.python":
     "También se eliminarán los paquetes de Python añadidos por el agente.",
   "preinstalledTools.deleteAutoNotice":
-    "Con la preinstalación automática activada, ZCode volverá a descargarla la próxima vez que se inicie.",
+    "Con la preinstalación automática activada, Codez volverá a descargarla la próxima vez que se inicie.",
   "preinstalledTools.deleteCancel": "Cancelar",
   "preinstalledTools.deletionBlocked":
     "El agente está usando {name}. Inténtalo de nuevo más tarde.",
@@ -31,7 +31,7 @@ const esES: Record<string, string> = {
   "preinstalledTools.agentEnabledDescription":
     "Desactívalo para que el agente use la instalación de {name} que ya existe en este equipo.",
   "preinstalledTools.autoInstallDescription":
-    "Prepara las herramientas en segundo plano al iniciar ZCode. Si lo desactivas, no habrá más descargas automáticas. Las herramientas instaladas seguirán disponibles.",
+    "Prepara las herramientas en segundo plano al iniciar Codez. Si lo desactivas, no habrá más descargas automáticas. Las herramientas instaladas seguirán disponibles.",
   "preinstalledTools.remoteNotice":
     "Hay un espacio de trabajo remoto abierto. Este cuadro de diálogo gestiona este equipo y no instala herramientas en el dispositivo remoto.",
   "preinstalledTools.download": "Descargar",
@@ -45,7 +45,7 @@ const esES: Record<string, string> = {
     "Para convertir documentos a PDF, convertir presentaciones y recalcular fórmulas de hojas de cálculo",
   "preinstalledTools.loading": "Cargando…",
   "preinstalledTools.loadFailed":
-    "No se pudieron iniciar las herramientas preinstaladas. Reinicia ZCode e inténtalo de nuevo. Si el problema continúa, infórmalo desde Ayuda → Exportar registros.",
+    "No se pudieron iniciar las herramientas preinstaladas. Reinicia Codez e inténtalo de nuevo. Si el problema continúa, infórmalo desde Ayuda → Exportar registros.",
   "preinstalledTools.unavailable": "Esta versión aún no ofrece esta herramienta.",
   "preinstalledTools.readyInfo": "Versión {version} · {size} GB ocupados",
   "preinstalledTools.downloadInfo": "Descargando {loaded} / {total} MB",
@@ -296,8 +296,8 @@ const esES: Record<string, string> = {
     "Los proyectos de este equipo se pueden restaurar más tarde desde Proyectos quitados en esta página.",
   "projectManagement.confirm.restoreRemote":
     "Para recuperar un proyecto remoto más tarde, vuelve a añadirlo desde su dispositivo.",
-  "projectManagement.confirm.data.option": "Eliminar también sus datos de ZCode",
-  "projectManagement.confirm.data.optionOne": "Eliminar también sus datos de ZCode",
+  "projectManagement.confirm.data.option": "Eliminar también sus datos de Codez",
+  "projectManagement.confirm.data.optionOne": "Eliminar también sus datos de Codez",
   "projectManagement.confirm.data.note":
     "Sesiones, archivos de sesión, puntos de control y memoria de los {count} proyectos de este equipo.",
   "projectManagement.confirm.data.noteOne":
@@ -386,8 +386,8 @@ const esES: Record<string, string> = {
   "project.hasUnread": "El proyecto tiene tareas no leídas",
   "project.projectOrder": "Orden de proyectos",
   "project.taskOrder": "Orden de tareas",
-  "project.browseHint": "ZCode puede leer y editar estas carpetas",
-  "project.connectAndBrowseHint": "Estado del dispositivo: {status}. ZCode se conectará primero.",
+  "project.browseHint": "Codez puede leer y editar estas carpetas",
+  "project.connectAndBrowseHint": "Estado del dispositivo: {status}. Codez se conectará primero.",
   "project.selectHost": "Elige una conexión remota",
   "project.back": "Atrás",
   "project.next": "Siguiente",
@@ -400,7 +400,7 @@ const esES: Record<string, string> = {
   "project.trustFolderTitle": "¿Confiar en esta carpeta?",
   "project.trustFoldersTitle": "¿Confiar en estas carpetas?",
   "project.trustFoldersDescription":
-    "ZCode puede leer y editar archivos en estas carpetas y ejecutar comandos dentro de tu configuración de permisos actual. Continúa solo si confías en todas las carpetas de la lista.",
+    "Codez puede leer y editar archivos en estas carpetas y ejecutar comandos dentro de tu configuración de permisos actual. Continúa solo si confías en todas las carpetas de la lista.",
   "project.trustFoldersAndCreate": "Confiar en las carpetas y crear",
   "project.trustFoldersAndRestore": "Confiar en las carpetas y restaurar",
   "project.existingOnDeviceHint": "¿Ya tienes proyectos en este dispositivo?",
@@ -483,7 +483,7 @@ const esES: Record<string, string> = {
   "git.managedWorktree.error.bucket-exhausted": "No se pudo asignar una carpeta para el worktree",
   "git.managedWorktree.error.worktree-dirty": "El worktree tiene cambios sin confirmar",
   "git.managedWorktree.error.worktree-in-use": "Una tarea está usando este worktree",
-  "git.managedWorktree.error.not-managed": "Esta carpeta no es un worktree gestionado por ZCode",
+  "git.managedWorktree.error.not-managed": "Esta carpeta no es un worktree gestionado por Codez",
   "git.managedWorktree.error.source-offline":
     "El dispositivo que aloja este proyecto no está conectado. Conéctalo e inténtalo de nuevo.",
   "git.managedWorktree.error.git-failed": "Falló la operación de Git",
@@ -526,7 +526,7 @@ const esES: Record<string, string> = {
     "No se pudo confirmar si la tarea se inició. No se eliminó nada. Inténtalo más tarde.",
   "git.managedWorktree.error.removing": "Este worktree se está eliminando. Inténtalo más tarde.",
   "git.managedWorktree.manage.unsupportedDevice":
-    "La versión de ZCode de este dispositivo no puede gestionar worktrees. Actualiza primero el servicio remoto.",
+    "La versión de Codez de este dispositivo no puede gestionar worktrees. Actualiza primero el servicio remoto.",
   "git.managedWorktree.manage.summary.one": "{count} worktree · unos {size}",
   "git.managedWorktree.manage.summaryCount.one": "{count} worktree",
   "git.managedWorktree.manage.nav": "Worktrees",
@@ -568,7 +568,7 @@ const esES: Record<string, string> = {
   "git.managedWorktree.manage.confirm.tasks":
     "Las tareas que lo usan se conservan, pero pasarán a ser de solo lectura.",
   "git.managedWorktree.manage.confirm.discardChanges":
-    "Los cambios sin confirmar y los archivos sin seguimiento se eliminarán permanentemente. ZCode no podrá recuperarlos.",
+    "Los cambios sin confirmar y los archivos sin seguimiento se eliminarán permanentemente. Codez no podrá recuperarlos.",
   "git.managedWorktree.manage.confirm.sourceMissing":
     "El repositorio de origen ya no existe, así que no se pueden comprobar los cambios sin confirmar. Esta acción no se puede deshacer.",
   "git.managedWorktree.manage.confirm.removalLeftover":
@@ -652,7 +652,7 @@ const esES: Record<string, string> = {
   "remote.action.downgrade-server": "Cambiar el remoto a {version}",
   "remote.downgradeConfirmTitle": "¿Cambiar el remoto a {version}?",
   "remote.downgradeConfirmDescription":
-    "El servicio remoto de ZCode cambiará de {current} a {version}, la misma versión que esta app de escritorio. Los dispositivos que aún usen la app de escritorio más reciente deberán volver a actualizar el remoto al conectarse. Es posible que la versión anterior no muestre por completo el contenido escrito por la versión más reciente.",
+    "El servicio remoto de Codez cambiará de {current} a {version}, la misma versión que esta app de escritorio. Los dispositivos que aún usen la app de escritorio más reciente deberán volver a actualizar el remoto al conectarse. Es posible que la versión anterior no muestre por completo el contenido escrito por la versión más reciente.",
   "remote.downgradeConfirm": "Cambiar",
   "remote.downgradedHint":
     "Una app de escritorio anterior cambió este remoto de {from} a la versión actual. El remoto solo se actualizará cuando lo confirmes.",
@@ -682,7 +682,7 @@ const esES: Record<string, string> = {
   "remote.error.sourceServerReleaseDnsFailed":
     "No se puede resolver la dirección de descarga del servicio remoto",
   "remote.error.sourceServerReleaseDnsFailed.reason":
-    "Comprueba la red de este dispositivo o la configuración del proxy de ZCode.",
+    "Comprueba la red de este dispositivo o la configuración del proxy de Codez.",
   "remote.error.downloadFailed.reason":
     "No se pudo descargar el paquete de instalación. Comprueba tu conexión y vuelve a intentarlo.",
   "remote.error.uploadFailed.reason":
@@ -826,7 +826,7 @@ const esES: Record<string, string> = {
   "startPlan.recommendation.dismiss": "No volver a mostrar",
   "occupationOnboarding.stepMode": "Modo de interfaz",
   "occupationOnboarding.modeTitle": "Elige tu modo de interfaz",
-  "occupationOnboarding.modeDescription": "¿Cómo quieres que ZCode muestre su trabajo?",
+  "occupationOnboarding.modeDescription": "¿Cómo quieres que Codez muestre su trabajo?",
   "occupationOnboarding.coding": "Modo programación",
   "occupationOnboarding.codingDescription":
     "Quiero ver el código, la salida de los comandos y los detalles de los cambios durante todo el proceso de desarrollo.",
@@ -882,13 +882,13 @@ const esES: Record<string, string> = {
     "Migra el historial de conversaciones desde Claude Code",
   "occupationOnboarding.memory": "Activar la memoria del espacio de trabajo",
   "occupationOnboarding.memoryDescription":
-    "Permite que ZCode recuerde tus preferencias y el contexto de tu trabajo.",
+    "Permite que Codez recuerde tus preferencias y el contexto de tu trabajo.",
   "occupationOnboarding.suggestions": "Activar sugerencias proactivas de tareas",
   "occupationOnboarding.suggestionsDescription":
     "Muestra sugerencias en las conversaciones nuevas. Haz clic para rellenar el cuadro de mensaje.",
   "occupationOnboarding.close": "Salir de la introducción",
   "plugin.discovery.confirmTitle": "Plugin oficial recomendado",
-  "plugin.discovery.official": "Marketplace oficial de ZCode",
+  "plugin.discovery.official": "Marketplace oficial de Codez",
   "plugin.discovery.workspaceEnable": "Activa este plugin en el espacio de trabajo actual.",
   "plugin.discovery.userInstall":
     "Los plugins instalados se guardan para este usuario. Es posible que aún se requiera configuración o autorización.",
@@ -896,22 +896,22 @@ const esES: Record<string, string> = {
   "plugin.discovery.skip": "Omitir",
   "plugin.discovery.install": "Instalar",
   "plugin.discovery.enable": "Activar",
-  "startup.global.silent": "Iniciando ZCode",
+  "startup.global.silent": "Iniciando Codez",
   "startup.global.upgrading": "Actualizando los datos locales",
   "startup.global.initializing": "Inicializando los datos locales",
   "startup.global.waiting": "Esperando a que se prepare la base de datos",
   "startup.global.saving": "Guardando las actualizaciones",
   "startup.global.finishing": "Finalizando el inicio",
   "startup.global.servicesFailed":
-    "Los datos locales están listos, pero no se pudieron iniciar los servicios de la aplicación. Copia la información de diagnóstico, luego cierra y vuelve a abrir ZCode.",
+    "Los datos locales están listos, pero no se pudieron iniciar los servicios de la aplicación. Copia la información de diagnóstico, luego cierra y vuelve a abrir Codez.",
   "startup.global.starting": "Preparando los datos locales",
   "startup.global.preparing_host_storage": "Preparando el índice de tareas",
   "startup.global.preparing_session_storage": "Preparando el historial de chat",
-  "startup.global.starting_services": "Iniciando ZCode",
+  "startup.global.starting_services": "Iniciando Codez",
   "startup.global.ready": "Los datos locales están listos",
   "startup.global.failed": "Error en la preparación del inicio",
   "startup.global.help":
-    "ZCode se abrirá cuando termine la preparación. Si el historial es extenso, puede tardar más. Mantén la aplicación abierta.",
+    "Codez se abrirá cuando termine la preparación. Si el historial es extenso, puede tardar más. Mantén la aplicación abierta.",
   "startup.global.diagnostic": "ID de diagnóstico",
   "startup.global.copy": "Copiar diagnóstico",
   "startup.global.exportLogs": "Exportar registros",
@@ -936,15 +936,15 @@ const esES: Record<string, string> = {
   "startup.global.error.open_failed":
     "No se pudo abrir la base de datos. Comprueba que el directorio de datos exista y sea accesible, y vuelve a intentarlo.",
   "startup.global.error.lock_timeout":
-    "Se agotó el tiempo de espera del bloqueo de escritura de la base de datos. Es posible que otro proceso de ZCode o de la CLI esté actualizando los datos. Vuelve a intentarlo cuando termine.",
+    "Se agotó el tiempo de espera del bloqueo de escritura de la base de datos. Es posible que otro proceso de Codez o de la CLI esté actualizando los datos. Vuelve a intentarlo cuando termine.",
   "startup.global.error.sql_failed":
     "La preparación no finalizó. Copia los diagnósticos y revisa los registros. Resuelve el problema y vuelve a intentarlo manualmente. La aplicación no lo reintentará automáticamente.",
   "startup.global.error.startup_status_timeout":
-    "No se recibió el estado de inicio. Sal y vuelve a abrir ZCode. Si vuelve a fallar, proporciona los diagnósticos a soporte.",
+    "No se recibió el estado de inicio. Sal y vuelve a abrir Codez. Si vuelve a fallar, proporciona los diagnósticos a soporte.",
   "startup.global.error.transport_closed":
-    "El proceso de preparación se cerró o se desconectó. Sal y vuelve a abrir ZCode para comprobar de nuevo los registros de migración.",
+    "El proceso de preparación se cerró o se desconectó. Sal y vuelve a abrir Codez para comprobar de nuevo los registros de migración.",
   "startup.global.error.unsupported_runtime":
-    "El agente configurado no admite la preparación del almacenamiento. Restaura el agente incluido y vuelve a abrir ZCode.",
+    "El agente configurado no admite la preparación del almacenamiento. Restaura el agente incluido y vuelve a abrir Codez.",
   "startup.database.checking": "Comprobando el historial",
   "startup.database.waiting_for_lock": "Esperando a que otra ventana prepare los datos",
   "startup.database.migrating": "Actualizando el historial",
@@ -999,7 +999,7 @@ const esES: Record<string, string> = {
   "offPeak.chatCreated.queuedAt": "N.º {position} en la cola",
   "offPeak.chatCreated.open": "Ir a tareas en horas de baja demanda",
   "settings.computerUse.disabledToast":
-    "Computer Use está desactivado. Las conversaciones existentes requieren reiniciar ZCode para aplicar el cambio.",
+    "Computer Use está desactivado. Las conversaciones existentes requieren reiniciar Codez para aplicar el cambio.",
   "settings.modelProvider.connectionUnavailableNotice": "El plan actual no está disponible.",
   "settings.modelProvider.switchConnection": "Cambiar a «{connection}»",
   "settings.modelProvider.connectionSuggestionStale":
@@ -1121,7 +1121,7 @@ const esES: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "Imagen copiada",
   "manualClaimPlan.claim.share.actionFailed": "No se pudo compartir. Inténtalo de nuevo.",
   "manualClaimPlan.claim.share.twitterText":
-    "He reclamado {subtitle} en ZCode. Descarga e instala ZCode para reclamar el tuyo. https://zcode.z.ai",
+    "He reclamado {subtitle} en Codez. Descarga e instala Codez para reclamar el tuyo. https://zcode.z.ai",
   "manualClaimPlan.claim.share.twitterTextLabel": "Texto de la publicación en Twitter/X",
   "common.loading": "Cargando...",
   "common.listSeparator": ", ",
@@ -1170,9 +1170,9 @@ const esES: Record<string, string> = {
   "conversationShare.readonly.execute": "Ejecutar",
   "conversationShare.readonly.changes": "Cambios",
   "conversationShare.readonly.artifactPreview": "Descargar archivo",
-  "conversation.row.unreadable": "Este mensaje requiere una versión más reciente de ZCode",
+  "conversation.row.unreadable": "Este mensaje requiere una versión más reciente de Codez",
   "conversationShare.readonly.unsupportedRows":
-    "Parte del contenido requiere una versión más reciente de ZCode",
+    "Parte del contenido requiere una versión más reciente de Codez",
   "conversationShare.workflowSnapshot":
     "Instantánea tomada al ejecutar la herramienta; no se actualiza en tiempo real",
   "conversationShare.shareTitle": "Título del enlace compartido",
@@ -1214,7 +1214,7 @@ const esES: Record<string, string> = {
   "conversationShare.import.notAllowed":
     "Este enlace compartido es de solo lectura. Pide al autor que active la importación.",
   "conversationShare.import.unsupportedVersion":
-    "Este formato de enlace compartido no es compatible. Actualiza ZCode.",
+    "Este formato de enlace compartido no es compatible. Actualiza Codez.",
   "conversationShare.issue.ruleLabel": "Regla de validación",
   "conversationShare.issue.pathLabel": "Ruta del campo",
   "conversationShare.issue.fieldLabel": "Campo",
@@ -1223,7 +1223,7 @@ const esES: Record<string, string> = {
   "conversationShare.publishFailed":
     "No se pudo generar el enlace para compartir. Inténtalo de nuevo.",
   "conversationShare.error.authenticationRequired":
-    "Inicia sesión en ZCode antes de compartir. Si ya has iniciado sesión, vuelve a iniciarla e inténtalo de nuevo.",
+    "Inicia sesión en Codez antes de compartir. Si ya has iniciado sesión, vuelve a iniciarla e inténtalo de nuevo.",
   "conversationShare.error.featureDisabled":
     "La función de compartir no está disponible en este momento. Inténtalo más tarde.",
   "conversationShare.error.artifactNotAllowed":
@@ -1237,7 +1237,7 @@ const esES: Record<string, string> = {
   "conversationShare.error.invalidContractHttp":
     "El servicio para compartir devolvió HTTP {status}. Inténtalo de nuevo y, si el problema persiste, proporciona los detalles del error.",
   "conversationShare.error.invalidContract":
-    "ZCode no pudo leer la respuesta del servicio para compartir, por lo que no se completó la acción. Inténtalo más tarde. Si sigue fallando, copia el ID de solicitud desde Detalles del error y contacta con soporte.",
+    "Codez no pudo leer la respuesta del servicio para compartir, por lo que no se completó la acción. Inténtalo más tarde. Si sigue fallando, copia el ID de solicitud desde Detalles del error y contacta con soporte.",
   "conversationShare.issue.clientRequestIdLabel": "ID de solicitud del cliente",
   "conversationShare.issue.codeLabel": "Código de error",
   "conversationShare.error.network":
@@ -1351,7 +1351,7 @@ const esES: Record<string, string> = {
   "conversationShare.issue.unknown":
     "No se pudo compartir y no se pudo determinar la causa. Vuelve a intentarlo y, si el problema persiste, proporciona los detalles del error.",
   "conversationShare.issue.unsupportedContent":
-    "Parte del contenido del turno {turnOrdinal} tiene un formato que el servicio de compartir no admite. Actualiza ZCode o deselecciona el turno y vuelve a compartir.",
+    "Parte del contenido del turno {turnOrdinal} tiene un formato que el servicio de compartir no admite. Actualiza Codez o deselecciona el turno y vuelve a compartir.",
   "conversationShare.issue.artifactTypeRejected":
     "No se puede compartir {artifactDisplayName} ({artifactType}) del turno {turnOrdinal}. Deselecciona el turno e inténtalo de nuevo.",
   "conversationShare.issue.artifactFormatMismatch":
@@ -1474,7 +1474,7 @@ const esES: Record<string, string> = {
   "conversationShare.import.committing": "Creando la conversación compartida",
   "conversationShare.import.complete": "Importación completada",
   "conversationShare.import.loginRequired":
-    "Este contenido compartido no se puede importar de forma anónima. Inicia sesión en ZCode e inténtalo de nuevo",
+    "Este contenido compartido no se puede importar de forma anónima. Inicia sesión en Codez e inténtalo de nuevo",
   "conversationShare.import.notFound":
     "No se encontró el contenido compartido o no tienes acceso. Comprueba el enlace y tu cuenta.",
   "conversationShare.import.expired":
@@ -1711,7 +1711,7 @@ const esES: Record<string, string> = {
     "Falló la operación o la actualización de la lista. Actualiza la lista para ver qué tareas quedan.",
   "taskList.noArchivedTasks": "No hay tareas archivadas",
   "bots.title": "Bots",
-  "bots.description": "Conecta chats externos y webhooks a los bots de ZCode.",
+  "bots.description": "Conecta chats externos y webhooks a los bots de Codez.",
   "bots.listTitle": "Bots",
   "bots.addBot": "Nuevo bot",
   "bots.addBinding": "Añadir vinculación",
@@ -1767,9 +1767,9 @@ const esES: Record<string, string> = {
   "bots.setup.guide.weixin.create.1":
     "Inicia el inicio de sesión de Weixin con QR, escanea el código QR con Weixin y confirma en tu teléfono.",
   "bots.setup.guide.weixin.create.2":
-    "ZCode guarda automáticamente el bot_token devuelto por iLink; después de escanear, envía cualquier mensaje al bot en Weixin para activar el chat.",
+    "Codez guarda automáticamente el bot_token devuelto por iLink; después de escanear, envía cualquier mensaje al bot en Weixin para activar el chat.",
   "bots.setup.guide.weixin.create.3":
-    "ZCode usa un cliente iLink integrado: `/ilink/bot/getupdates` para el long polling y `/ilink/bot/sendmessage` para las respuestas.",
+    "Codez usa un cliente iLink integrado: `/ilink/bot/getupdates` para el long polling y `/ilink/bot/sendmessage` para las respuestas.",
   "bots.setup.guide.weixin.bind.1": "Abre el chat directo de Weixin que quieres vincular.",
   "bots.setup.guide.weixin.bind.2": "Envía {command}.",
   "bots.setup.guide.weixin.bind.3":
@@ -1786,17 +1786,17 @@ const esES: Record<string, string> = {
   "bots.setup.guide.feishu.bind.3":
     "Vuelve aquí cuando la vinculación se complete para terminar de configurar el espacio de trabajo y la CLI predeterminados.",
   "bots.setup.guide.webhook.create.1":
-    "El modo webhook no requiere un bot nativo en el producto de terceros; tu integración solo necesita enviar mensajes mediante POST a ZCode.",
+    "El modo webhook no requiere un bot nativo en el producto de terceros; tu integración solo necesita enviar mensajes mediante POST a Codez.",
   "bots.setup.guide.webhook.create.2":
     "Define primero un secreto compartido; añade también una URL de webhook saliente si quieres recibir respuestas asíncronas.",
   "bots.setup.guide.webhook.create.3":
     "Mantén un userId estable para cada usuario externo, de modo que la vinculación y el contexto futuro correspondan a la misma persona.",
   "bots.setup.guide.webhook.bind.1":
-    "Envía mediante POST un callback de mensaje privado al endpoint `/api/bots/webhook` de ZCode.",
+    "Envía mediante POST un callback de mensaje privado al endpoint `/api/bots/webhook` de Codez.",
   "bots.setup.guide.webhook.bind.2":
     'El payload debe incluir al menos este botId, un userId estable y `chatType: "private"`, y el campo text debe ser {command}.',
   "bots.setup.guide.webhook.bind.3":
-    "Si el bot usa un secreto, envía también `x-zcode-bot-secret`; luego vuelve aquí cuando la vinculación se complete.",
+    "Si el bot usa un secreto, envía también `x-codez-bot-secret`; luego vuelve aquí cuando la vinculación se complete.",
   "bots.setup.footer.choose": "Elige un bot compatible para continuar.",
   "bots.setup.footer.create": "La prueba de conectividad debe superarse antes de la vinculación.",
   "bots.setup.testSuccess": "Prueba de conectividad superada",
@@ -1935,7 +1935,7 @@ const esES: Record<string, string> = {
   "bots.runtime.telegramLongPollingStarting": "El long polling de Telegram se está iniciando.",
   "bots.runtime.telegramLongPollingStopped": "El long polling de Telegram está detenido.",
   "bots.runtime.telegramLongPollingHandledElsewhere":
-    "Otra ventana de ZCode está gestionando el long polling de Telegram.",
+    "Otra ventana de Codez está gestionando el long polling de Telegram.",
   "bots.runtime.telegramTokenMissing": "Falta la credencial del bot de Telegram.",
   "bots.runtime.telegramPollingFailedRetrying": "Error en el polling de Telegram; reintentando.",
   "bots.runtime.feishuWebSocketStarting": "El WebSocket de Feishu se está iniciando.",
@@ -2023,15 +2023,15 @@ const esES: Record<string, string> = {
   "bots.unbindSuccess": "Bot desvinculado",
   "bots.unbindFailed": "Error al desvincular el bot: {error}",
   "bots.deleteFailed": "Error al eliminar el bot: {error}",
-  "welcome.title": "Te damos la bienvenida a ZCode",
+  "welcome.title": "Te damos la bienvenida a Codez",
   "welcome.username": "Nombre de usuario",
   "welcome.password": "Contraseña",
   "welcome.login": "Iniciar sesión",
   "welcome.loggingIn": "Iniciando sesión...",
   "welcome.loginFailed": "Error al iniciar sesión",
-  "login.title": "Te damos la bienvenida a ZCode",
-  "login.description": "Inicia sesión en Z.AI para empezar a usar ZCode",
-  "login.copyright": "© 2026 ZCode. Todos los derechos reservados.",
+  "login.title": "Te damos la bienvenida a Codez",
+  "login.description": "Inicia sesión en Z.AI para empezar a usar Codez",
+  "login.copyright": "© 2026 Codez. Todos los derechos reservados.",
   "login.agreement.prefix": "Al iniciar sesión, aceptas nuestros",
   "login.agreement.conjunction": "y",
   "login.agreement.terms": "Términos del servicio",
@@ -2098,7 +2098,7 @@ const esES: Record<string, string> = {
   "app.currentTheme": "Actual: {theme}",
   "app.login": "Conectar",
   "app.logout": "Desconectar",
-  "logout.confirm.title": "¿Desconectar y reiniciar ZCode?",
+  "logout.confirm.title": "¿Desconectar y reiniciar Codez?",
   "logout.confirm.descriptionWithRunningSessions":
     "Hay {count} sesión(es) en ejecución. Al desconectar, se interrumpirán y la app se reiniciará.",
   "logout.confirm.descriptionDefault":
@@ -2464,7 +2464,7 @@ const esES: Record<string, string> = {
   "modelTrajectory.close": "Cerrar",
   "modelTrajectory.loading": "Cargando trayectoria…",
   "modelTrajectory.empty":
-    "No hay llamadas al modelo registradas (solo ZCode Agent escribe model-io)",
+    "No hay llamadas al modelo registradas (solo Codez Agent escribe model-io)",
   "modelTrajectory.error": "No se pudo cargar la trayectoria",
   "modelTrajectory.truncatedNotice": "Demasiados registros; se muestran las llamadas más recientes",
   "modelTrajectory.summaryCalls": "{count} llamadas",
@@ -3000,14 +3000,14 @@ const esES: Record<string, string> = {
   "titleBar.menu.view.actualSize": "Tamaño real",
   "titleBar.menu.view.zoomIn": "Acercar",
   "titleBar.menu.view.zoomOut": "Alejar",
-  "titleBar.menu.help.about": "Acerca de ZCode",
+  "titleBar.menu.help.about": "Acerca de Codez",
   "titleBar.menu.help.checkForUpdates": "Buscar actualizaciones",
   "titleBar.menu.help.feedback": "Enviar comentarios",
   "sidebar.menu.community": "Comunidad",
   "titleBar.menu.help.exportLogs": "Exportar registros",
   "titleBar.menu.help.toggleDevTools": "Alternar herramientas de desarrollo",
   "titleBar.menu.help.resourceManager": "Administrador de recursos",
-  "titleBar.menu.help.toggleZCodeStdioTap": "Capturar tráfico stdio del agente",
+  "titleBar.menu.help.toggleCodezStdioTap": "Capturar tráfico stdio del agente",
   "titleBar.menu.help.clearAllData": "Borrar todos los datos",
   "directoryBrowser.errorUnavailable":
     "No se puede abrir esta carpeta. Comprueba que exista y que tengas acceso, o elige otra carpeta.",
@@ -3064,7 +3064,7 @@ const esES: Record<string, string> = {
   "update.toast.devSkipped":
     "Las actualizaciones están desactivadas en las compilaciones de desarrollo",
   "update.toast.error": "Error al buscar actualizaciones: {error}",
-  "forceUpdate.title": "Actualiza ZCode para continuar",
+  "forceUpdate.title": "Actualiza Codez para continuar",
   "forceUpdate.description":
     "Tu versión actual v{currentVersion} es inferior a la versión mínima compatible v{minimalVersion}. Actualiza antes de seguir usando este cliente.",
   "forceUpdate.currentVersion": "Versión actual",
@@ -3151,13 +3151,13 @@ const esES: Record<string, string> = {
   "workspaceSidebar.reconnectingManual": "Reconectando manualmente",
   "workspaceSidebar.notConnected": "No conectado",
   "remote.error.sourceServerInstallRequired":
-    "ZCode Server no está instalado en el dispositivo remoto. Confirma la instalación para continuar.",
+    "Codez Server no está instalado en el dispositivo remoto. Confirma la instalación para continuar.",
   "remote.error.sourceServerIdentityChangePending":
     "La identidad del destino de conexión ha cambiado. Confirma si quieres usarlo como un dispositivo nuevo.",
   "remote.error.credentialsRequired":
     "No hay ninguna contraseña SSH ni clave privada utilizable. Vuelve a la configuración para añadir una.",
   "remote.error.sourceServerUpgradeRequired":
-    "El dispositivo remoto no es compatible con esta versión de ZCode Desktop y debe actualizarse.",
+    "El dispositivo remoto no es compatible con esta versión de Codez Desktop y debe actualizarse.",
   "remote.error.sourceServerRunningTasks":
     "El dispositivo remoto aún tiene tareas en ejecución. Espera a que terminen o confirma una actualización forzada.",
   "remote.error.sourceServerDowngradeUnconfirmed":
@@ -3200,7 +3200,7 @@ const esES: Record<string, string> = {
   "remote.error.retryableHint": "Puedes volver a intentarlo más tarde.",
   "remote.error.connectionClosed": "Se cerró la conexión remota",
   "workspaceSidebar.unavailableLocalDirectory":
-    "El directorio del espacio de trabajo no existe o no es accesible. Por ahora solo puedes ver el historial. Restaura el directorio y reinicia ZCode para continuar.",
+    "El directorio del espacio de trabajo no existe o no es accesible. Por ahora solo puedes ver el historial. Restaura el directorio y reinicia Codez para continuar.",
   "workspaceSidebar.toggleSidebar": "Mostrar u ocultar barra lateral",
   "workspaceSidebar.resizeSidebar": "Cambiar tamaño de la barra lateral",
   "workspaceSidebar.showFileTree": "Mostrar archivos",
@@ -3235,7 +3235,7 @@ const esES: Record<string, string> = {
   "ssh.assetInstallMode.local-download-upload": "Descargar localmente y luego subir",
   "ssh.assetInstallMode.remote-download": "Descargar en el servidor remoto",
   "ssh.assetInstallModeDescription":
-    "La descarga en el servidor remoto reduce la espera de subida, pero el servidor debe poder acceder a la CDN de ZCode y disponer de herramientas de descarga, extracción y verificación de checksum.",
+    "La descarga en el servidor remoto reduce la espera de subida, pero el servidor debe poder acceder a la CDN de Codez y disponer de herramientas de descarga, extracción y verificación de checksum.",
   "ssh.password": "Contraseña",
   "ssh.passwordPlaceholder": "Introduce tu contraseña SSH",
   "ssh.privateKey": "Clave privada",
@@ -3327,7 +3327,7 @@ const esES: Record<string, string> = {
     "Error de conexión · reintenta o ajusta la configuración y vuelve a intentarlo",
   "remote.phase.channel": "Conectar al dispositivo",
   "remote.phase.identify": "Identificar dispositivo",
-  "remote.phase.deploy": "Instalar ZCode Server",
+  "remote.phase.deploy": "Instalar Codez Server",
   "remote.phase.handshake": "Iniciar y comprobar compatibilidad",
   "remote.phase.workspace": "Abrir carpeta del proyecto",
   "remote.phaseSub.workspaceReading": "Leyendo {path}",
@@ -3337,7 +3337,7 @@ const esES: Record<string, string> = {
   "remote.progress.copyError": "Copiar detalles del error",
   "remote.progress.copied": "Copiado",
   "remote.link.local": "Este dispositivo",
-  "remote.link.localVersion": "ZCode v{version}",
+  "remote.link.localVersion": "Codez v{version}",
   "remote.link.deviceHint": "Los detalles del dispositivo aparecerán tras conectar",
   "remote.link.devicePending": "Dispositivo remoto",
   "remote.recognizedDevice": "Conectado al dispositivo {device}",
@@ -3370,7 +3370,7 @@ const esES: Record<string, string> = {
   "remote.phaseSub.channelEstablished.docker": "Conectado al contenedor",
   "remote.phaseSub.channelEstablished": "Conectado al dispositivo",
   "remote.phaseSub.identifyExisting": "Conectado al dispositivo {device}",
-  "remote.phaseSub.identifyNew": "Dispositivo nuevo · ZCode Server no instalado",
+  "remote.phaseSub.identifyNew": "Dispositivo nuevo · Codez Server no instalado",
   "remote.phaseSub.deploySkipped": "El remoto ya está en v{version} · despliegue omitido",
   "remote.phaseSub.deployWaitingConfirm": "Esperando confirmación de instalación…",
   "remote.phaseSub.deployUploading": "Subiendo {file} · {sent} / {total}",
@@ -3500,7 +3500,7 @@ const esES: Record<string, string> = {
   "remote.kind.wsl": "WSL",
   "remote.kind.docker": "Docker",
   "remote.kind.server.note":
-    "Servidor (conexión directa a un servicio de ZCode en ejecución) solo se muestra en compilaciones de desarrollo.",
+    "Servidor (conexión directa a un servicio de Codez en ejecución) solo se muestra en compilaciones de desarrollo.",
   "remote.addAndConnect": "Añadir y conectar",
   "remote.connect": "Conectar",
   "remote.connecting": "Conectando...",
@@ -3511,16 +3511,16 @@ const esES: Record<string, string> = {
   "remote.connectionLog": "Registro de conexión",
   "remote.connectionLogEmpty": "esperando la salida de la conexión...",
   "remote.connectingConfirmTitle": "¿Detener la conexión actual?",
-  "remote.sourceServerInstallTitle": "Es necesario instalar ZCode Server",
+  "remote.sourceServerInstallTitle": "Es necesario instalar Codez Server",
   "remote.sourceServerInstallDescription":
-    "ZCode subirá la versión correspondiente, la instalará en ~/.zcode/server e iniciará el servicio remoto. Se conservarán los archivos remotos heredados existentes.",
+    "Codez subirá la versión correspondiente, la instalará en ~/.codez/server e iniciará el servicio remoto. Se conservarán los archivos remotos heredados existentes.",
   "remote.sourceServerInstallConfirm": "Instalar y continuar",
   "remote.installTarget": "Cuenta de destino",
   "remote.installVersion": "Versión a instalar",
   "remote.installLocation": "Ubicación de instalación",
   "remote.sourceServerBoundaryTitle": "Local sin conexión, las tareas siguen en ejecución",
   "remote.sourceServerBoundaryDescription":
-    "Las tareas remotas siguen ejecutándose aunque cierres ZCode o suspendas tu ordenador.",
+    "Las tareas remotas siguen ejecutándose aunque cierres Codez o suspendas tu ordenador.",
   "remote.sourceServerBoundaryEyebrow": "Nueva conexión remota",
   "remote.sourceServerBoundaryLocalDevice": "Este equipo",
   "remote.sourceServerBoundaryLocalStatus": "Suspendido / cerrado",
@@ -3544,7 +3544,7 @@ const esES: Record<string, string> = {
   "settings.source.retiredEntryNote": "El destino de conexión cambió; nueva identidad confirmada",
   "settings.source.retiredNameSuffix": " (antiguo)",
   "settings.source.reinstallRequired":
-    "ZCode Server se desinstaló en el equipo remoto; los registros de conexión y de tareas se conservan en este dispositivo.",
+    "Codez Server se desinstaló en el equipo remoto; los registros de conexión y de tareas se conservan en este dispositivo.",
   "settings.source.reinstallAndConnect": "Reinstalar y conectar",
   "settings.source.copyDeviceId": "Copiar ID del dispositivo",
   "common.justNow": "ahora mismo",
@@ -3566,7 +3566,7 @@ const esES: Record<string, string> = {
     "Usa la versión de este ordenador. Se conservan los proyectos y las tareas.",
   "settings.source.reinstallRemoteServiceTitle": "¿Reinstalar el servicio remoto?",
   "settings.source.reinstallRemoteServiceDescription":
-    "Se reinstalará ZCode Server {version} en {source}. Se reemplazarán los archivos de programa dañados. Se conservarán los proyectos, las tareas, la configuración y la información de inicio de sesión.",
+    "Se reinstalará Codez Server {version} en {source}. Se reemplazarán los archivos de programa dañados. Se conservarán los proyectos, las tareas, la configuración y la información de inicio de sesión.",
   "settings.source.reinstallRemoteServiceConfirm": "Reinstalar",
   "settings.source.stopRemoteService": "Detener servicio remoto",
   "settings.source.stopRemoteServiceTitle": "¿Detener el servicio remoto?",
@@ -3577,9 +3577,9 @@ const esES: Record<string, string> = {
   "settings.source.remoteServiceNoRunningTasks":
     "No hay tareas en ejecución en este dispositivo en este momento.",
   "settings.source.remoteServiceOtherClientsNotice":
-    "Si ZCode en otro ordenador está conectado a este dispositivo, podría volver a iniciar el servicio remoto.",
+    "Si Codez en otro ordenador está conectado a este dispositivo, podría volver a iniciar el servicio remoto.",
   "settings.source.stopRemoteServiceStartupReconnectNotice":
-    "«Reconectar automáticamente al iniciar» está activado, por lo que el servicio remoto se volverá a iniciar la próxima vez que abras ZCode.",
+    "«Reconectar automáticamente al iniciar» está activado, por lo que el servicio remoto se volverá a iniciar la próxima vez que abras Codez.",
   "settings.source.remoteServiceUpdateRequired": "Disponible tras actualizar el servicio remoto",
   "settings.source.removeOpenProjects": "Se desconectarán estos proyectos abiertos:\n{projects}",
   "settings.source.noOpenProjects": "Este dispositivo no tiene proyectos abiertos.",
@@ -3588,7 +3588,7 @@ const esES: Record<string, string> = {
   "settings.machine.unknownRemote": "Dispositivo remoto",
   "settings.source.connectionName": "Nombre de la conexión",
   "settings.source.connectionAddress": "Dirección",
-  "settings.source.connectionNameHint": "Solo se usa para identificar esta conexión en ZCode.",
+  "settings.source.connectionNameHint": "Solo se usa para identificar esta conexión en Codez.",
   "settings.source.deviceNameRequired": "El nombre del dispositivo es obligatorio.",
   "settings.source.error.connection-profile-unavailable":
     "Esta conexión ya no está disponible. Actualiza e inténtalo de nuevo.",
@@ -3635,7 +3635,7 @@ const esES: Record<string, string> = {
     "Comprobando el dispositivo y los archivos de actualización",
   "settings.source.updatePhase.downloading": "Descargando archivos de actualización",
   "settings.source.updatePhase.uploading": "Subiendo archivos de actualización",
-  "settings.source.updatePhase.installing": "Instalando ZCode Server",
+  "settings.source.updatePhase.installing": "Instalando Codez Server",
   "settings.source.updatePhase.reconnecting": "Iniciando el servicio y reconectando",
   "settings.source.updatePhase.completed": "Actualización completada",
   "settings.source.updateLog": "Registro de actualización ({count})",
@@ -3705,13 +3705,13 @@ const esES: Record<string, string> = {
   "sourceServer.restartFailedToast":
     "No se pudo reiniciar el servicio remoto en {source}. Ver detalles.",
   "sourceServer.controllerUpdateAvailableToast":
-    "ZCode tiene una actualización para {source}\nEscritorio {current} → {available}; actualiza ZCode para que coincida con este dispositivo.",
+    "Codez tiene una actualización para {source}\nEscritorio {current} → {available}; actualiza Codez para que coincida con este dispositivo.",
   "settings.source.forceUpdate": "Forzar actualización",
   "settings.source.forceUpdateTitle": "¿Forzar la actualización de este dispositivo?",
   "settings.source.forceUpdateDescription":
     "Una actualización forzada detiene las tareas que aún se están ejecutando en este dispositivo. Confirma que esas tareas pueden interrumpirse.",
   "settings.source.controllerUpdateRequired":
-    "Primero actualiza este ZCode Desktop; ZCode Server no se puede actualizar desde aquí.",
+    "Primero actualiza este Codez Desktop; Codez Server no se puede actualizar desde aquí.",
   "settings.source.neverConnected": "No conectado",
   "settings.source.unidentifiedProfiles": "No conectado",
   "settings.source.unidentifiedProfilesDescription":
@@ -3775,7 +3775,7 @@ const esES: Record<string, string> = {
   "remote.log.requestingSession": "Solicitando al proceso anfitrión que cree una sesión remota...",
   "remote.log.sessionReady":
     "Sesión remota creada correctamente. Ahora puedes elegir un directorio.",
-  "server.description": "Conéctate a un servidor de ZCode que ya esté en ejecución.",
+  "server.description": "Conéctate a un servidor de Codez que ya esté en ejecución.",
   "server.url": "URL del servidor",
   "server.urlPlaceholder": "p. ej., https://studio.example.com:3030",
   "server.name": "Nombre visible",
@@ -3933,7 +3933,7 @@ const esES: Record<string, string> = {
   "chat.changeSummary.reverted": "Deshecho",
   "chat.changeSummary.rewindDialog.title": "Deshacer cambios en archivos",
   "chat.changeSummary.rewindDialog.description":
-    "ZCode vuelve a comprobar el contenido actual de los archivos antes de escribir. Si otro proceso modificó algún archivo, no se escribirá ninguno.",
+    "Codez vuelve a comprobar el contenido actual de los archivos antes de escribir. Si otro proceso modificó algún archivo, no se escribirá ninguno.",
   "chat.changeSummary.rewindDialog.loading": "Comprobando archivos reversibles…",
   "chat.changeSummary.rewindDialog.safeTitle": "Se pueden deshacer de forma segura: {count}",
   "chat.changeSummary.rewindDialog.unsafeTitle": "No se pueden deshacer de forma segura: {count}",
@@ -3983,7 +3983,7 @@ const esES: Record<string, string> = {
   "chat.previewCards.video": "Vídeo",
   "chat.previewCards.audio": "Audio",
   "chat.previewCards.openExternal": "Abrir en el navegador",
-  "chat.message.link.openInZCode": "Abrir en ZCode",
+  "chat.message.link.openInCodez": "Abrir en Codez",
   "chat.previewCards.previewInSidePane": "Vista previa",
   "chat.previewCards.openDefaultApp": "Abrir con la app predeterminada",
   "chat.previewCards.openWith": "Abrir con",
@@ -4128,7 +4128,7 @@ const esES: Record<string, string> = {
     "Al iniciar la terminal integrada, hereda cuando sea posible el entorno del shell de inicio de sesión, el proxy, las variables de Kubernetes y la fuente de la terminal local.",
   "settings.terminalFontFamily": "Fuente de la terminal",
   "settings.terminalFontFamilyDescription":
-    "Déjalo en blanco para detectar automáticamente la configuración de la terminal del sistema; indica un valor para reemplazar la fuente de la terminal de ZCode.",
+    "Déjalo en blanco para detectar automáticamente la configuración de la terminal del sistema; indica un valor para reemplazar la fuente de la terminal de Codez.",
   "settings.terminalFontFamilyPlaceholder":
     "Déjalo en blanco para heredar, p. ej. MesloLGS NF, monospace",
   "settings.integratedTerminalShell": "Shell de la terminal integrada",
@@ -4285,11 +4285,11 @@ const esES: Record<string, string> = {
   "settings.messageStreamShowTodos": "Mostrar pendientes",
   "settings.messageStreamShowTodosDescription":
     "Muestra las tarjetas de la herramienta Todo en el flujo de mensajes. ",
-  "settings.zcodeInteractionBehavior": "Comportamiento de interacción",
-  "settings.zcodeInteractionBehaviorDescription":
-    "Mientras ZCode se ejecuta, añade las acciones posteriores a la cola o indícales que se ejecuten tras la siguiente llamada a herramienta.",
-  "settings.zcodeInteractionBehavior.option.queue": "Cola",
-  "settings.zcodeInteractionBehavior.option.guide": "Guiar",
+  "settings.codezInteractionBehavior": "Comportamiento de interacción",
+  "settings.codezInteractionBehaviorDescription":
+    "Mientras Codez se ejecuta, añade las acciones posteriores a la cola o indícales que se ejecuten tras la siguiente llamada a herramienta.",
+  "settings.codezInteractionBehavior.option.queue": "Cola",
+  "settings.codezInteractionBehavior.option.guide": "Guiar",
   "settings.pluginAutoRecommendation": "Recomendaciones automáticas de plugins",
   "settings.pluginAutoRecommendationDescription":
     "Permite que el agente busque y recomiende plugins en las conversaciones. Si está desactivado, puedes seguir instalando plugins desde Configuración. Se aplica a partir de tu próximo mensaje. La instalación requiere confirmación.",
@@ -4330,14 +4330,14 @@ const esES: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "Archivar tras 30 días",
   "settings.dataBaseDir": "Ruta de almacenamiento de datos",
   "settings.dataBaseDirDescription":
-    "Directorio raíz de los datos de la app (por defecto, el directorio personal del usuario). Los datos existentes se copiarán a la nueva ubicación. El sufijo .zcode/v2 no se puede cambiar.",
+    "Directorio raíz de los datos de la app (por defecto, el directorio personal del usuario). Los datos existentes se copiarán a la nueva ubicación. El sufijo .codez/v2 no se puede cambiar.",
   "settings.dataBaseDirPlaceholder": "Predeterminado: directorio personal del usuario",
   "settings.dataBaseDirBrowse": "Elegir carpeta",
   "settings.dataBaseDirSave": "Guardar",
   "settings.dataBaseDirCopying": "Copiando datos, no cierres la app...",
   "settings.dataBaseDirCopyFailed": "Error al copiar los datos. No se cambió la ruta.",
   "settings.dataBaseDirForbiddenInstallDir":
-    "En Windows, el directorio de datos no puede ser la carpeta de instalación de ZCode. Elige una carpeta fuera de la ubicación de instalación de la app.",
+    "En Windows, el directorio de datos no puede ser la carpeta de instalación de Codez. Elige una carpeta fuera de la ubicación de instalación de la app.",
   "settings.dataBaseDirRestartRequired":
     "Datos guardados. Reinicia la app para aplicar los cambios.",
   "settings.locale.system": "Predeterminado del sistema",
@@ -4354,7 +4354,7 @@ const esES: Record<string, string> = {
   "settings.migration.title": "Migración",
   "settings.migration.sectionTitle": "Migración del historial de Claude",
   "settings.migration.sectionDescription":
-    "Analiza el historial nativo de Claude Code en este equipo, filtra opcionalmente por espacio de trabajo y período de actividad, y luego importa las sesiones seleccionadas a sus listas de tareas correspondientes en ZCode.",
+    "Analiza el historial nativo de Claude Code en este equipo, filtra opcionalmente por espacio de trabajo y período de actividad, y luego importa las sesiones seleccionadas a sus listas de tareas correspondientes en Codez.",
   "settings.migration.badge.localOnly": "Registros locales de Claude",
   "settings.migration.badge.manualOnly": "Solo manual",
   "settings.migration.currentWorkspace": "Espacio de trabajo actual",
@@ -4411,14 +4411,14 @@ const esES: Record<string, string> = {
   "settings.usageTitle": "Estadísticas de uso",
   "settings.usageDescription":
     "Consulta estadísticas aproximadas de actividad y uso de modelos agregadas a partir de las sesiones locales.",
-  "resourceManager.storage.summaryTotal": "Espacio total usado por ZCode",
+  "resourceManager.storage.summaryTotal": "Espacio total usado por Codez",
   "resourceManager.storage.scanning": "Calculando…",
   "resourceManager.storage.lastScanned": "Último cálculo: {time}",
   "resourceManager.storage.idle": "Aún no calculado",
   "resourceManager.storage.failed": "Error en el cálculo",
   "resourceManager.storage.rescan": "Volver a calcular",
   "resourceManager.storage.disk": "Disco",
-  "resourceManager.storage.diskUsage": "ZCode usa {used}",
+  "resourceManager.storage.diskUsage": "Codez usa {used}",
   "resourceManager.storage.diskFree": "{free} libres de {total}",
   "resourceManager.storage.diskUnknown": "Capacidad del disco no disponible",
   "resourceManager.storage.roots": "Directorios de datos",
@@ -4496,7 +4496,7 @@ const esES: Record<string, string> = {
     "Configuración de certificados guardada. Reinicia la aplicación para aplicar el cambio.",
   "settings.browser.data.section": "Datos del navegador",
   "settings.browser.desktopOnly":
-    "Los datos del navegador solo se pueden administrar en la aplicación de escritorio de ZCode.",
+    "Los datos del navegador solo se pueden administrar en la aplicación de escritorio de Codez.",
   "settings.browser.otherBrowser.defaultBrowser": "Navegador predeterminado",
   "settings.browser.otherBrowser.defaultBrowserDescription":
     "Elige el navegador integrado o un navegador externo, como Google Chrome.",
@@ -4509,7 +4509,7 @@ const esES: Record<string, string> = {
   "settings.browser.otherBrowser.control.edge": "Controlar mi Microsoft Edge",
   "settings.browser.otherBrowser.connected": "Conectado",
   "settings.browser.otherBrowser.notInstalled":
-    "No se detectó la extensión. Instala la extensión ZCode Browser Bridge en {browser}.",
+    "No se detectó la extensión. Instala la extensión Codez Browser Bridge en {browser}.",
   "settings.browser.otherBrowser.steps.chrome":
     "Para instalarla: abre {url} en tu navegador, activa el «Modo de desarrollador» en la esquina superior derecha, haz clic en «Cargar descomprimida» en la esquina superior izquierda y selecciona la carpeta de abajo.",
   "settings.browser.otherBrowser.steps.edge":
@@ -4521,7 +4521,7 @@ const esES: Record<string, string> = {
   "settings.browser.otherBrowser.openFolder": "Abrir la carpeta de la extensión",
   "settings.browser.otherBrowser.openFailed": "No se pudo abrir la carpeta de la extensión.",
   "settings.browser.otherBrowser.unavailable":
-    "El puerto de conexión está ocupado. Cierra las ventanas o instancias adicionales de ZCode y reinicia ZCode.",
+    "El puerto de conexión está ocupado. Cierra las ventanas o instancias adicionales de Codez y reinicia Codez.",
   "settings.browser.import.title": "Importar el estado de inicio de sesión de Chrome",
   "settings.browser.import.description":
     "Trae una sola vez tu estado de inicio de sesión de Chrome al navegador integrado para que la IA pueda abrir los sitios en los que ya has iniciado sesión y trabajar con más fluidez.",
@@ -4539,13 +4539,13 @@ const esES: Record<string, string> = {
   "settings.browser.import.elevationCancelled":
     "Se canceló el acceso de administrador de Windows. No se importó ninguna cookie.",
   "settings.browser.import.helperVerificationFailed":
-    "ZCode no pudo verificar su componente de importación segura de Windows. Reinstala o actualiza ZCode antes de importar cookies.",
+    "Codez no pudo verificar su componente de importación segura de Windows. Reinstala o actualiza Codez antes de importar cookies.",
   "settings.browser.import.appBoundFailed":
     "Windows no pudo desbloquear las cookies App-Bound de Chrome. No se importó ninguna cookie.",
   "settings.browser.import.adminConfirmTitle":
     "¿Permitir el acceso de administrador para importar las cookies de Chrome?",
   "settings.browser.import.adminConfirmDescription":
-    "En Windows, Chrome protege las cookies con el cifrado App-Bound. Solo para esta importación, ZCode solicitará acceso de administrador, iniciará un servicio temporal del sistema y lo eliminará inmediatamente después. Las contraseñas de Chrome nunca se leen ni se importan.",
+    "En Windows, Chrome protege las cookies con el cifrado App-Bound. Solo para esta importación, Codez solicitará acceso de administrador, iniciará un servicio temporal del sistema y lo eliminará inmediatamente después. Las contraseñas de Chrome nunca se leen ni se importan.",
   "settings.browser.import.adminConsent":
     "Confirmo el acceso de administrador solo para esta importación de cookies",
   "settings.browser.import.adminConfirmAction": "Continuar y solicitar acceso",
@@ -4613,7 +4613,7 @@ const esES: Record<string, string> = {
   "settings.mcp.trust.trusted": "Se confía en la declaración actual",
   "settings.mcp.trust.failed":
     "La declaración cambió o la confianza no está disponible. Actualiza e inténtalo de nuevo.",
-  "settings.mcp.description": "Gestiona las configuraciones de servidores MCP que usa ZCode Agent.",
+  "settings.mcp.description": "Gestiona las configuraciones de servidores MCP que usa Codez Agent.",
   "settings.mcp.create.open": "Añadir servidor MCP",
   "settings.mcp.import.open": "Importar servidores MCP de agentes externos",
   "settings.mcp.import.action": "Importar",
@@ -4650,7 +4650,7 @@ const esES: Record<string, string> = {
     "Abre la autorización para terminar de conectar este servidor MCP del plugin.",
   "settings.mcp.oauth.openAuthorization": "Abrir autorización",
   "settings.mcp.statusOnlyUnsupported":
-    "Este ZCode Agent no puede actualizar el estado de OAuth. Actualiza o reinicia ZCode y vuelve a abrir la configuración de MCP para realizar una actualización completa.",
+    "Este Codez Agent no puede actualizar el estado de OAuth. Actualiza o reinicia Codez y vuelve a abrir la configuración de MCP para realizar una actualización completa.",
   "settings.mcp.refreshFailed": "No se pudo actualizar el estado de MCP: {error}",
   "settings.mcp.status.toolCount": "{count} herramientas",
   "settings.mcp.status.connectedReason": "Conectado y disponible.",
@@ -4677,7 +4677,7 @@ const esES: Record<string, string> = {
   "settings.mcp.failure.official_origin_untrusted":
     "La URL del servidor MCP no superó la comprobación de seguridad. Se bloqueó la conexión.",
   "settings.mcp.failure.not_authenticated":
-    "No has iniciado sesión. Inicia sesión en ZCode para usar este servidor MCP.",
+    "No has iniciado sesión. Inicia sesión en Codez para usar este servidor MCP.",
   "settings.mcp.failure.coding_plan_required":
     "Esta cuenta no tiene un Coding Plan. Compra o configura un Coding Plan para usar este servidor MCP.",
   "settings.mcp.failure.server_not_found":
@@ -4696,7 +4696,7 @@ const esES: Record<string, string> = {
   "settings.mcp.failureAdvice.config_invalid":
     "Revisa el comando, los argumentos, la dirección del servidor y las variables de entorno de MCP. Corrige la configuración y luego actualiza el estado.",
   "settings.mcp.failureAdvice.runtime_unavailable":
-    "En el dispositivo que ejecuta este MCP, instala o configura el entorno de ejecución necesario y asegúrate de que ZCode pueda encontrar el comando de inicio.",
+    "En el dispositivo que ejecuta este MCP, instala o configura el entorno de ejecución necesario y asegúrate de que Codez pueda encontrar el comando de inicio.",
   "settings.mcp.failureAdvice.process_start_failed":
     "En el dispositivo que ejecuta este MCP, revisa el comando de inicio, el directorio de trabajo, las rutas de los scripts y los permisos de ejecución. Instala las dependencias de Python desde el archivo de requisitos del plugin (como requirements.txt) con el intérprete o el entorno virtual de ese comando. Para los MCP de Node, revisa Node.js y las dependencias de paquetes. Actualiza el estado después de corregir el entorno.",
   "settings.mcp.failureAdvice.network_unreachable":
@@ -4710,11 +4710,11 @@ const esES: Record<string, string> = {
   "settings.mcp.failureAdvice.unexpected_disconnect":
     "Revisa el error que aparece abajo y los registros del servidor. Comprueba si el proceso terminó, si falta una dependencia o si se interrumpió la conexión; luego actualiza el estado.",
   "settings.mcp.failureAdvice.oauth_authorization_failed":
-    "Vuelve a abrir el enlace de autorización de este servidor MCP. Completa la autorización en el navegador, vuelve a ZCode y actualiza el estado.",
+    "Vuelve a abrir el enlace de autorización de este servidor MCP. Completa la autorización en el navegador, vuelve a Codez y actualiza el estado.",
   "settings.mcp.failureAdvice.official_origin_untrusted":
     "Comprueba que el plugin y la dirección del servidor procedan de una configuración de confianza. No desactives las comprobaciones de seguridad ni introduzcas credenciales de inicio de sesión en una dirección desconocida.",
   "settings.mcp.failureAdvice.not_authenticated":
-    "Inicia sesión en ZCode y luego actualiza el estado de MCP. Si la cuenta sigue apareciendo con la sesión iniciada, vuelve a iniciar sesión e inténtalo de nuevo.",
+    "Inicia sesión en Codez y luego actualiza el estado de MCP. Si la cuenta sigue apareciendo con la sesión iniciada, vuelve a iniciar sesión e inténtalo de nuevo.",
   "settings.mcp.failureAdvice.coding_plan_required":
     "En la configuración del modelo, revisa el Coding Plan de la cuenta y el equipo o proyecto seleccionado. Actualiza el estado tras confirmar que el acceso está activo.",
   "settings.mcp.failureAdvice.server_not_found":
@@ -4797,7 +4797,7 @@ const esES: Record<string, string> = {
   "settings.mcpServers.import.targetLabel": "Destino de importación",
   "settings.mcpServers.import.target.global": "Importar al ámbito global",
   "settings.mcpServers.import.target.project": "Importar al proyecto",
-  "settings.mcpServers.import.importing": "Importando servidores MCP en ZCode",
+  "settings.mcpServers.import.importing": "Importando servidores MCP en Codez",
   "settings.mcpServers.import.imported": "Importado",
   "settings.mcpServers.import.skipped": "Omitido",
   "settings.mcpServers.import.failed": "Error",
@@ -4941,7 +4941,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.trial.label": "Periodo de prueba",
   "settings.modelProvider.startPlan.highlight.trial.value": "5 días naturales",
   "settings.modelProvider.startPlan.highlight.trial.description":
-    "El tiempo empieza a contar tras iniciar sesión en ZCode 3.x.",
+    "El tiempo empieza a contar tras iniciar sesión en Codez 3.x.",
   "settings.modelProvider.startPlan.highlight.quota.label": "Cuota diaria",
   "settings.modelProvider.startPlan.highlight.quota.value": "3M tokens al día",
   "settings.modelProvider.startPlan.highlight.quota.description":
@@ -4951,7 +4951,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.metering.description":
     "Solo se mide tras usar los modelos insignia GLM de la plataforma.",
   "settings.modelProvider.startPlan.compatibility":
-    "Compatible con BYOK y BYOA. ZCode gestiona automáticamente la URL base, el formato de API y la clave de API.",
+    "Compatible con BYOK y BYOA. Codez gestiona automáticamente la URL base, el formato de API y la clave de API.",
   "settings.modelProvider.codingPlan.title": "{provider} - Coding Plan",
   "settings.modelProvider.codingPlan.webview.title": "Mejorar plan",
   "settings.modelProvider.codingPlan.webview.authInjectFailed":
@@ -5091,7 +5091,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle":
     "Asigna miembros a tu plan de equipo",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "Añádete a ti mismo o a otros miembros en la página de gestión del plan de equipo de BigModel. Una vez asignados, la cuota del equipo estará disponible en ZCode.",
+    "Añádete a ti mismo o a otros miembros en la página de gestión del plan de equipo de BigModel. Una vez asignados, la cuota del equipo estará disponible en Codez.",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "Gestionar plan de equipo",
   "settings.modelProvider.codingPlan.manage": "Gestionar",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -5495,7 +5495,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.resetForm": "Restablecer formulario",
   "settings.modelProvider.fieldHelp": "Acerca de {field}",
   "settings.modelProvider.help.contextWindow":
-    "La capacidad de contexto que el modelo puede procesar de una vez, en tokens. ZCode la usa para gestionar el contexto.\nNo superes el límite real del modelo.",
+    "La capacidad de contexto que el modelo puede procesar de una vez, en tokens. Codez la usa para gestionar el contexto.\nNo superes el límite real del modelo.",
   "settings.modelProvider.help.maxOutputTokens":
     "El número máximo de tokens que puede generar una sola solicitud al modelo.\nNo superes el límite real del modelo.",
   "settings.modelProvider.help.inputModalities":
@@ -5511,7 +5511,7 @@ const esES: Record<string, string> = {
   "settings.modelProvider.help.advanced":
     "**Esquema de herramientas MFJS**: activa la compatibilidad con Moonshot Flavored JSON Schema, que suele usar la API del modelo Kimi de Moonshot. Actívalo solo cuando la API del modelo requiera este formato.",
   "settings.modelProvider.help.followRecommendedConfig":
-    "Busca la configuración recomendada según el ID del modelo, la URL base y el formato de API. ZCode actualiza continuamente las recomendaciones y las sincroniza contigo automáticamente.\nSi cambias un ajuste manualmente, ese ajuste pasa a gestionarse de forma manual y deja de seguir las actualizaciones recomendadas; los demás ajustes siguen gestionados por la configuración inteligente.",
+    "Busca la configuración recomendada según el ID del modelo, la URL base y el formato de API. Codez actualiza continuamente las recomendaciones y las sincroniza contigo automáticamente.\nSi cambias un ajuste manualmente, ese ajuste pasa a gestionarse de forma manual y deja de seguir las actualizaciones recomendadas; los demás ajustes siguen gestionados por la configuración inteligente.",
   "settings.modelProvider.modelDefaultsLoaded":
     "Se encontró una configuración inteligente para este modelo",
   "settings.modelProvider.modelConfigIncomplete": "La configuración del modelo está incompleta",
@@ -5594,7 +5594,7 @@ const esES: Record<string, string> = {
   "settings.usage.sourceProvider": "Fuente: {provider}",
   "settings.usage.billingBanner.title": "Coding Plan de {provider}",
   "settings.usage.billingBanner.description":
-    "Conecta tu cuenta de {provider} para consultar los derechos de tu Coding Plan y sigue programando en ZCode tras comprarlo o configurarlo.",
+    "Conecta tu cuenta de {provider} para consultar los derechos de tu Coding Plan y sigue programando en Codez tras comprarlo o configurarlo.",
   "settings.usage.billingBanner.compactDescription":
     "Conecta tu cuenta de {provider} para sincronizar el uso.",
   "settings.usage.billingBanner.buy": "Comprar Coding Plan",
@@ -5661,7 +5661,7 @@ const esES: Record<string, string> = {
   "settings.usage.entitlementFiveHourUsage": "Restante en 5 horas",
   "settings.usage.entitlementWeeklyUsage": "Restante semanal",
   "settings.usage.entitlementMonthlyMcpUsage": "Llamadas a herramientas",
-  "settings.usage.entitlementServerMcpUsage": "ZCode MCP",
+  "settings.usage.entitlementServerMcpUsage": "Codez MCP",
   "settings.usage.entitlementResetAt": "Se restablece {time}",
   "settings.usage.entitlementUsageDetails": "Detalle de uso de herramientas",
   "settings.usage.entitlementPromptCap": "Bolsa de prompts de 5 horas",
@@ -5719,10 +5719,10 @@ const esES: Record<string, string> = {
   "sidebar.usage.plan.fiveHour": "5 horas",
   "sidebar.usage.plan.weekly": "Semanal",
   "sidebar.usage.plan.toolCalls": "Llamadas a herramientas",
-  "sidebar.usage.plan.mcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcpDescription":
-    "Cuota diaria total de los MCP de plugins integrados en ZCode",
+  "sidebar.usage.plan.mcp": "Codez MCP",
+  "sidebar.usage.plan.codezMcp": "Codez MCP",
+  "sidebar.usage.plan.codezMcpDescription":
+    "Cuota diaria total de los MCP de plugins integrados en Codez",
   "chat.planUsage.title": "Uso del plan",
   "chat.planUsage.titleWithPlan": "Uso del plan {plan}",
   "chat.planUsage.providerFallback": "Proveedor actual",
@@ -5911,7 +5911,7 @@ const esES: Record<string, string> = {
   "settings.skills.delete.title": "Eliminar habilidad",
   "settings.skills.delete.description":
     "¿Eliminar «{name}»? Se borrará la carpeta de la habilidad del disco y no se podrá deshacer.",
-  "settings.skills.agent.glm": "ZCode Agent",
+  "settings.skills.agent.glm": "Codez Agent",
   "settings.skills.agent.unknown": "Origen desconocido",
   "settings.skills.create.open": "Nueva habilidad",
   "settings.skills.create.taskCreateFailed":
@@ -5952,10 +5952,10 @@ const esES: Record<string, string> = {
   "settings.skills.import.mode.copy": "Copiar",
   "settings.skills.import.mode.symlink": "Enlace simbólico",
   "settings.skills.import.mode.copy.description":
-    "Copia el directorio completo de la habilidad en ZCode. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
+    "Copia el directorio completo de la habilidad en Codez. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
   "settings.skills.import.mode.symlink.description":
-    "Crea un enlace de directorio a la habilidad del agente externo. ZCode seguirá los cambios posteriores en el origen, pero la habilidad depende de que esa ruta de origen siga disponible.",
-  "settings.skills.import.importing": "Importando habilidades en ZCode",
+    "Crea un enlace de directorio a la habilidad del agente externo. Codez seguirá los cambios posteriores en el origen, pero la habilidad depende de que esa ruta de origen siga disponible.",
+  "settings.skills.import.importing": "Importando habilidades en Codez",
   "settings.skills.import.imported": "Importadas",
   "settings.skills.import.skipped": "Omitidas",
   "settings.skills.import.failed": "Fallidas",
@@ -6008,7 +6008,7 @@ const esES: Record<string, string> = {
   "settings.skills.diagnostics.code.skill_not_found": "Habilidad no encontrada",
   "settings.subagents.title": "Subagentes",
   "settings.subagents.description":
-    "Administra los archivos Markdown de subagentes de usuario que utiliza ZCode Agent.",
+    "Administra los archivos Markdown de subagentes de usuario que utiliza Codez Agent.",
   "settings.subagents.workspaceScopeUnsupported":
     "No se admite crear ni editar a nivel de espacio de trabajo",
   "settings.subagents.searchPlaceholder": "Buscar subagentes...",
@@ -6200,12 +6200,12 @@ const esES: Record<string, string> = {
   "settings.plugins.store.viewMoreFew": "Ver {names}",
   "settings.plugins.store.showLess": "Mostrar menos",
   "settings.plugins.store.install": "Instalar",
-  "settings.plugins.store.extension.requiresUpdate": "Requiere una versión más reciente de ZCode",
+  "settings.plugins.store.extension.requiresUpdate": "Requiere una versión más reciente de Codez",
   "settings.plugins.store.extension.incompatibleHint":
-    "Este plugin necesita una versión más reciente de ZCode. Actualiza ZCode y luego instálalo.",
+    "Este plugin necesita una versión más reciente de Codez. Actualiza Codez y luego instálalo.",
   "settings.plugins.store.extension.title": "Incluye código residente",
   "settings.plugins.store.extension.description":
-    "Cuando está activado, el código de extensión del plugin se ejecuta de forma continua dentro de ZCode.",
+    "Cuando está activado, el código de extensión del plugin se ejecuta de forma continua dentro de Codez.",
   "settings.plugins.store.extension.grantsTitle": "Permisos solicitados",
   "settings.plugins.store.extension.noGrants": "No solicita permisos",
   "settings.plugins.store.extension.consentNote":
@@ -6419,10 +6419,10 @@ const esES: Record<string, string> = {
   "settings.plugins.import.mode.copy": "Copiar",
   "settings.plugins.import.mode.symlink": "Enlace simbólico",
   "settings.plugins.import.mode.copy.description":
-    "Copia el directorio completo del plugin en ZCode y lo registra en plugins.dirs. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
+    "Copia el directorio completo del plugin en Codez y lo registra en plugins.dirs. Los cambios posteriores en el directorio del agente externo no se sincronizarán automáticamente.",
   "settings.plugins.import.mode.symlink.description":
-    "Crea un enlace de directorio al plugin del agente externo y lo registra en plugins.dirs. ZCode seguirá los cambios posteriores del origen, pero el plugin depende de que esa ruta de origen siga disponible.",
-  "settings.plugins.import.importing": "Importando plugins en ZCode",
+    "Crea un enlace de directorio al plugin del agente externo y lo registra en plugins.dirs. Codez seguirá los cambios posteriores del origen, pero el plugin depende de que esa ruta de origen siga disponible.",
+  "settings.plugins.import.importing": "Importando plugins en Codez",
   "settings.plugins.import.imported": "Importados",
   "settings.plugins.import.skipped": "Omitidos",
   "settings.plugins.import.failed": "Fallidos",
@@ -6431,9 +6431,9 @@ const esES: Record<string, string> = {
   "settings.plugins.import.finish": "Listo",
   "settings.commands.title": "Comandos",
   "settings.commands.description":
-    "Administra los archivos de comandos .md de ZCode Agent. Los comandos se pueden invocar con /command-name en el chat.",
+    "Administra los archivos de comandos .md de Codez Agent. Los comandos se pueden invocar con /command-name en el chat.",
   "settings.commands.sourceFilterLabel": "Filtro de origen",
-  "settings.commands.source.zcodeAgent": "ZCode Agent",
+  "settings.commands.source.codezAgent": "Codez Agent",
   "settings.commands.add": "Nuevo",
   "settings.commands.addNew": "Nuevo comando",
   "settings.commands.addDescription":
@@ -6494,10 +6494,10 @@ const esES: Record<string, string> = {
   "settings.commands.import.mode.copy": "Copiar",
   "settings.commands.import.mode.symlink": "Enlace simbólico",
   "settings.commands.import.mode.copy.description":
-    "Copia el archivo del comando en ZCode. Los cambios posteriores en el archivo del agente externo no se sincronizarán automáticamente.",
+    "Copia el archivo del comando en Codez. Los cambios posteriores en el archivo del agente externo no se sincronizarán automáticamente.",
   "settings.commands.import.mode.symlink.description":
-    "Crea un enlace al archivo del comando del agente externo. ZCode seguirá los cambios posteriores del origen, pero el comando depende de que la ruta de origen siga disponible.",
-  "settings.commands.import.importing": "Importando comandos en ZCode",
+    "Crea un enlace al archivo del comando del agente externo. Codez seguirá los cambios posteriores del origen, pero el comando depende de que la ruta de origen siga disponible.",
+  "settings.commands.import.importing": "Importando comandos en Codez",
   "settings.commands.import.imported": "Importado",
   "settings.commands.import.skipped": "Omitido",
   "settings.commands.import.failed": "Error",
@@ -6534,9 +6534,9 @@ const esES: Record<string, string> = {
   "settings.hooks.title": "Hooks",
   "settings.workspaceFileSearch.title": "Ámbito de búsqueda del espacio de trabajo",
   "settings.workspaceFileSearch.description":
-    "Edita las reglas de .zcodeignore (sintaxis de gitignore) que delimitan la búsqueda de archivos del espacio de trabajo. Se aplican en la siguiente búsqueda tras guardar.",
+    "Edita las reglas de .codezignore (sintaxis de gitignore) que delimitan la búsqueda de archivos del espacio de trabajo. Se aplican en la siguiente búsqueda tras guardar.",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore aún no existe: el contenido de abajo es la vista previa inicial (copia de .gitignore + exclusiones predeterminadas); solo se escribe en el espacio de trabajo al guardar.",
+    ".codezignore aún no existe: el contenido de abajo es la vista previa inicial (copia de .gitignore + exclusiones predeterminadas); solo se escribe en el espacio de trabajo al guardar.",
   "settings.workspaceFileSearch.editorLabel":
     "Editor de reglas de exclusión de búsqueda del espacio de trabajo",
   "settings.workspaceFileSearch.save": "Guardar",
@@ -6550,7 +6550,7 @@ const esES: Record<string, string> = {
     "No se pudo aplicar la operación de sección; revisa los registros",
   "settings.workspaceFileSearch.reveal": "Mostrar ubicación del archivo",
   "settings.workspaceFileSearch.revealHint":
-    "Guarda primero; .zcodeignore se encuentra en la raíz del espacio de trabajo",
+    "Guarda primero; .codezignore se encuentra en la raíz del espacio de trabajo",
   "settings.workspaceFileSearch.unsaved": "Cambios sin guardar",
   "settings.workspaceFileSearch.noWorkspace":
     "No hay ningún espacio de trabajo abierto, por lo que no se pueden configurar las reglas de exclusión de búsqueda.",
@@ -6599,7 +6599,7 @@ const esES: Record<string, string> = {
   "settings.hooks.customJson": "JSON de campos personalizados",
   "settings.hooks.customJsonObjectError": "Los campos personalizados deben ser un objeto JSON.",
   "settings.hooks.customJsonParseError": "No se pudo analizar el JSON de campos personalizados.",
-  "settings.plugins.zcodeOnly": "Solo ZCode Agent",
+  "settings.plugins.codezOnly": "Solo Codez Agent",
   "settingsSync.dialog.title": "Importar configuración",
   "settingsSync.dialog.description":
     "Solo se importarán los elementos que falten. La configuración existente se omitirá automáticamente.",
@@ -6608,8 +6608,8 @@ const esES: Record<string, string> = {
   "settingsSync.action.rescanning": "Buscando...",
   "settingsSync.action.importSelected": "Importar selección",
   "settingsSync.action.importing": "Importando...",
-  "settingsSync.action.finish": "Empezar a usar ZCode",
-  "settingsSync.agent.zcode": "ZCode Agent",
+  "settingsSync.action.finish": "Empezar a usar Codez",
+  "settingsSync.agent.codez": "Codez Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6659,7 +6659,7 @@ const esES: Record<string, string> = {
   "settingsSync.discovery.description":
     "La configuración importable de agentes ya no se busca automáticamente.",
   "settingsSync.discovery.helper":
-    "Solo se importarán los elementos que falten y no se sobrescribirá tu configuración actual de ZCode.",
+    "Solo se importarán los elementos que falten y no se sobrescribirá tu configuración actual de Codez.",
   "settingsSync.discovery.agentCount": "Agentes encontrados: {count}",
   "settingsSync.discovery.categoryCount": "Categorías encontradas: {count}",
   "settingsSync.discovery.error": "Error en el análisis: {error}",
@@ -6686,7 +6686,7 @@ const esES: Record<string, string> = {
   "onboarding.stepDescription.agentSettings":
     "Elige de qué agentes quieres importar los proveedores.",
   "onboarding.stepDescription.migration":
-    "Inicia la migración y espera mientras ZCode importa tu selección.",
+    "Inicia la migración y espera mientras Codez importa tu selección.",
   "onboarding.sessions.empty":
     "Aún no hay espacios de trabajo. Analiza el historial local y luego elige los espacios de trabajo que quieres migrar.",
   "onboarding.sessions.count": "{count} sesiones",
@@ -6708,7 +6708,7 @@ const esES: Record<string, string> = {
     "No se pudo comprobar el estado de migración de AGENTS.md: {error}",
   "onboarding.agentsFile.confirmTitle": "¿Sobrescribir el AGENTS.md predeterminado?",
   "onboarding.agentsFile.confirmDescription":
-    "ZCode copiará {source} a {target}.\nSi el archivo de destino ya existe, se sobrescribirá la configuración de AGENTS predeterminada de ZCode.",
+    "Codez copiará {source} a {target}.\nSi el archivo de destino ya existe, se sobrescribirá la configuración de AGENTS predeterminada de Codez.",
   "onboarding.agentsFile.confirmAction": "Sobrescribir y migrar",
   "onboarding.finish.summary.label.imported": "Importados",
   "onboarding.finish.summary.label.skipped": "Omitidos",
@@ -6799,8 +6799,8 @@ const esES: Record<string, string> = {
   "chat.emptyResult.description":
     "Esta tarea finalizó sin contenido en el chat. Puede que se detuviera antes de que el modelo generara una respuesta.",
   "chat.placeholder.newTask":
-    "Pregunta lo que quieras a ZCode, usa @ para añadir contexto y / para comandos o capacidades",
-  "chat.placeholder.newTaskMobile": "Pregunta lo que quieras a ZCode…",
+    "Pregunta lo que quieras a Codez, usa @ para añadir contexto y / para comandos o capacidades",
+  "chat.placeholder.newTaskMobile": "Pregunta lo que quieras a Codez…",
   "chat.placeholder.followUpAsk": "Pide cambios adicionales",
   "chat.placeholder.followUpQueue": "Sigue escribiendo para poner en cola cambios adicionales",
   "chat.placeholder.loading": "Inicializando tarea...",
@@ -7105,7 +7105,7 @@ const esES: Record<string, string> = {
   "chat.compact.duplicateBlocked": "Ya hay una compresión en ejecución o en cola.",
   "chat.modelSwitch.contextWindowGuard.title": "Comprime el contexto antes de cambiar de modelo",
   "chat.modelSwitch.contextWindowGuard.description":
-    "Esta conversación ha usado {used} tokens, lo que supera el contexto disponible de {modelName}, que es de {target} tokens tras reservar la salida máxima.\nPrimero comprime la conversación actual con el modelo actual. Si el contexto comprimido cabe, ZCode continuará con el cambio de modelo.",
+    "Esta conversación ha usado {used} tokens, lo que supera el contexto disponible de {modelName}, que es de {target} tokens tras reservar la salida máxima.\nPrimero comprime la conversación actual con el modelo actual. Si el contexto comprimido cabe, Codez continuará con el cambio de modelo.",
   "chat.modelSwitch.contextWindowGuard.compress": "Comprimir",
   "chat.modelSwitch.contextWindowGuard.runningBlocked":
     "Esta conversación ha usado más contexto del disponible en el modelo de destino tras reservar la salida máxima. Hay que comprimir la conversación antes de cambiar de modelo, pero la tarea actual sigue en ejecución y no se puede comprimir el contexto ahora. Espera a que termine la tarea y vuelve a cambiar de modelo.",
@@ -7117,11 +7117,11 @@ const esES: Record<string, string> = {
     "Computer Use está inactivo: se iniciará automáticamente la primera vez que lo uses",
   "chat.toolbar.computerUse.tooltip.starting": "Activando el plugin de Computer Use…",
   "chat.toolbar.computerUse.tooltip.ready":
-    "Computer Use está listo: describe lo que quieres que haga ZCode",
+    "Computer Use está listo: describe lo que quieres que haga Codez",
   "chat.toolbar.computerUse.tooltip.permissionRequired":
     "Faltan permisos de macOS: haz clic para concederlos",
   "chat.toolbar.computerUse.tooltip.error":
-    "No se pudo activar Computer Use. Reinicia la app ZCode y vuelve a intentarlo, o pide a ZCode que revise los registros",
+    "No se pudo activar Computer Use. Reinicia la app Codez y vuelve a intentarlo, o pide a Codez que revise los registros",
   "chat.toolbar.computerUse.tooltip.sessionBusy":
     "Hay una conversación en curso. No se puede activar o desactivar Computer Use ahora; inténtalo de nuevo cuando termine.",
   "chat.toolbar.mode.description":
@@ -7501,7 +7501,7 @@ const esES: Record<string, string> = {
     "No se pudo conectar con el agente local; los flujos de trabajo globales no están disponibles.",
   "workflows.hub.empty.title": "Aún no hay flujos de trabajo guardados en tus proyectos abiertos",
   "workflows.hub.empty.hint":
-    "Diseña un flujo de trabajo con ZCode en el chat y, cuando funcione, pídele que lo guarde en un proyecto. Los proyectos que no están abiertos no aparecen aquí.",
+    "Diseña un flujo de trabajo con Codez en el chat y, cuando funcione, pídele que lo guarde en un proyecto. Los proyectos que no están abiertos no aparecen aquí.",
   "workflows.hub.noWorkspace": "Abre un espacio de trabajo para ver sus flujos de trabajo.",
   "workflows.hub.loadError": "No se pudieron leer los flujos de trabajo: {error}",
   "workflows.hub.invalid": "No se pudieron leer {count} archivos",
@@ -7566,7 +7566,7 @@ const esES: Record<string, string> = {
   "workflows.hub.detail.description": "Descripción",
   "workflows.hub.detail.whenToUse": "Cuándo usarlo",
   "workflows.hub.detail.whenToUse.help":
-    "Una pista de enrutamiento para ZCode: cuándo este flujo de trabajo es la opción adecuada.",
+    "Una pista de enrutamiento para Codez: cuándo este flujo de trabajo es la opción adecuada.",
   "workflows.hub.detail.args": "Argumentos",
   "workflows.hub.detail.args.name": "Nombre",
   "workflows.hub.detail.args.type": "Tipo",
@@ -7588,7 +7588,7 @@ const esES: Record<string, string> = {
   "workflows.hub.detail.meta.descriptionRequired": "La descripción es obligatoria",
   "workflows.hub.detail.script": "Script",
   "workflows.hub.detail.script.note":
-    "El script es de solo lectura. Para cambiarlo, revísalo con ZCode en el chat y guarda una nueva versión.",
+    "El script es de solo lectura. Para cambiarlo, revísalo con Codez en el chat y guarda una nueva versión.",
   "workflows.hub.detail.script.copy": "Copiar script",
   "workflows.hub.detail.loadError": "No se pudo leer este flujo de trabajo: {reason}",
   "workflows.hub.detail.notFound": "Este flujo de trabajo ya no está en el proyecto.",
@@ -7779,10 +7779,10 @@ const esES: Record<string, string> = {
   "chat.toolCall.workflow.saveRun.announce.project": "Guardado en el proyecto",
   "chat.toolCall.workflow.saveRun.announce.global": "Guardado como flujo de trabajo global",
   "chat.toolCall.workflow.saveRun.title": "Guardar flujo de trabajo",
-  "chat.toolCall.workflow.saveRun.lead": "Deja que ZCode lo refine y lo guarde",
+  "chat.toolCall.workflow.saveRun.lead": "Deja que Codez lo refine y lo guarde",
   "chat.toolCall.workflow.saveRun.lead.hint":
-    "ZCode extrae un flujo de trabajo reutilizable y luego te pide que lo confirmes.",
-  "chat.toolCall.workflow.saveRun.lead.sending": "Enviado a ZCode…",
+    "Codez extrae un flujo de trabajo reutilizable y luego te pide que lo confirmes.",
+  "chat.toolCall.workflow.saveRun.lead.sending": "Enviado a Codez…",
   "chat.toolCall.workflow.saveRun.lead.unsupported": "Este agente no puede guardar directamente.",
   "chat.toolCall.workflow.saveRun.or": "o guárdalo tal cual",
   "chat.toolCall.workflow.saveRun.name": "Nombre",
@@ -8166,11 +8166,11 @@ const esES: Record<string, string> = {
   "chat.slash.subagents.title": "Agentes",
   "chat.slash.subagents.empty": "No hay agentes que coincidan",
   "chat.slash.emptyUnavailable":
-    "No se ha publicado ningún comando de barra para la sesión actual de ZCode Agent",
+    "No se ha publicado ningún comando de barra para la sesión actual de Codez Agent",
   "chat.slash.emptyResults": "No hay comandos de barra que coincidan",
   "chat.error.connectionLost": "Se perdió la conexión con el agente",
   "chat.error.runtimeRecycledReconnectFailed":
-    "El entorno de ejecución del agente de ZCode se liberó y no se pudo volver a conectar",
+    "El entorno de ejecución del agente de Codez se liberó y no se pudo volver a conectar",
   "chat.error.processExited": "El proceso del agente se cerró inesperadamente",
   "chat.error.dismiss": "Descartar error",
   "chat.error.retry": "Reintentar",
@@ -8212,9 +8212,9 @@ const esES: Record<string, string> = {
   "chat.quota.startPlan.concurrentLimit.switchModel":
     "Se alcanzó el límite de solicitudes simultáneas del modelo actual. Cambia de modelo para continuar con la tarea actual.",
   "chat.quota.mcp.quotaExhausted":
-    "ZCode MCP «{server}» agotó la cuota de hoy. Se restablecerá mañana.",
+    "Codez MCP «{server}» agotó la cuota de hoy. Se restablecerá mañana.",
   "chat.quota.mcp.codingPlanRequired":
-    "No tienes cuota de ZCode MCP «{server}». Inicia sesión o consigue un Coding Plan para usarlo.",
+    "No tienes cuota de Codez MCP «{server}». Inicia sesión o consigue un Coding Plan para usarlo.",
   "chat.quota.providerLimited":
     "Se alcanzó el límite de cuota o del plan de la cuenta actual. Mejora o ajusta el plan para continuar.",
   "chat.quota.action.upgrade": "Mejorar",
@@ -8411,53 +8411,53 @@ const esES: Record<string, string> = {
   "planTool.panel.syncing": "Sincronizando plan…",
   "planTool.guidance.enterMode": "Has entrado en modo Plan",
   "chat.permission.switchMode.placeholder": "Plan de implementación",
-  "zcode.unavailable": "Agente de IA no disponible",
-  "zcode.initFailed": "No se pudo iniciar el agente de IA",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST":
+  "codez.unavailable": "Agente de IA no disponible",
+  "codez.initFailed": "No se pudo iniciar el agente de IA",
+  "codez.error.TASK_OWNED_BY_OTHER_HOST":
     "Esta tarea ya se está ejecutando en otra vista conectada.",
-  "zcode.error.STALE_TASK_OWNER_COMMAND":
+  "codez.error.STALE_TASK_OWNER_COMMAND":
     "Esta acción pertenece a una ejecución anterior y se ignoró.",
-  "zcode.error.NO_ACTIVE_TASK_OWNER":
+  "codez.error.NO_ACTIVE_TASK_OWNER":
     "No hay ningún propietario de tarea activo disponible para esta acción.",
-  "zcode.error.OWNER_COMMAND_FAILED": "El propietario de la tarea no pudo completar esta acción.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  "codez.error.OWNER_COMMAND_FAILED": "El propietario de la tarea no pudo completar esta acción.",
+  "codez.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "Los archivos adjuntos actuales son demasiado grandes para una sola solicitud. Quita o comprime algunos adjuntos e inténtalo de nuevo.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "codez.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "Las imágenes adjuntas actuales son demasiado grandes. Quita o comprime algunas imágenes e inténtalo de nuevo.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "codez.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "Los vídeos adjuntos actuales son demasiado grandes. Quita o comprime algunos vídeos e inténtalo de nuevo.",
-  "zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE":
+  "codez.error.CODEZ_RUNTIME_MODEL_UNAVAILABLE":
     "El modelo actual ya no está disponible. Selecciona un modelo disponible de la lista actual para continuar.",
-  "zcode.error.ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "codez.error.CODEZ_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "El modelo actual no está disponible. Comprueba si la cuenta actual se ha añadido a la lista de miembros del proyecto.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "codez.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code no reconoce {command}. Comprueba el nombre del comando o cambia a un agente o habilidad que lo admita e inténtalo de nuevo.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "codez.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code no reconoce {command} (argumentos: {args}). Comprueba el nombre del comando o cambia a un agente o habilidad que lo admita e inténtalo de nuevo.",
-  "zcode.error.providerBusiness.1006": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
-  "zcode.error.providerBusiness.1005":
+  "codez.error.providerBusiness.1006": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+  "codez.error.providerBusiness.1005":
     "Se agotó la cuota del plan gratuito de hoy. Cambia a una suscripción Coding Plan o a otro modelo, o espera a que se restablezca la cuota.",
-  "zcode.error.providerBusiness.3006":
+  "codez.error.providerBusiness.3006":
     "El modelo actual no está incluido en este plan. Cambia a un modelo permitido e inténtalo de nuevo.",
-  "zcode.error.providerBusiness.3002":
+  "codez.error.providerBusiness.3002":
     "Estás enviando solicitudes demasiado rápido. Inténtalo de nuevo más tarde.",
-  "zcode.error.providerBusiness.3001":
+  "codez.error.providerBusiness.3001":
     "Los parámetros de la solicitud no son válidos. Revisa los datos introducidos e inténtalo de nuevo.",
-  "zcode.error.providerBusiness.3008":
+  "codez.error.providerBusiness.3008":
     "El sistema está ocupado. Cambia de modelo, cambia a una suscripción Coding Plan o inténtalo de nuevo más tarde.",
-  "zcode.error.providerBusiness.3009":
+  "codez.error.providerBusiness.3009":
     "El sistema está ocupado. Cambia de modelo, cambia a una suscripción Coding Plan o inténtalo de nuevo más tarde.",
-  "zcode.error.providerBusiness.3010":
+  "codez.error.providerBusiness.3010":
     "El sistema está ocupado. Cambia de modelo, cambia a una suscripción Coding Plan o inténtalo de nuevo más tarde.",
-  "zcode.error.providerBusiness.3102":
+  "codez.error.providerBusiness.3102":
     "Tu dispositivo estaba sin conexión cuando esta tarea llegó al principio de la cola. Se ha devuelto la cuota. Mantén tu dispositivo conectado y crea una nueva tarea en horario de baja demanda.",
-  "zcode.error.providerBusiness.3106":
+  "codez.error.providerBusiness.3106":
     "Esta ejecución superó el tiempo máximo por ejecución. Crea una nueva tarea en horario de baja demanda para continuar.",
-  "zcode.error.offPeakTicketExpired":
+  "codez.error.offPeakTicketExpired":
     "Esta tarea en horario de baja demanda ya no puede continuar. Crea una nueva tarea en horario de baja demanda.",
-  "zcode.error.providerBusiness.2007":
+  "codez.error.providerBusiness.2007":
     "El servicio de origen no está disponible temporalmente. Inténtalo de nuevo más tarde.",
-  "zcode.error.providerBusiness.429":
+  "codez.error.providerBusiness.429":
     "Estás enviando solicitudes demasiado rápido. Inténtalo de nuevo más tarde.",
   "debugInfo.taskId": "ID de tarea",
   "debugInfo.traceId": "ID de traza",
@@ -8485,7 +8485,7 @@ const esES: Record<string, string> = {
   "resourceManager.network.empty": "Esperando nuevas solicitudes de red…",
   "resourceManager.network.noMatches": "No hay solicitudes coincidentes",
   "resourceManager.storage": "Almacenamiento",
-  "resourceManager.appUsage": "ZCode",
+  "resourceManager.appUsage": "Codez",
   "resourceManager.systemUsage": "Sistema",
   "resourceManager.category.base": "Servicios base",
   "resourceManager.category.task": "Procesos de tareas",
@@ -8731,7 +8731,7 @@ const esES: Record<string, string> = {
   "feedback.submit.template.section.errorSummaryLine": "Resumen del error: {message}",
   "feedback.submit.template.section.errorDetail": "Detalles del error",
   "feedback.submit.template.section.errorTraceId": "TraceID: {traceId}",
-  "feedback.submit.template.section.copyErrorHeading": "Información del error de ZCode",
+  "feedback.submit.template.section.copyErrorHeading": "Información del error de Codez",
   "feedback.submit.template.section.notProvided": "No proporcionado",
   "feedback.submit.template.section.remoteLogEmpty": "No se capturaron registros de conexión",
   "feedback.submit.template.section.taskFeedbackTitle": "Comentarios sobre la tarea: {title}",
@@ -8896,7 +8896,7 @@ const esES: Record<string, string> = {
   "automations.statusFilter.completed": "Completadas",
   "automations.statusFilter.failed": "Fallidas",
   "automations.statusFilter.empty": "Ninguna tarea coincide con este filtro",
-  "offPeak.keepAwakeBanner": "Mantén tu equipo activo mientras ZCode ejecuta un chat.",
+  "offPeak.keepAwakeBanner": "Mantén tu equipo activo mientras Codez ejecuta un chat.",
   "offPeak.sectionTitle": "Tareas en tiempo inactivo",
   "offPeak.createButton": "Crear tarea en tiempo inactivo",
   "offPeak.templates.sectionTitle": "Plantilla de tarea en tiempo inactivo",
@@ -8957,7 +8957,7 @@ const esES: Record<string, string> = {
   "offPeak.form.titlePlaceholder": "p. ej., Refactorización nocturna",
   "offPeak.form.instructionsLabel": "Instrucciones",
   "offPeak.form.instructionsPlaceholder":
-    "Describe una tarea que ZCode pueda realizar en segundo plano, incluido el resultado esperado y cualquier restricción…",
+    "Describe una tarea que Codez pueda realizar en segundo plano, incluido el resultado esperado y cualquier restricción…",
   "offPeak.form.permissionWarning":
     "Las ejecuciones en tiempo inactivo son desatendidas. Las acciones que requieran confirmación pausarán la tarea hasta que respondas.",
   "offPeak.form.modelLabel": "Modelo",
@@ -9157,9 +9157,9 @@ const esES: Record<string, string> = {
   "automations.runs.prevPage": "Anterior",
   "automations.runs.nextPage": "Siguiente",
   "chat.cuaReadiness.toolsNotLoaded":
-    "ZCode Computer Use aún se está preparando: sus herramientas todavía no se han cargado ({count} cargadas). Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
+    "Codez Computer Use aún se está preparando: sus herramientas todavía no se han cargado ({count} cargadas). Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
   "chat.cuaReadiness.toolsPreparing":
-    "ZCode Computer Use aún se está preparando: sus herramientas todavía no se han cargado. Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
+    "Codez Computer Use aún se está preparando: sus herramientas todavía no se han cargado. Concede los permisos de abajo; las herramientas aparecerán cuando el proceso auxiliar esté listo.",
   "chat.toolCall.cua.requestAccess": "Comprobar el acceso de Computer Use",
   "chat.toolCall.cua.appName": "Computer Use",
   "chat.toolCall.cua.listApps": "Listar aplicaciones en ejecución",
@@ -9282,9 +9282,9 @@ const esES: Record<string, string> = {
   "cuaPermission.modal.restartButton": "Reiniciar Helper",
   "cuaPermission.modal.restarting": "Reiniciando Helper…",
   "cuaPermission.modal.restartFailed": "No se pudo reiniciar Helper: {error}",
-  "cuaPermission.modal.relaunchAppButton": "Reiniciar ZCode",
+  "cuaPermission.modal.relaunchAppButton": "Reiniciar Codez",
   "cuaPermission.modal.relaunchAppHint":
-    "¿Sigue sin funcionar tras reiniciar Helper? Reinicia ZCode para recargar por completo el proceso de Helper.",
+    "¿Sigue sin funcionar tras reiniciar Helper? Reinicia Codez para recargar por completo el proceso de Helper.",
   "cuaPermission.status.granted": "Concedido",
   "cuaPermission.status.missing": "No concedido",
   "cuaPermission.status.unknown": "Desconocido",
@@ -9298,7 +9298,7 @@ const esES: Record<string, string> = {
   "cuaPermission.tools.agentUpdateRequired":
     "El agente conectado es demasiado antiguo para una comprobación segura de disponibilidad. Actualízalo o reinícialo y vuelve a comprobarlo.",
   "cuaPermission.tools.untrustedRuntime":
-    "Se encontraron herramientas de Computer Use, pero no proceden del plugin verificado de ZCode. Revisa la instalación del plugin y vuelve a comprobarlo.",
+    "Se encontraron herramientas de Computer Use, pero no proceden del plugin verificado de Codez. Revisa la instalación del plugin y vuelve a comprobarlo.",
   "cuaPermission.perm.accessibility": "Accesibilidad",
   "cuaPermission.perm.accessibility.purpose": "Leer/controlar elementos de la UI + simular entrada",
   "cuaPermission.perm.screenRecording": "Grabación de pantalla",
@@ -9309,7 +9309,7 @@ const esES: Record<string, string> = {
     "Actualiza macOS antes de usarlo. La configuración de permisos no se puede completar en versiones anteriores.",
   "cuaPermission.ready": "Permisos listos",
   "cuaPermission.ready.sessionValidationHint":
-    "ZCode verificará las herramientas de Computer Use con la sesión exacta cuando se inicie tu primera sesión.",
+    "Codez verificará las herramientas de Computer Use con la sesión exacta cuando se inicie tu primera sesión.",
   "settings.computerUse.title": "Computer Use",
   "settings.computerUse.toggleLabel": "Activar Computer Use",
   "settings.computerUse.toggleDescription":
@@ -9363,13 +9363,13 @@ const esES: Record<string, string> = {
   "globalNotice.highspeed.textCopyFailed":
     "No se pudo copiar el texto para compartir. Inténtalo de nuevo.",
   "globalNotice.highspeed.copyImage": "Copiar imagen",
-  "globalNotice.highspeed.badge": "Ventajas exclusivas de ZCode y Coding Plan",
+  "globalNotice.highspeed.badge": "Ventajas exclusivas de Codez y Coding Plan",
   "globalNotice.highspeed.standardTaskSpeed": "Velocidad de generación estándar",
   "globalNotice.highspeed.relativeTaskDuration": "Tiempo de generación relativo",
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "{percent}% menos de espera",
   "globalNotice.highspeed.copySummary":
-    "Usé la tarjeta Highspeed de ZCode y ahorré {duration} s. Pruébala tú también. Descarga ZCode https://zcode.z.ai",
+    "Usé la tarjeta Highspeed de Codez y ahorré {duration} s. Pruébala tú también. Descarga Codez https://zcode.z.ai",
   "globalNotice.highspeed.imageSummary": "{tokens} tokens · {duration} s ahorrados",
   "globalNotice.highspeed.close": "Cerrar la tarjeta para compartir de Highspeed",
   "remoteSync.title": "Sincronización de datos",
@@ -9380,7 +9380,7 @@ const esES: Record<string, string> = {
   "remoteSync.device.status.online": "Conectado",
   "remoteSync.empty.title": "No hay dispositivos conectados",
   "remoteSync.empty.description":
-    "Conecta un dispositivo SSH, WSL o Docker para enviar la configuración de este dispositivo a su directorio ~/.zcode.",
+    "Conecta un dispositivo SSH, WSL o Docker para enviar la configuración de este dispositivo a su directorio ~/.codez.",
   "remoteSync.empty.connect": "Conectar dispositivo remoto",
   "remoteSync.device.neverSynced": "Aún no sincronizado",
   "remoteSync.device.lastSynced.today": "Sincronizado hoy a las {time}",
@@ -9447,7 +9447,7 @@ const esES: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "El elemento remoto está en el directorio de compatibilidad ~/.agents y no se puede sobrescribir",
   "remoteSync.blocked.externalDirectory":
-    "El plugin remoto con el mismo nombre está fuera de ~/.zcode/plugins (por ejemplo, un checkout de desarrollo) y no se puede actualizar",
+    "El plugin remoto con el mismo nombre está fuera de ~/.codez/plugins (por ejemplo, un checkout de desarrollo) y no se puede actualizar",
   "remoteSync.blocked.targetCompatConfig":
     "El dispositivo remoto usa la configuración de compatibilidad ~/.agents; el envío la desactivaría",
   "remoteSync.blocked.sourceRemoved": "El origen se eliminó y no se puede sincronizar",
@@ -9518,12 +9518,12 @@ const esES: Record<string, string> = {
   "voiceInput.action.openSoundSettings": "Abrir configuración de sonido",
   "voiceInput.permission.title": "Se necesita acceso al micrófono",
   "voiceInput.permission.description.mac":
-    "Haz clic en «Solicitar de nuevo» y elige «Permitir» en el cuadro de diálogo del sistema. También puedes activar ZCode en Ajustes del Sistema › Privacidad y seguridad › Micrófono.",
+    "Haz clic en «Solicitar de nuevo» y elige «Permitir» en el cuadro de diálogo del sistema. También puedes activar Codez en Ajustes del Sistema › Privacidad y seguridad › Micrófono.",
   "voiceInput.permission.reauthorize": "Solicitar de nuevo",
-  "voiceInput.permission.restartTitle": "Reiniciar ZCode",
+  "voiceInput.permission.restartTitle": "Reiniciar Codez",
   "voiceInput.permission.restartDescription":
-    "Se restableció el permiso del micrófono. Reinicia ZCode, haz clic en el micrófono y elige «Permitir» en el cuadro de diálogo del sistema.",
-  "voiceInput.permission.relaunch": "Reiniciar ZCode",
+    "Se restableció el permiso del micrófono. Reinicia Codez, haz clic en el micrófono y elige «Permitir» en el cuadro de diálogo del sistema.",
+  "voiceInput.permission.relaunch": "Reiniciar Codez",
   "voiceInput.permission.granted":
     "El acceso al micrófono está activado. Haz clic en el micrófono para iniciar la entrada de voz.",
   "voiceInput.permission.description.windows":

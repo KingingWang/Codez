@@ -11,7 +11,7 @@ import {
   BIGMODEL_PROVIDER_ID,
   ZAI_PROVIDER_ID,
   ZAI_CN_PROVIDER_ID,
-} from "@zcode/shared";
+} from "@codez/shared";
 import {
   TID_LOGIN_REGION_SWITCH,
   TID_LOGIN_USE_API_KEY_BUTTON,
@@ -19,16 +19,16 @@ import {
   TID_OAUTH_COPY_LOGIN_LINK,
   TID_OAUTH_ERROR,
   TID_OAUTH_LOGIN_BUTTON,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { Alert, AlertDescription } from "./components/ui/alert.js";
 import { Button } from "./components/ui/button.js";
-import { ZCodeAboutLogo } from "@/components/ui/ZCodeAboutLogo.js";
+import { CodezAboutLogo } from "@/components/ui/CodezAboutLogo.js";
 import { useOAuth } from "./hooks/useOAuth.js";
 import { usePlatform } from "./hooks/usePlatform.js";
-import { useZCodeIntl } from "./i18n/IntlProvider.js";
+import { useCodezIntl } from "./i18n/IntlProvider.js";
 import { LoginApiKeyForm } from "./login/LoginApiKeyForm.js";
 import { ThemeHeroVisual } from "./openWorkspacePageThemeHero.js";
-import { useZCodeStore } from "./store/StoreProvider.js";
+import { useCodezStore } from "./store/StoreProvider.js";
 import { DesktopOverlayWindowControls } from "@/DesktopOverlayWindowControls.js";
 import { toast } from "@/components/ui/toast.js";
 import { readNavigatorLanguage } from "@/lib/browserEnvironment.js";
@@ -48,7 +48,7 @@ export function CredentialStoreRecovery({
 }: {
   recovery: ReturnType<typeof useCredentialStoreRecovery>;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const [confirming, setConfirming] = useState(false);
   const text = (id: Parameters<typeof intl.formatMessage>[0]["id"]) => intl.formatMessage({ id });
   return (
@@ -142,7 +142,7 @@ export type LoginCompleteReason = "oauth" | "apiKey" | "skip";
 export type SingleLoginRegion = "domestic" | "global";
 
 /**
- * 登录页打开时的默认区域，只看操作系统语言，不看 ZCode 界面语言：简体中文系统（含 zh-SG、zh-MY 这类简体地区）默认国内，
+ * 登录页打开时的默认区域，只看操作系统语言，不看 Codez 界面语言：简体中文系统（含 zh-SG、zh-MY 这类简体地区）默认国内，
  * 其余（含繁体中文：zh-Hant、zh-TW、zh-HK、zh-MO）默认海外。之后只由页面上的区域切换按钮改。
  * 修复：原先按界面语言推算默认区域，日/俄/韩落到国内区，俄语用户只能看到微信和 +86 手机号登录（日表 1203 #5）；
  * 切区域时还会反过来改界面语言。区域和界面语言现在互不影响。
@@ -160,7 +160,7 @@ export function resolveLoginRegionForSystemLanguage(
 }
 
 export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const platform = usePlatform();
   return (
     <main className="relative h-full min-h-dvh overflow-hidden bg-background text-foreground">
@@ -230,7 +230,7 @@ export function shouldCompleteLoginFromExistingUser(params: {
 }
 
 export function LoginPanel({ active, onComplete }: LoginPanelProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const platform = usePlatform();
   const {
     startLogin,
@@ -244,14 +244,14 @@ export function LoginPanel({ active, onComplete }: LoginPanelProps) {
     authorizeUrl,
     refreshProviders,
   } = useOAuth();
-  const user = useZCodeStore((s) => s.user);
-  const oauthError = useZCodeStore((s) => s.oauthError);
-  const setOAuthError = useZCodeStore((s) => s.setOAuthError);
-  const oauthSuccessSeq = useZCodeStore((s) => s.oauthSuccessSeq);
-  const lastOAuthSuccessProvider = useZCodeStore((s) => s.lastOAuthSuccessProvider);
-  const loginEntryRequest = useZCodeStore((s) => s.loginEntryRequest);
-  const clearLoginEntryRequest = useZCodeStore((s) => s.clearLoginEntryRequest);
-  const markLoginEntryAttemptStatus = useZCodeStore((s) => s.markLoginEntryAttemptStatus);
+  const user = useCodezStore((s) => s.user);
+  const oauthError = useCodezStore((s) => s.oauthError);
+  const setOAuthError = useCodezStore((s) => s.setOAuthError);
+  const oauthSuccessSeq = useCodezStore((s) => s.oauthSuccessSeq);
+  const lastOAuthSuccessProvider = useCodezStore((s) => s.lastOAuthSuccessProvider);
+  const loginEntryRequest = useCodezStore((s) => s.loginEntryRequest);
+  const clearLoginEntryRequest = useCodezStore((s) => s.clearLoginEntryRequest);
+  const markLoginEntryAttemptStatus = useCodezStore((s) => s.markLoginEntryAttemptStatus);
   const [loginMode, setLoginMode] = useState<"providers" | "apiKey">("providers");
   // 先用 navigator.language 同步给出初值，再用宿主读到的系统首选语言校正（macOS 上前者可能不准）。
   const [loginRegion, setLoginRegion] = useState<SingleLoginRegion>(() =>
@@ -713,10 +713,10 @@ function LoginPanelLogo() {
     // 登录 logo 壳是固定深色底，边框不能跟随浅色主题 token，否则浅色主题下边框过重。
     <div
       className="relative flex size-16 items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#000000_0%,#151718_100%)] text-[#ffffff] shadow-lg/20 before:pointer-events-none before:absolute before:inset-0 before:rounded-2xl before:border before:border-[rgba(255,255,255,0.1)]"
-      aria-label="ZCode"
+      aria-label="Codez"
       role="img"
     >
-      <ZCodeAboutLogo className="h-auto w-10" />
+      <CodezAboutLogo className="h-auto w-10" />
     </div>
   );
 }

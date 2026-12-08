@@ -19,7 +19,7 @@ const idID: Record<string, string> = {
   "preinstalledTools.deleteNotice.python":
     "Paket Python yang ditambahkan oleh Agent juga akan dihapus.",
   "preinstalledTools.deleteAutoNotice":
-    "Jika prainstal otomatis aktif, ZCode akan mengunduhnya lagi saat dijalankan berikutnya.",
+    "Jika prainstal otomatis aktif, Codez akan mengunduhnya lagi saat dijalankan berikutnya.",
   "preinstalledTools.deleteCancel": "Batal",
   "preinstalledTools.deletionBlocked": "{name} sedang digunakan oleh Agent. Coba lagi nanti.",
   "resourceManager.storage.category.preinstalledTools": "Alat prainstal",
@@ -32,7 +32,7 @@ const idID: Record<string, string> = {
   "preinstalledTools.agentEnabledDescription":
     "Nonaktifkan agar Agent menggunakan {name} yang sudah terinstal di komputer ini.",
   "preinstalledTools.autoInstallDescription":
-    "Siapkan alat di latar belakang saat ZCode dijalankan. Menonaktifkannya akan menghentikan unduhan otomatis berikutnya. Alat yang sudah terinstal tetap dapat digunakan.",
+    "Siapkan alat di latar belakang saat Codez dijalankan. Menonaktifkannya akan menghentikan unduhan otomatis berikutnya. Alat yang sudah terinstal tetap dapat digunakan.",
   "preinstalledTools.remoteNotice":
     "Workspace jarak jauh sedang terbuka. Dialog ini mengelola komputer ini dan tidak menginstal alat di perangkat jarak jauh.",
   "preinstalledTools.download": "Unduh",
@@ -45,7 +45,7 @@ const idID: Record<string, string> = {
     "Untuk konversi dokumen ke PDF, konversi presentasi, dan penghitungan ulang rumus spreadsheet",
   "preinstalledTools.loading": "Memuat…",
   "preinstalledTools.loadFailed":
-    "Alat prainstal tidak dapat dimulai. Mulai ulang ZCode lalu coba lagi. Jika masalah berlanjut, laporkan melalui Bantuan → Ekspor log.",
+    "Alat prainstal tidak dapat dimulai. Mulai ulang Codez lalu coba lagi. Jika masalah berlanjut, laporkan melalui Bantuan → Ekspor log.",
   "preinstalledTools.unavailable": "Versi ini belum menyediakan alat ini.",
   "preinstalledTools.readyInfo": "Versi {version} · {size} GB digunakan",
   "preinstalledTools.downloadInfo": "Mengunduh {loaded} / {total} MB",
@@ -290,8 +290,8 @@ const idID: Record<string, string> = {
     "Proyek di komputer ini dapat dipulihkan nanti dari Proyek yang dikeluarkan di halaman ini.",
   "projectManagement.confirm.restoreRemote":
     "Untuk mengembalikan proyek jarak jauh nanti, tambahkan lagi dari perangkatnya.",
-  "projectManagement.confirm.data.option": "Hapus juga data ZCode-nya",
-  "projectManagement.confirm.data.optionOne": "Hapus juga data ZCode-nya",
+  "projectManagement.confirm.data.option": "Hapus juga data Codez-nya",
+  "projectManagement.confirm.data.optionOne": "Hapus juga data Codez-nya",
   "projectManagement.confirm.data.note":
     "Sesi, file sesi, checkpoint, dan memori dari {count} proyek di komputer ini.",
   "projectManagement.confirm.data.noteOne":
@@ -372,9 +372,9 @@ const idID: Record<string, string> = {
   "project.hasUnread": "Proyek memiliki tugas yang belum dibaca",
   "project.projectOrder": "Urutan proyek",
   "project.taskOrder": "Urutan tugas",
-  "project.browseHint": "ZCode dapat membaca dan mengedit folder ini",
+  "project.browseHint": "Codez dapat membaca dan mengedit folder ini",
   "project.connectAndBrowseHint":
-    "Status perangkat: {status}. ZCode akan menghubungkannya terlebih dahulu.",
+    "Status perangkat: {status}. Codez akan menghubungkannya terlebih dahulu.",
   "project.selectHost": "Pilih koneksi jarak jauh",
   "project.back": "Kembali",
   "project.next": "Berikutnya",
@@ -387,7 +387,7 @@ const idID: Record<string, string> = {
   "project.trustFolderTitle": "Percayai folder ini?",
   "project.trustFoldersTitle": "Percayai folder-folder ini?",
   "project.trustFoldersDescription":
-    "ZCode dapat membaca dan mengedit file di folder-folder ini serta menjalankan perintah sesuai pengaturan izin Anda saat ini. Lanjutkan hanya jika Anda memercayai setiap folder yang tercantum.",
+    "Codez dapat membaca dan mengedit file di folder-folder ini serta menjalankan perintah sesuai pengaturan izin Anda saat ini. Lanjutkan hanya jika Anda memercayai setiap folder yang tercantum.",
   "project.trustFoldersAndCreate": "Percayai folder dan buat",
   "project.trustFoldersAndRestore": "Percayai folder dan pulihkan",
   "project.existingOnDeviceHint": "Sudah punya proyek di perangkat ini?",
@@ -470,7 +470,7 @@ const idID: Record<string, string> = {
   "git.managedWorktree.error.bucket-exhausted": "Tidak dapat mengalokasikan folder worktree",
   "git.managedWorktree.error.worktree-dirty": "Worktree memiliki perubahan yang belum di-commit",
   "git.managedWorktree.error.worktree-in-use": "Ada tugas yang sedang menggunakan worktree ini",
-  "git.managedWorktree.error.not-managed": "Folder ini bukan worktree yang dikelola oleh ZCode",
+  "git.managedWorktree.error.not-managed": "Folder ini bukan worktree yang dikelola oleh Codez",
   "git.managedWorktree.error.source-offline":
     "Perangkat yang menghosting proyek ini tidak terhubung. Hubungkan lalu coba lagi.",
   "git.managedWorktree.error.git-failed": "Operasi Git gagal",
@@ -512,7 +512,7 @@ const idID: Record<string, string> = {
     "Tidak dapat memastikan apakah tugas sudah dimulai. Tidak ada yang dihapus. Coba lagi nanti.",
   "git.managedWorktree.error.removing": "Worktree ini sedang dihapus. Coba lagi nanti.",
   "git.managedWorktree.manage.unsupportedDevice":
-    "Versi ZCode di perangkat ini tidak dapat mengelola worktree. Perbarui layanan jarak jauh terlebih dahulu.",
+    "Versi Codez di perangkat ini tidak dapat mengelola worktree. Perbarui layanan jarak jauh terlebih dahulu.",
   "git.managedWorktree.manage.summary.one": "{count} worktree · sekitar {size}",
   "git.managedWorktree.manage.summaryCount.one": "{count} worktree",
   "git.managedWorktree.manage.nav": "Worktree",
@@ -554,7 +554,7 @@ const idID: Record<string, string> = {
   "git.managedWorktree.manage.confirm.tasks":
     "Tugas yang menggunakannya tetap disimpan, tetapi menjadi hanya-baca.",
   "git.managedWorktree.manage.confirm.discardChanges":
-    "Perubahan yang belum di-commit dan file yang tidak dilacak akan dihapus secara permanen. ZCode tidak dapat memulihkannya.",
+    "Perubahan yang belum di-commit dan file yang tidak dilacak akan dihapus secara permanen. Codez tidak dapat memulihkannya.",
   "git.managedWorktree.manage.confirm.sourceMissing":
     "Repositori sumber sudah tidak ada, sehingga perubahan yang belum di-commit tidak dapat diperiksa. Tindakan ini tidak dapat dibatalkan.",
   "git.managedWorktree.manage.confirm.removalLeftover":
@@ -637,7 +637,7 @@ const idID: Record<string, string> = {
   "remote.action.downgrade-server": "Alihkan perangkat jarak jauh ke {version}",
   "remote.downgradeConfirmTitle": "Alihkan perangkat jarak jauh ke {version}?",
   "remote.downgradeConfirmDescription":
-    "Layanan ZCode di perangkat jarak jauh akan beralih dari {current} ke {version}, versi yang sama dengan aplikasi desktop ini. Perangkat yang masih menggunakan aplikasi desktop versi lebih baru harus memperbarui perangkat jarak jauh lagi saat terhubung. Versi lama mungkin tidak dapat menampilkan sepenuhnya konten yang ditulis oleh versi baru.",
+    "Layanan Codez di perangkat jarak jauh akan beralih dari {current} ke {version}, versi yang sama dengan aplikasi desktop ini. Perangkat yang masih menggunakan aplikasi desktop versi lebih baru harus memperbarui perangkat jarak jauh lagi saat terhubung. Versi lama mungkin tidak dapat menampilkan sepenuhnya konten yang ditulis oleh versi baru.",
   "remote.downgradeConfirm": "Alihkan",
   "remote.downgradedHint":
     "Aplikasi desktop versi lama telah mengalihkan perangkat jarak jauh ini dari {from} ke versi saat ini. Perangkat jarak jauh hanya diperbarui setelah Anda mengonfirmasi.",
@@ -667,7 +667,7 @@ const idID: Record<string, string> = {
   "remote.error.sourceServerReleaseDnsFailed":
     "Alamat unduhan layanan jarak jauh tidak dapat diresolusi",
   "remote.error.sourceServerReleaseDnsFailed.reason":
-    "Periksa jaringan perangkat ini atau pengaturan proxy ZCode.",
+    "Periksa jaringan perangkat ini atau pengaturan proxy Codez.",
   "remote.error.downloadFailed.reason":
     "Paket instalasi tidak dapat diunduh. Periksa koneksi Anda dan coba lagi.",
   "remote.error.uploadFailed.reason":
@@ -794,7 +794,7 @@ const idID: Record<string, string> = {
   "startPlan.recommendation.dismiss": "Jangan tampilkan lagi",
   "occupationOnboarding.stepMode": "Mode UI",
   "occupationOnboarding.modeTitle": "Pilih mode UI Anda",
-  "occupationOnboarding.modeDescription": "Bagaimana Anda ingin ZCode menampilkan proses kerjanya?",
+  "occupationOnboarding.modeDescription": "Bagaimana Anda ingin Codez menampilkan proses kerjanya?",
   "occupationOnboarding.coding": "Mode coding",
   "occupationOnboarding.codingDescription":
     "Saya ingin melihat kode, output perintah, dan detail perubahan di sepanjang proses pengembangan.",
@@ -846,13 +846,13 @@ const idID: Record<string, string> = {
   "occupationOnboarding.migrationDescription": "Migrasikan riwayat percakapan dari Claude Code",
   "occupationOnboarding.memory": "Aktifkan Memori Workspace",
   "occupationOnboarding.memoryDescription":
-    "Biarkan ZCode mengingat preferensi dan konteks kerja Anda.",
+    "Biarkan Codez mengingat preferensi dan konteks kerja Anda.",
   "occupationOnboarding.suggestions": "Aktifkan saran tugas proaktif",
   "occupationOnboarding.suggestionsDescription":
     "Tampilkan saran di percakapan baru. Klik untuk mengisi kolom input.",
   "occupationOnboarding.close": "Keluar dari panduan awal",
   "plugin.discovery.confirmTitle": "Rekomendasi plugin resmi",
-  "plugin.discovery.official": "Marketplace resmi ZCode",
+  "plugin.discovery.official": "Marketplace resmi Codez",
   "plugin.discovery.workspaceEnable": "Aktifkan plugin ini di workspace saat ini.",
   "plugin.discovery.userInstall":
     "Plugin yang diinstal disimpan untuk pengguna ini. Konfigurasi atau otorisasi mungkin masih diperlukan.",
@@ -860,22 +860,22 @@ const idID: Record<string, string> = {
   "plugin.discovery.skip": "Lewati",
   "plugin.discovery.install": "Instal",
   "plugin.discovery.enable": "Aktifkan",
-  "startup.global.silent": "Memulai ZCode",
+  "startup.global.silent": "Memulai Codez",
   "startup.global.upgrading": "Meningkatkan data lokal",
   "startup.global.initializing": "Menginisialisasi data lokal",
   "startup.global.waiting": "Menunggu persiapan database",
   "startup.global.saving": "Menyimpan pembaruan",
   "startup.global.finishing": "Menyelesaikan proses mulai",
   "startup.global.servicesFailed":
-    "Data lokal sudah siap, tetapi layanan aplikasi gagal dimulai. Salin informasi diagnostik, lalu keluar dan buka kembali ZCode.",
+    "Data lokal sudah siap, tetapi layanan aplikasi gagal dimulai. Salin informasi diagnostik, lalu keluar dan buka kembali Codez.",
   "startup.global.starting": "Menyiapkan data lokal",
   "startup.global.preparing_host_storage": "Menyiapkan indeks tugas",
   "startup.global.preparing_session_storage": "Menyiapkan riwayat chat",
-  "startup.global.starting_services": "Memulai ZCode",
+  "startup.global.starting_services": "Memulai Codez",
   "startup.global.ready": "Data lokal sudah siap",
   "startup.global.failed": "Persiapan startup gagal",
   "startup.global.help":
-    "ZCode akan terbuka setelah persiapan selesai. Riwayat yang besar mungkin memerlukan waktu lebih lama. Biarkan aplikasi tetap berjalan.",
+    "Codez akan terbuka setelah persiapan selesai. Riwayat yang besar mungkin memerlukan waktu lebih lama. Biarkan aplikasi tetap berjalan.",
   "startup.global.diagnostic": "ID Diagnostik",
   "startup.global.copy": "Salin diagnostik",
   "startup.global.exportLogs": "Ekspor log",
@@ -900,15 +900,15 @@ const idID: Record<string, string> = {
   "startup.global.error.open_failed":
     "Database tidak dapat dibuka. Pastikan direktori data ada dan dapat diakses, lalu coba lagi.",
   "startup.global.error.lock_timeout":
-    "Waktu tunggu kunci tulis database habis. Proses ZCode atau CLI lain mungkin sedang memperbarui data. Coba lagi setelah proses tersebut selesai.",
+    "Waktu tunggu kunci tulis database habis. Proses Codez atau CLI lain mungkin sedang memperbarui data. Coba lagi setelah proses tersebut selesai.",
   "startup.global.error.sql_failed":
     "Persiapan tidak selesai. Salin informasi diagnostik dan periksa log. Atasi masalahnya, lalu coba lagi secara manual. Aplikasi tidak akan mencoba ulang secara otomatis.",
   "startup.global.error.startup_status_timeout":
-    "Status startup tidak diterima. Keluar lalu buka kembali ZCode. Jika masih gagal, berikan informasi diagnostik kepada dukungan.",
+    "Status startup tidak diterima. Keluar lalu buka kembali Codez. Jika masih gagal, berikan informasi diagnostik kepada dukungan.",
   "startup.global.error.transport_closed":
-    "Proses persiapan keluar atau terputus. Keluar lalu buka kembali ZCode untuk memeriksa ulang catatan migrasi.",
+    "Proses persiapan keluar atau terputus. Keluar lalu buka kembali Codez untuk memeriksa ulang catatan migrasi.",
   "startup.global.error.unsupported_runtime":
-    "Agent yang dikonfigurasi tidak mendukung persiapan penyimpanan. Pulihkan Agent bawaan, lalu buka kembali ZCode.",
+    "Agent yang dikonfigurasi tidak mendukung persiapan penyimpanan. Pulihkan Agent bawaan, lalu buka kembali Codez.",
   "startup.database.checking": "Memeriksa riwayat",
   "startup.database.waiting_for_lock": "Menunggu jendela lain menyiapkan data",
   "startup.database.migrating": "Meningkatkan riwayat",
@@ -963,7 +963,7 @@ const idID: Record<string, string> = {
   "offPeak.chatCreated.queuedAt": "Antrean ke-{position}",
   "offPeak.chatCreated.open": "Buka tugas waktu senggang",
   "settings.computerUse.disabledToast":
-    "Computer Use dinonaktifkan. Percakapan yang sudah ada memerlukan mulai ulang ZCode agar berlaku.",
+    "Computer Use dinonaktifkan. Percakapan yang sudah ada memerlukan mulai ulang Codez agar berlaku.",
   "settings.modelProvider.connectionUnavailableNotice": "Paket saat ini tidak tersedia.",
   "settings.modelProvider.switchConnection": "Beralih ke “{connection}”",
   "settings.modelProvider.connectionSuggestionStale":
@@ -1081,7 +1081,7 @@ const idID: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "Gambar disalin",
   "manualClaimPlan.claim.share.actionFailed": "Gagal membagikan. Silakan coba lagi.",
   "manualClaimPlan.claim.share.twitterText":
-    "Saya mengklaim {subtitle} di ZCode. Unduh dan instal ZCode untuk mengklaim milik Anda. https://zcode.z.ai",
+    "Saya mengklaim {subtitle} di Codez. Unduh dan instal Codez untuk mengklaim milik Anda. https://zcode.z.ai",
   "manualClaimPlan.claim.share.twitterTextLabel": "Teks postingan Twitter/X",
   "common.loading": "Memuat...",
   "common.listSeparator": ", ",
@@ -1128,9 +1128,9 @@ const idID: Record<string, string> = {
   "conversationShare.readonly.execute": "Jalankan",
   "conversationShare.readonly.changes": "Perubahan",
   "conversationShare.readonly.artifactPreview": "Unduh file",
-  "conversation.row.unreadable": "Pesan ini memerlukan versi ZCode yang lebih baru",
+  "conversation.row.unreadable": "Pesan ini memerlukan versi Codez yang lebih baru",
   "conversationShare.readonly.unsupportedRows":
-    "Sebagian konten memerlukan versi ZCode yang lebih baru",
+    "Sebagian konten memerlukan versi Codez yang lebih baru",
   "conversationShare.workflowSnapshot":
     "Snapshot saat alat dijalankan; tidak diperbarui secara langsung",
   "conversationShare.shareTitle": "Judul berbagi",
@@ -1171,7 +1171,7 @@ const idID: Record<string, string> = {
   "conversationShare.import.notAllowed":
     "Berbagi ini hanya untuk dilihat. Minta pembuatnya untuk mengaktifkan impor.",
   "conversationShare.import.unsupportedVersion":
-    "Format berbagi ini tidak didukung. Perbarui ZCode.",
+    "Format berbagi ini tidak didukung. Perbarui Codez.",
   "conversationShare.issue.ruleLabel": "Aturan validasi",
   "conversationShare.issue.pathLabel": "Jalur field",
   "conversationShare.issue.fieldLabel": "Field",
@@ -1179,7 +1179,7 @@ const idID: Record<string, string> = {
   "conversationShare.issue.rowKindLabel": "Jenis konten",
   "conversationShare.publishFailed": "Tidak dapat membuat tautan berbagi. Coba lagi.",
   "conversationShare.error.authenticationRequired":
-    "Masuk ke ZCode sebelum berbagi. Jika Anda sudah masuk, masuk kembali lalu coba lagi.",
+    "Masuk ke Codez sebelum berbagi. Jika Anda sudah masuk, masuk kembali lalu coba lagi.",
   "conversationShare.error.featureDisabled":
     "Fitur berbagi sedang tidak tersedia. Coba lagi nanti.",
   "conversationShare.error.artifactNotAllowed":
@@ -1193,7 +1193,7 @@ const idID: Record<string, string> = {
   "conversationShare.error.invalidContractHttp":
     "Layanan berbagi mengembalikan HTTP {status}. Coba lagi, dan berikan detail kesalahan jika masalah berlanjut.",
   "conversationShare.error.invalidContract":
-    "ZCode tidak dapat membaca respons layanan berbagi, sehingga berbagi tidak dapat diselesaikan. Coba lagi nanti. Jika masih gagal, salin ID permintaan dari Detail kesalahan dan hubungi dukungan.",
+    "Codez tidak dapat membaca respons layanan berbagi, sehingga berbagi tidak dapat diselesaikan. Coba lagi nanti. Jika masih gagal, salin ID permintaan dari Detail kesalahan dan hubungi dukungan.",
   "conversationShare.issue.clientRequestIdLabel": "ID permintaan klien",
   "conversationShare.issue.codeLabel": "Kode kesalahan",
   "conversationShare.error.network":
@@ -1307,7 +1307,7 @@ const idID: Record<string, string> = {
   "conversationShare.issue.unknown":
     "Gagal berbagi; penyebabnya tidak dapat ditentukan. Coba lagi, dan berikan detail kesalahan jika masalah berlanjut.",
   "conversationShare.issue.unsupportedContent":
-    "Sebagian konten di giliran {turnOrdinal} menggunakan format yang tidak didukung layanan berbagi. Perbarui ZCode, atau batalkan pilihan giliran tersebut dan bagikan lagi.",
+    "Sebagian konten di giliran {turnOrdinal} menggunakan format yang tidak didukung layanan berbagi. Perbarui Codez, atau batalkan pilihan giliran tersebut dan bagikan lagi.",
   "conversationShare.issue.artifactTypeRejected":
     "{artifactDisplayName} ({artifactType}) di giliran {turnOrdinal} tidak dapat dibagikan. Batalkan pilihan giliran tersebut dan coba lagi.",
   "conversationShare.issue.artifactFormatMismatch":
@@ -1428,7 +1428,7 @@ const idID: Record<string, string> = {
   "conversationShare.import.committing": "Membuat percakapan berbagi",
   "conversationShare.import.complete": "Impor berbagi selesai",
   "conversationShare.import.loginRequired":
-    "Berbagi ini tidak dapat diimpor secara anonim. Masuk ke ZCode dan coba lagi",
+    "Berbagi ini tidak dapat diimpor secara anonim. Masuk ke Codez dan coba lagi",
   "conversationShare.import.notFound":
     "Berbagi tidak ditemukan atau akses ditolak. Periksa tautan dan akun Anda.",
   "conversationShare.import.expired":
@@ -1660,7 +1660,7 @@ const idID: Record<string, string> = {
     "Operasi atau penyegaran daftar gagal. Segarkan untuk memeriksa tugas yang tersisa.",
   "taskList.noArchivedTasks": "Tidak ada tugas yang diarsipkan",
   "bots.title": "Bot",
-  "bots.description": "Hubungkan chat eksternal dan webhook ke bot ZCode.",
+  "bots.description": "Hubungkan chat eksternal dan webhook ke bot Codez.",
   "bots.listTitle": "Bot",
   "bots.addBot": "Bot baru",
   "bots.addBinding": "Tambah penautan",
@@ -1715,9 +1715,9 @@ const idID: Record<string, string> = {
   "bots.setup.guide.weixin.create.1":
     "Mulai login QR Weixin, pindai kode QR dengan Weixin, lalu konfirmasi di ponsel Anda.",
   "bots.setup.guide.weixin.create.2":
-    "ZCode menyimpan bot_token dari iLink secara otomatis; setelah memindai, kirim pesan apa pun ke bot di Weixin untuk mengaktifkan chat.",
+    "Codez menyimpan bot_token dari iLink secara otomatis; setelah memindai, kirim pesan apa pun ke bot di Weixin untuk mengaktifkan chat.",
   "bots.setup.guide.weixin.create.3":
-    "ZCode menggunakan klien iLink bawaan: `/ilink/bot/getupdates` untuk long polling dan `/ilink/bot/sendmessage` untuk balasan.",
+    "Codez menggunakan klien iLink bawaan: `/ilink/bot/getupdates` untuk long polling dan `/ilink/bot/sendmessage` untuk balasan.",
   "bots.setup.guide.weixin.bind.1": "Buka chat langsung Weixin yang ingin Anda tautkan.",
   "bots.setup.guide.weixin.bind.2": "Kirim {command}.",
   "bots.setup.guide.weixin.bind.3":
@@ -1734,17 +1734,17 @@ const idID: Record<string, string> = {
   "bots.setup.guide.feishu.bind.3":
     "Kembali ke sini setelah penautan berhasil untuk menyelesaikan pengaturan default workspace dan CLI.",
   "bots.setup.guide.webhook.create.1":
-    "Mode webhook tidak memerlukan bot bawaan di produk pihak ketiga; integrasi Anda hanya perlu mengirim pesan dengan POST ke ZCode.",
+    "Mode webhook tidak memerlukan bot bawaan di produk pihak ketiga; integrasi Anda hanya perlu mengirim pesan dengan POST ke Codez.",
   "bots.setup.guide.webhook.create.2":
     "Tetapkan secret bersama terlebih dahulu; tambahkan juga URL webhook keluar jika Anda ingin balasan asinkron dikirim kembali.",
   "bots.setup.guide.webhook.create.3":
     "Gunakan satu userId tetap untuk setiap pengguna eksternal agar penautan dan konteks selanjutnya merujuk ke orang yang sama.",
   "bots.setup.guide.webhook.bind.1":
-    "Kirim callback pesan pribadi dengan POST ke endpoint `/api/bots/webhook` milik ZCode.",
+    "Kirim callback pesan pribadi dengan POST ke endpoint `/api/bots/webhook` milik Codez.",
   "bots.setup.guide.webhook.bind.2":
     'Payload setidaknya harus menyertakan botId ini, userId yang tetap, `chatType: "private"`, dan text diatur ke {command}.',
   "bots.setup.guide.webhook.bind.3":
-    "Jika bot menggunakan secret, kirim juga `x-zcode-bot-secret`; lalu kembali ke sini setelah penautan berhasil.",
+    "Jika bot menggunakan secret, kirim juga `x-codez-bot-secret`; lalu kembali ke sini setelah penautan berhasil.",
   "bots.setup.footer.choose": "Pilih bot yang didukung untuk melanjutkan.",
   "bots.setup.footer.create": "Uji konektivitas harus berhasil sebelum penautan.",
   "bots.setup.testSuccess": "Uji konektivitas berhasil",
@@ -1886,7 +1886,7 @@ const idID: Record<string, string> = {
   "bots.runtime.telegramLongPollingStarting": "Long polling Telegram sedang dimulai.",
   "bots.runtime.telegramLongPollingStopped": "Long polling Telegram telah berhenti.",
   "bots.runtime.telegramLongPollingHandledElsewhere":
-    "Jendela ZCode lain menangani long polling Telegram.",
+    "Jendela Codez lain menangani long polling Telegram.",
   "bots.runtime.telegramTokenMissing": "Kredensial bot Telegram tidak tersedia.",
   "bots.runtime.telegramPollingFailedRetrying": "Polling Telegram gagal; mencoba lagi.",
   "bots.runtime.feishuWebSocketStarting": "WebSocket Feishu sedang dimulai.",
@@ -1975,15 +1975,15 @@ const idID: Record<string, string> = {
   "bots.unbindSuccess": "Tautan bot dilepas",
   "bots.unbindFailed": "Gagal melepas tautan bot: {error}",
   "bots.deleteFailed": "Gagal menghapus bot: {error}",
-  "welcome.title": "Selamat datang di ZCode",
+  "welcome.title": "Selamat datang di Codez",
   "welcome.username": "Nama pengguna",
   "welcome.password": "Kata sandi",
   "welcome.login": "Masuk",
   "welcome.loggingIn": "Sedang masuk...",
   "welcome.loginFailed": "Gagal masuk",
-  "login.title": "Selamat datang di ZCode",
-  "login.description": "Masuk ke Z.AI untuk mulai menggunakan ZCode",
-  "login.copyright": "© 2026 ZCode. Hak cipta dilindungi.",
+  "login.title": "Selamat datang di Codez",
+  "login.description": "Masuk ke Z.AI untuk mulai menggunakan Codez",
+  "login.copyright": "© 2026 Codez. Hak cipta dilindungi.",
   "login.agreement.prefix": "Dengan masuk, Anda menyetujui",
   "login.agreement.conjunction": "dan",
   "login.agreement.terms": "Ketentuan Layanan",
@@ -2048,7 +2048,7 @@ const idID: Record<string, string> = {
   "app.currentTheme": "Saat ini: {theme}",
   "app.login": "Hubungkan",
   "app.logout": "Putuskan koneksi",
-  "logout.confirm.title": "Putuskan koneksi dan mulai ulang ZCode?",
+  "logout.confirm.title": "Putuskan koneksi dan mulai ulang Codez?",
   "logout.confirm.descriptionWithRunningSessions":
     "{count} sesi sedang berjalan. Memutuskan koneksi akan menghentikan sesi tersebut dan memulai ulang aplikasi.",
   "logout.confirm.descriptionDefault":
@@ -2410,7 +2410,7 @@ const idID: Record<string, string> = {
   "modelTrajectory.close": "Tutup",
   "modelTrajectory.loading": "Memuat jejak panggilan…",
   "modelTrajectory.empty":
-    "Belum ada panggilan model yang tercatat (hanya ZCode Agent yang menulis model-io)",
+    "Belum ada panggilan model yang tercatat (hanya Codez Agent yang menulis model-io)",
   "modelTrajectory.error": "Gagal memuat jejak panggilan",
   "modelTrajectory.truncatedNotice":
     "Terlalu banyak catatan. Hanya panggilan terbaru yang ditampilkan",
@@ -2940,14 +2940,14 @@ const idID: Record<string, string> = {
   "titleBar.menu.view.actualSize": "Ukuran sebenarnya",
   "titleBar.menu.view.zoomIn": "Perbesar",
   "titleBar.menu.view.zoomOut": "Perkecil",
-  "titleBar.menu.help.about": "Tentang ZCode",
+  "titleBar.menu.help.about": "Tentang Codez",
   "titleBar.menu.help.checkForUpdates": "Periksa pembaruan",
   "titleBar.menu.help.feedback": "Masukan",
   "sidebar.menu.community": "Komunitas",
   "titleBar.menu.help.exportLogs": "Ekspor log",
   "titleBar.menu.help.toggleDevTools": "Tampilkan atau sembunyikan alat pengembang",
   "titleBar.menu.help.resourceManager": "Pengelola sumber daya",
-  "titleBar.menu.help.toggleZCodeStdioTap": "Rekam lalu lintas stdio agen",
+  "titleBar.menu.help.toggleCodezStdioTap": "Rekam lalu lintas stdio agen",
   "titleBar.menu.help.clearAllData": "Hapus semua data",
   "directoryBrowser.errorUnavailable":
     "Folder ini tidak dapat dibuka. Pastikan folder tersebut ada dan Anda memiliki izin akses, atau pilih folder lain.",
@@ -3001,7 +3001,7 @@ const idID: Record<string, string> = {
   "update.toast.ready": "v{version} sudah diunduh. Mulai ulang untuk memasangnya.",
   "update.toast.devSkipped": "Pembaruan dinonaktifkan pada versi pengembangan",
   "update.toast.error": "Gagal memeriksa pembaruan: {error}",
-  "forceUpdate.title": "Perbarui ZCode untuk melanjutkan",
+  "forceUpdate.title": "Perbarui Codez untuk melanjutkan",
   "forceUpdate.description":
     "Versi Anda saat ini (v{currentVersion}) lebih lama dari versi minimum yang didukung (v{minimalVersion}). Perbarui aplikasi untuk terus menggunakan klien ini.",
   "forceUpdate.currentVersion": "Versi saat ini",
@@ -3088,13 +3088,13 @@ const idID: Record<string, string> = {
   "workspaceSidebar.reconnectingManual": "Sedang menghubungkan kembali secara manual",
   "workspaceSidebar.notConnected": "Tidak terhubung",
   "remote.error.sourceServerInstallRequired":
-    "ZCode Server belum terpasang di perangkat jarak jauh. Konfirmasi pemasangan untuk melanjutkan.",
+    "Codez Server belum terpasang di perangkat jarak jauh. Konfirmasi pemasangan untuk melanjutkan.",
   "remote.error.sourceServerIdentityChangePending":
     "Identitas tujuan koneksi telah berubah. Konfirmasikan apakah Anda ingin menggunakannya sebagai perangkat baru.",
   "remote.error.credentialsRequired":
     "Tidak ada kata sandi SSH atau kunci privat yang dapat digunakan. Kembali ke pengaturan untuk menambahkan salah satunya.",
   "remote.error.sourceServerUpgradeRequired":
-    "Perangkat jarak jauh tidak kompatibel dengan versi ZCode Desktop ini dan harus diperbarui ke versi yang lebih baru.",
+    "Perangkat jarak jauh tidak kompatibel dengan versi Codez Desktop ini dan harus diperbarui ke versi yang lebih baru.",
   "remote.error.sourceServerRunningTasks":
     "Masih ada tugas yang berjalan di perangkat jarak jauh. Tunggu hingga tugas selesai atau konfirmasi pembaruan paksa.",
   "remote.error.sourceServerDowngradeUnconfirmed":
@@ -3137,7 +3137,7 @@ const idID: Record<string, string> = {
   "remote.error.retryableHint": "Anda dapat mencoba lagi nanti.",
   "remote.error.connectionClosed": "Koneksi jarak jauh telah ditutup",
   "workspaceSidebar.unavailableLocalDirectory":
-    "Direktori workspace tidak ada atau tidak dapat diakses. Untuk saat ini, Anda hanya dapat melihat riwayat. Pulihkan direktori tersebut dan mulai ulang ZCode untuk melanjutkan.",
+    "Direktori workspace tidak ada atau tidak dapat diakses. Untuk saat ini, Anda hanya dapat melihat riwayat. Pulihkan direktori tersebut dan mulai ulang Codez untuk melanjutkan.",
   "workspaceSidebar.toggleSidebar": "Tampilkan/sembunyikan sidebar",
   "workspaceSidebar.resizeSidebar": "Ubah ukuran sidebar",
   "workspaceSidebar.showFileTree": "Tampilkan file",
@@ -3172,7 +3172,7 @@ const idID: Record<string, string> = {
   "ssh.assetInstallMode.local-download-upload": "Unduh di perangkat lokal, lalu unggah",
   "ssh.assetInstallMode.remote-download": "Unduh di server jarak jauh",
   "ssh.assetInstallModeDescription":
-    "Mengunduh di server jarak jauh mengurangi waktu tunggu unggahan, tetapi server harus dapat mengakses CDN ZCode dan memiliki alat untuk mengunduh, mengekstrak, serta memverifikasi checksum.",
+    "Mengunduh di server jarak jauh mengurangi waktu tunggu unggahan, tetapi server harus dapat mengakses CDN Codez dan memiliki alat untuk mengunduh, mengekstrak, serta memverifikasi checksum.",
   "ssh.password": "Kata sandi",
   "ssh.passwordPlaceholder": "Masukkan kata sandi SSH Anda",
   "ssh.privateKey": "Kunci privat",
@@ -3264,7 +3264,7 @@ const idID: Record<string, string> = {
     "Koneksi gagal · coba lagi atau sesuaikan konfigurasi lalu coba lagi",
   "remote.phase.channel": "Hubungkan ke perangkat",
   "remote.phase.identify": "Identifikasi perangkat",
-  "remote.phase.deploy": "Instal ZCode Server",
+  "remote.phase.deploy": "Instal Codez Server",
   "remote.phase.handshake": "Mulai dan periksa kompatibilitas",
   "remote.phase.workspace": "Buka folder proyek",
   "remote.phaseSub.workspaceReading": "Sedang membaca {path}",
@@ -3274,7 +3274,7 @@ const idID: Record<string, string> = {
   "remote.progress.copyError": "Salin detail kesalahan",
   "remote.progress.copied": "Disalin",
   "remote.link.local": "Perangkat ini",
-  "remote.link.localVersion": "ZCode v{version}",
+  "remote.link.localVersion": "Codez v{version}",
   "remote.link.deviceHint": "Detail perangkat akan muncul setelah terhubung",
   "remote.link.devicePending": "Perangkat jarak jauh",
   "remote.recognizedDevice": "Terhubung ke perangkat {device}",
@@ -3307,7 +3307,7 @@ const idID: Record<string, string> = {
   "remote.phaseSub.channelEstablished.docker": "Terhubung ke kontainer",
   "remote.phaseSub.channelEstablished": "Terhubung ke perangkat",
   "remote.phaseSub.identifyExisting": "Terhubung ke perangkat {device}",
-  "remote.phaseSub.identifyNew": "Perangkat baru · ZCode Server belum terinstal",
+  "remote.phaseSub.identifyNew": "Perangkat baru · Codez Server belum terinstal",
   "remote.phaseSub.deploySkipped":
     "Perangkat jarak jauh sudah menggunakan v{version} · penerapan dilewati",
   "remote.phaseSub.deployWaitingConfirm": "Menunggu konfirmasi instalasi…",
@@ -3435,7 +3435,7 @@ const idID: Record<string, string> = {
   "remote.kind.wsl": "WSL",
   "remote.kind.docker": "Docker",
   "remote.kind.server.note":
-    "Opsi Server (koneksi langsung ke layanan ZCode yang sedang berjalan) hanya ditampilkan pada build pengembangan.",
+    "Opsi Server (koneksi langsung ke layanan Codez yang sedang berjalan) hanya ditampilkan pada build pengembangan.",
   "remote.addAndConnect": "Tambahkan dan hubungkan",
   "remote.connect": "Hubungkan",
   "remote.connecting": "Menghubungkan...",
@@ -3446,16 +3446,16 @@ const idID: Record<string, string> = {
   "remote.connectionLog": "Log koneksi",
   "remote.connectionLogEmpty": "menunggu output koneksi...",
   "remote.connectingConfirmTitle": "Hentikan proses koneksi saat ini?",
-  "remote.sourceServerInstallTitle": "ZCode Server perlu diinstal",
+  "remote.sourceServerInstallTitle": "Codez Server perlu diinstal",
   "remote.sourceServerInstallDescription":
-    "ZCode akan mengunggah paket rilis yang sesuai, menginstalnya di ~/.zcode/server, lalu memulai layanan jarak jauh. File lama yang ada di perangkat jarak jauh akan tetap disimpan.",
+    "Codez akan mengunggah paket rilis yang sesuai, menginstalnya di ~/.codez/server, lalu memulai layanan jarak jauh. File lama yang ada di perangkat jarak jauh akan tetap disimpan.",
   "remote.sourceServerInstallConfirm": "Instal dan lanjutkan",
   "remote.installTarget": "Akun tujuan",
   "remote.installVersion": "Versi yang akan diinstal",
   "remote.installLocation": "Lokasi instalasi",
   "remote.sourceServerBoundaryTitle": "Tugas tetap berjalan saat komputer lokal offline",
   "remote.sourceServerBoundaryDescription":
-    "Tugas jarak jauh tetap berjalan meskipun Anda menutup ZCode atau mengalihkan komputer ke mode tidur.",
+    "Tugas jarak jauh tetap berjalan meskipun Anda menutup Codez atau mengalihkan komputer ke mode tidur.",
   "remote.sourceServerBoundaryEyebrow": "Koneksi jarak jauh baru",
   "remote.sourceServerBoundaryLocalDevice": "Komputer ini",
   "remote.sourceServerBoundaryLocalStatus": "Mode tidur / ditutup",
@@ -3478,7 +3478,7 @@ const idID: Record<string, string> = {
   "settings.source.retiredEntryNote": "Tujuan koneksi berubah. Identitas baru telah dikonfirmasi",
   "settings.source.retiredNameSuffix": " (lama)",
   "settings.source.reinstallRequired":
-    "ZCode Server telah dihapus dari perangkat jarak jauh. Catatan koneksi dan tugas tetap tersimpan di perangkat ini.",
+    "Codez Server telah dihapus dari perangkat jarak jauh. Catatan koneksi dan tugas tetap tersimpan di perangkat ini.",
   "settings.source.reinstallAndConnect": "Instal ulang dan hubungkan",
   "settings.source.copyDeviceId": "Salin ID perangkat",
   "common.justNow": "baru saja",
@@ -3500,7 +3500,7 @@ const idID: Record<string, string> = {
     "Menggunakan versi dari komputer ini. Proyek dan tugas tetap disimpan.",
   "settings.source.reinstallRemoteServiceTitle": "Instal ulang layanan jarak jauh?",
   "settings.source.reinstallRemoteServiceDescription":
-    "ZCode Server {version} akan diinstal ulang di {source}. File program yang rusak akan diganti. Proyek, tugas, pengaturan, dan informasi login tetap disimpan.",
+    "Codez Server {version} akan diinstal ulang di {source}. File program yang rusak akan diganti. Proyek, tugas, pengaturan, dan informasi login tetap disimpan.",
   "settings.source.reinstallRemoteServiceConfirm": "Instal ulang",
   "settings.source.stopRemoteService": "Hentikan layanan jarak jauh",
   "settings.source.stopRemoteServiceTitle": "Hentikan layanan jarak jauh?",
@@ -3511,9 +3511,9 @@ const idID: Record<string, string> = {
   "settings.source.remoteServiceNoRunningTasks":
     "Saat ini tidak ada tugas yang berjalan di perangkat ini.",
   "settings.source.remoteServiceOtherClientsNotice":
-    "Jika ZCode di komputer lain terhubung ke perangkat ini, ZCode mungkin akan memulai kembali layanan jarak jauh.",
+    "Jika Codez di komputer lain terhubung ke perangkat ini, Codez mungkin akan memulai kembali layanan jarak jauh.",
   "settings.source.stopRemoteServiceStartupReconnectNotice":
-    "Opsi “Hubungkan kembali secara otomatis saat aplikasi dibuka” aktif, sehingga layanan jarak jauh akan berjalan kembali saat Anda membuka ZCode lagi.",
+    "Opsi “Hubungkan kembali secara otomatis saat aplikasi dibuka” aktif, sehingga layanan jarak jauh akan berjalan kembali saat Anda membuka Codez lagi.",
   "settings.source.remoteServiceUpdateRequired": "Tersedia setelah layanan jarak jauh diperbarui",
   "settings.source.removeOpenProjects":
     "Koneksi ke proyek yang sedang terbuka berikut akan diputus:\n{projects}",
@@ -3522,7 +3522,7 @@ const idID: Record<string, string> = {
   "settings.machine.unknownRemote": "Perangkat jarak jauh",
   "settings.source.connectionName": "Nama koneksi",
   "settings.source.connectionAddress": "Alamat",
-  "settings.source.connectionNameHint": "Hanya digunakan untuk membedakan koneksi ini di ZCode.",
+  "settings.source.connectionNameHint": "Hanya digunakan untuk membedakan koneksi ini di Codez.",
   "settings.source.deviceNameRequired": "Nama perangkat wajib diisi.",
   "settings.source.error.connection-profile-unavailable":
     "Koneksi ini tidak lagi tersedia. Segarkan lalu coba lagi.",
@@ -3568,7 +3568,7 @@ const idID: Record<string, string> = {
   "settings.source.updatePhase.checking": "Memeriksa perangkat dan file pembaruan",
   "settings.source.updatePhase.downloading": "Mengunduh file pembaruan",
   "settings.source.updatePhase.uploading": "Mengunggah file pembaruan",
-  "settings.source.updatePhase.installing": "Memasang ZCode Server",
+  "settings.source.updatePhase.installing": "Memasang Codez Server",
   "settings.source.updatePhase.reconnecting": "Memulai layanan dan menyambung kembali",
   "settings.source.updatePhase.completed": "Pembaruan selesai",
   "settings.source.updateLog": "Log pembaruan ({count})",
@@ -3638,13 +3638,13 @@ const idID: Record<string, string> = {
   "sourceServer.restartFailedToast":
     "Gagal memulai ulang layanan jarak jauh di {source}. Lihat detail.",
   "sourceServer.controllerUpdateAvailableToast":
-    "Pembaruan ZCode tersedia untuk {source}\nDesktop: {current} → {available}. Perbarui ZCode agar versinya sesuai dengan sumber ini.",
+    "Pembaruan Codez tersedia untuk {source}\nDesktop: {current} → {available}. Perbarui Codez agar versinya sesuai dengan sumber ini.",
   "settings.source.forceUpdate": "Paksa pembaruan",
   "settings.source.forceUpdateTitle": "Paksa pembaruan perangkat ini?",
   "settings.source.forceUpdateDescription":
     "Pembaruan paksa menghentikan tugas yang masih berjalan di perangkat ini. Pastikan tugas tersebut boleh dihentikan.",
   "settings.source.controllerUpdateRequired":
-    "Perbarui ZCode Desktop ini terlebih dahulu. Server tidak dapat diperbarui dari sini.",
+    "Perbarui Codez Desktop ini terlebih dahulu. Server tidak dapat diperbarui dari sini.",
   "settings.source.neverConnected": "Tidak terhubung",
   "settings.source.unidentifiedProfiles": "Tidak terhubung",
   "settings.source.unidentifiedProfilesDescription":
@@ -3708,7 +3708,7 @@ const idID: Record<string, string> = {
   "remote.log.requestingSession": "Meminta proses host untuk membuat sesi jarak jauh...",
   "remote.log.sessionReady":
     "Sesi jarak jauh berhasil dibuat. Selanjutnya, Anda dapat memilih direktori.",
-  "server.description": "Hubungkan ke server ZCode yang sudah berjalan.",
+  "server.description": "Hubungkan ke server Codez yang sudah berjalan.",
   "server.url": "URL server",
   "server.urlPlaceholder": "Misalnya https://studio.example.com:3030",
   "server.name": "Nama tampilan",
@@ -3863,7 +3863,7 @@ const idID: Record<string, string> = {
   "chat.changeSummary.reverted": "Diurungkan",
   "chat.changeSummary.rewindDialog.title": "Urungkan perubahan file",
   "chat.changeSummary.rewindDialog.description":
-    "ZCode memeriksa kembali isi file saat ini sebelum menulis. Jika proses lain telah mengubah salah satu file, ZCode tidak akan menulis file apa pun.",
+    "Codez memeriksa kembali isi file saat ini sebelum menulis. Jika proses lain telah mengubah salah satu file, Codez tidak akan menulis file apa pun.",
   "chat.changeSummary.rewindDialog.loading": "Memeriksa file yang perubahannya dapat diurungkan…",
   "chat.changeSummary.rewindDialog.safeTitle": "Aman untuk diurungkan ({count})",
   "chat.changeSummary.rewindDialog.unsafeTitle": "Tidak aman untuk diurungkan ({count})",
@@ -3913,7 +3913,7 @@ const idID: Record<string, string> = {
   "chat.previewCards.video": "Video",
   "chat.previewCards.audio": "Audio",
   "chat.previewCards.openExternal": "Buka di browser",
-  "chat.message.link.openInZCode": "Buka di ZCode",
+  "chat.message.link.openInCodez": "Buka di Codez",
   "chat.previewCards.previewInSidePane": "Pratinjau",
   "chat.previewCards.openDefaultApp": "Buka dengan aplikasi default",
   "chat.previewCards.openWith": "Buka dengan",
@@ -4056,7 +4056,7 @@ const idID: Record<string, string> = {
     "Saat terminal bawaan dibuka, gunakan lingkungan shell login, proksi, variabel Kubernetes, dan font terminal lokal jika memungkinkan.",
   "settings.terminalFontFamily": "Font terminal",
   "settings.terminalFontFamilyDescription":
-    "Biarkan kosong untuk mendeteksi pengaturan terminal sistem secara otomatis. Isi untuk mengganti font terminal ZCode.",
+    "Biarkan kosong untuk mendeteksi pengaturan terminal sistem secara otomatis. Isi untuk mengganti font terminal Codez.",
   "settings.terminalFontFamilyPlaceholder":
     "Kosongkan untuk mengikuti pengaturan sistem, atau isi misalnya MesloLGS NF, monospace",
   "settings.integratedTerminalShell": "Shell terminal terintegrasi",
@@ -4210,11 +4210,11 @@ const idID: Record<string, string> = {
     "Tampilkan seluruh proses penalaran dalam alur pesan. Jika dinonaktifkan, bagian penalaran pertama pada setiap giliran tetap terlihat.",
   "settings.messageStreamShowTodos": "Tampilkan daftar todo",
   "settings.messageStreamShowTodosDescription": "Tampilkan kartu alat Todo dalam alur pesan.",
-  "settings.zcodeInteractionBehavior": "Perilaku interaksi",
-  "settings.zcodeInteractionBehaviorDescription":
-    "Saat ZCode sedang berjalan, tambahkan tindakan lanjutan ke antrean atau arahkan agar dijalankan setelah pemanggilan alat berikutnya.",
-  "settings.zcodeInteractionBehavior.option.queue": "Antrekan",
-  "settings.zcodeInteractionBehavior.option.guide": "Arahkan",
+  "settings.codezInteractionBehavior": "Perilaku interaksi",
+  "settings.codezInteractionBehaviorDescription":
+    "Saat Codez sedang berjalan, tambahkan tindakan lanjutan ke antrean atau arahkan agar dijalankan setelah pemanggilan alat berikutnya.",
+  "settings.codezInteractionBehavior.option.queue": "Antrekan",
+  "settings.codezInteractionBehavior.option.guide": "Arahkan",
   "settings.pluginAutoRecommendation": "Rekomendasi plugin otomatis",
   "settings.pluginAutoRecommendationDescription":
     "Izinkan agen mencari dan merekomendasikan plugin dalam percakapan. Jika dinonaktifkan, Anda tetap dapat menginstal plugin melalui Pengaturan. Perubahan berlaku mulai pesan Anda berikutnya. Instalasi memerlukan konfirmasi.",
@@ -4254,14 +4254,14 @@ const idID: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "Arsipkan setelah 30 hari",
   "settings.dataBaseDir": "Jalur penyimpanan data",
   "settings.dataBaseDirDescription":
-    "Direktori akar untuk data aplikasi. Secara default, aplikasi menggunakan direktori home pengguna. Data yang ada akan disalin ke lokasi baru. Akhiran jalur .zcode/v2 tidak dapat diubah.",
+    "Direktori akar untuk data aplikasi. Secara default, aplikasi menggunakan direktori home pengguna. Data yang ada akan disalin ke lokasi baru. Akhiran jalur .codez/v2 tidak dapat diubah.",
   "settings.dataBaseDirPlaceholder": "Default: direktori home pengguna",
   "settings.dataBaseDirBrowse": "Pilih folder",
   "settings.dataBaseDirSave": "Simpan",
   "settings.dataBaseDirCopying": "Sedang menyalin data, jangan tutup aplikasi...",
   "settings.dataBaseDirCopyFailed": "Gagal menyalin data. Jalur tidak berubah.",
   "settings.dataBaseDirForbiddenInstallDir":
-    "Di Windows, folder instalasi ZCode tidak dapat digunakan sebagai direktori data. Pilih folder di luar lokasi instalasi aplikasi.",
+    "Di Windows, folder instalasi Codez tidak dapat digunakan sebagai direktori data. Pilih folder di luar lokasi instalasi aplikasi.",
   "settings.dataBaseDirRestartRequired":
     "Data telah disimpan. Mulai ulang aplikasi untuk menerapkan perubahan.",
   "settings.locale.system": "Default sistem",
@@ -4278,7 +4278,7 @@ const idID: Record<string, string> = {
   "settings.migration.title": "Migrasi",
   "settings.migration.sectionTitle": "Migrasi riwayat Claude",
   "settings.migration.sectionDescription":
-    "Pindai riwayat asli Claude Code di komputer ini. Jika perlu, filter berdasarkan workspace dan rentang waktu aktivitas, lalu impor sesi yang dipilih ke daftar tugas ZCode yang sesuai.",
+    "Pindai riwayat asli Claude Code di komputer ini. Jika perlu, filter berdasarkan workspace dan rentang waktu aktivitas, lalu impor sesi yang dipilih ke daftar tugas Codez yang sesuai.",
   "settings.migration.badge.localOnly": "Catatan Claude lokal",
   "settings.migration.badge.manualOnly": "Hanya manual",
   "settings.migration.currentWorkspace": "Workspace saat ini",
@@ -4332,14 +4332,14 @@ const idID: Record<string, string> = {
   "settings.usageTitle": "Statistik penggunaan",
   "settings.usageDescription":
     "Lihat perkiraan aktivitas dan penggunaan model berdasarkan data gabungan dari sesi lokal.",
-  "resourceManager.storage.summaryTotal": "Total ruang yang digunakan ZCode",
+  "resourceManager.storage.summaryTotal": "Total ruang yang digunakan Codez",
   "resourceManager.storage.scanning": "Menghitung…",
   "resourceManager.storage.lastScanned": "Terakhir dihitung {time}",
   "resourceManager.storage.idle": "Belum dihitung",
   "resourceManager.storage.failed": "Penghitungan gagal",
   "resourceManager.storage.rescan": "Hitung ulang",
   "resourceManager.storage.disk": "Disk",
-  "resourceManager.storage.diskUsage": "ZCode menggunakan {used}",
+  "resourceManager.storage.diskUsage": "Codez menggunakan {used}",
   "resourceManager.storage.diskFree": "{free} tersedia dari {total}",
   "resourceManager.storage.diskUnknown": "Kapasitas disk tidak tersedia",
   "resourceManager.storage.roots": "Direktori data",
@@ -4414,7 +4414,7 @@ const idID: Record<string, string> = {
   "settings.embeddedBrowserAllowInsecureCertificatesSavedHint":
     "Pengaturan sertifikat disimpan. Mulai ulang aplikasi untuk menerapkannya.",
   "settings.browser.data.section": "Data browser",
-  "settings.browser.desktopOnly": "Data browser hanya dapat dikelola di aplikasi desktop ZCode.",
+  "settings.browser.desktopOnly": "Data browser hanya dapat dikelola di aplikasi desktop Codez.",
   "settings.browser.otherBrowser.defaultBrowser": "Browser default",
   "settings.browser.otherBrowser.defaultBrowserDescription":
     "Pilih browser bawaan atau browser eksternal seperti Google Chrome.",
@@ -4426,7 +4426,7 @@ const idID: Record<string, string> = {
   "settings.browser.otherBrowser.control.edge": "Kendalikan Microsoft Edge saya",
   "settings.browser.otherBrowser.connected": "Terhubung",
   "settings.browser.otherBrowser.notInstalled":
-    "Ekstensi tidak terdeteksi. Instal ekstensi ZCode Browser Bridge di {browser}.",
+    "Ekstensi tidak terdeteksi. Instal ekstensi Codez Browser Bridge di {browser}.",
   "settings.browser.otherBrowser.steps.chrome":
     "Untuk menginstal ekstensi, buka {url} di browser Anda. Aktifkan “Mode developer” di pojok kanan atas, lalu klik “Muat yang belum dipaketkan” di pojok kiri atas dan pilih folder di bawah.",
   "settings.browser.otherBrowser.steps.edge":
@@ -4438,7 +4438,7 @@ const idID: Record<string, string> = {
   "settings.browser.otherBrowser.openFolder": "Buka folder ekstensi",
   "settings.browser.otherBrowser.openFailed": "Gagal membuka folder ekstensi.",
   "settings.browser.otherBrowser.unavailable":
-    "Port koneksi sedang digunakan. Tutup jendela atau instans ZCode tambahan, lalu mulai ulang ZCode.",
+    "Port koneksi sedang digunakan. Tutup jendela atau instans Codez tambahan, lalu mulai ulang Codez.",
   "settings.browser.import.title": "Impor status login Chrome",
   "settings.browser.import.description":
     "Impor status login Chrome Anda satu kali ke browser bawaan agar AI dapat membuka situs tempat Anda sudah login dan bekerja lebih lancar.",
@@ -4456,13 +4456,13 @@ const idID: Record<string, string> = {
   "settings.browser.import.elevationCancelled":
     "Pemberian akses administrator Windows dibatalkan. Tidak ada cookie yang diimpor.",
   "settings.browser.import.helperVerificationFailed":
-    "ZCode gagal memverifikasi komponen impor amannya untuk Windows. Instal ulang atau perbarui ZCode sebelum mengimpor cookie.",
+    "Codez gagal memverifikasi komponen impor amannya untuk Windows. Instal ulang atau perbarui Codez sebelum mengimpor cookie.",
   "settings.browser.import.appBoundFailed":
     "Windows gagal mendekripsi cookie Chrome yang dilindungi App-Bound. Tidak ada cookie yang diimpor.",
   "settings.browser.import.adminConfirmTitle":
     "Izinkan akses administrator untuk mengimpor cookie Chrome?",
   "settings.browser.import.adminConfirmDescription":
-    "Di Windows, Chrome melindungi cookie dengan enkripsi App-Bound. Khusus untuk impor ini, ZCode akan meminta akses administrator, menjalankan layanan sistem sementara, lalu segera menghapus layanan tersebut setelah impor selesai. ZCode tidak pernah membaca atau mengimpor sandi Chrome.",
+    "Di Windows, Chrome melindungi cookie dengan enkripsi App-Bound. Khusus untuk impor ini, Codez akan meminta akses administrator, menjalankan layanan sistem sementara, lalu segera menghapus layanan tersebut setelah impor selesai. Codez tidak pernah membaca atau mengimpor sandi Chrome.",
   "settings.browser.import.adminConsent":
     "Saya mengizinkan akses administrator hanya untuk impor cookie ini",
   "settings.browser.import.adminConfirmAction": "Lanjutkan dan minta akses",
@@ -4529,7 +4529,7 @@ const idID: Record<string, string> = {
   "settings.mcp.trust.trusted": "Deklarasi saat ini dipercaya",
   "settings.mcp.trust.failed":
     "Deklarasi telah berubah atau fitur kepercayaan tidak tersedia. Segarkan lalu coba lagi.",
-  "settings.mcp.description": "Kelola konfigurasi server MCP yang digunakan ZCode Agent.",
+  "settings.mcp.description": "Kelola konfigurasi server MCP yang digunakan Codez Agent.",
   "settings.mcp.create.open": "Tambahkan server MCP",
   "settings.mcp.import.open": "Impor server MCP dari agen eksternal",
   "settings.mcp.import.action": "Impor",
@@ -4565,7 +4565,7 @@ const idID: Record<string, string> = {
     "Buka otorisasi untuk menyelesaikan penyambungan server MCP dari plugin ini.",
   "settings.mcp.oauth.openAuthorization": "Buka otorisasi",
   "settings.mcp.statusOnlyUnsupported":
-    "ZCode Agent ini tidak dapat menyegarkan status OAuth. Perbarui atau mulai ulang ZCode, lalu buka kembali pengaturan MCP untuk menjalankan penyegaran penuh.",
+    "Codez Agent ini tidak dapat menyegarkan status OAuth. Perbarui atau mulai ulang Codez, lalu buka kembali pengaturan MCP untuk menjalankan penyegaran penuh.",
   "settings.mcp.refreshFailed": "Gagal menyegarkan status MCP: {error}",
   "settings.mcp.status.toolCount": "{count} alat",
   "settings.mcp.status.connectedReason": "Terhubung dan tersedia.",
@@ -4591,7 +4591,7 @@ const idID: Record<string, string> = {
   "settings.mcp.failure.official_origin_untrusted":
     "URL server MCP tidak lolos pemeriksaan keamanan. Koneksi diblokir.",
   "settings.mcp.failure.not_authenticated":
-    "Anda belum masuk. Masuk ke ZCode untuk menggunakan server MCP ini.",
+    "Anda belum masuk. Masuk ke Codez untuk menggunakan server MCP ini.",
   "settings.mcp.failure.coding_plan_required":
     "Akun ini belum memiliki Coding Plan. Beli atau konfigurasikan Coding Plan untuk menggunakan server MCP ini.",
   "settings.mcp.failure.server_not_found":
@@ -4609,7 +4609,7 @@ const idID: Record<string, string> = {
   "settings.mcp.failureAdvice.config_invalid":
     "Periksa perintah MCP, argumen, alamat server, dan variabel lingkungan. Perbaiki konfigurasi, lalu segarkan status.",
   "settings.mcp.failureAdvice.runtime_unavailable":
-    "Pada perangkat yang menjalankan server MCP ini, instal atau konfigurasikan lingkungan eksekusi yang diperlukan. Pastikan ZCode dapat menemukan perintah untuk memulai server.",
+    "Pada perangkat yang menjalankan server MCP ini, instal atau konfigurasikan lingkungan eksekusi yang diperlukan. Pastikan Codez dapat menemukan perintah untuk memulai server.",
   "settings.mcp.failureAdvice.process_start_failed":
     "Pada perangkat yang menjalankan server MCP ini, periksa perintah untuk memulai server, direktori kerja, jalur skrip, dan izin eksekusi. Instal dependensi Python dari file persyaratan plugin (misalnya requirements.txt) menggunakan interpreter atau lingkungan virtual yang digunakan oleh perintah tersebut. Untuk server MCP berbasis Node, periksa Node.js dan dependensi paket. Segarkan status setelah memperbaiki lingkungan.",
   "settings.mcp.failureAdvice.network_unreachable":
@@ -4623,11 +4623,11 @@ const idID: Record<string, string> = {
   "settings.mcp.failureAdvice.unexpected_disconnect":
     "Tinjau kesalahan di bawah dan log server. Periksa apakah proses berhenti, ada dependensi yang hilang, atau koneksi terputus, lalu segarkan status.",
   "settings.mcp.failureAdvice.oauth_authorization_failed":
-    "Buka kembali tautan otorisasi server MCP ini. Selesaikan otorisasi di browser, lalu kembali ke ZCode dan segarkan status.",
+    "Buka kembali tautan otorisasi server MCP ini. Selesaikan otorisasi di browser, lalu kembali ke Codez dan segarkan status.",
   "settings.mcp.failureAdvice.official_origin_untrusted":
     "Pastikan plugin dan alamat server berasal dari konfigurasi tepercaya. Jangan nonaktifkan pemeriksaan keamanan atau masukkan kredensial login pada alamat yang tidak dikenal.",
   "settings.mcp.failureAdvice.not_authenticated":
-    "Masuk ke ZCode, lalu segarkan status MCP. Jika akun masih terlihat sudah masuk, masuk kembali dan coba lagi.",
+    "Masuk ke Codez, lalu segarkan status MCP. Jika akun masih terlihat sudah masuk, masuk kembali dan coba lagi.",
   "settings.mcp.failureAdvice.coding_plan_required":
     "Di pengaturan model, periksa Coding Plan akun serta tim atau proyek yang dipilih. Pastikan akses sudah aktif, lalu segarkan status.",
   "settings.mcp.failureAdvice.server_not_found":
@@ -4709,7 +4709,7 @@ const idID: Record<string, string> = {
   "settings.mcpServers.import.targetLabel": "Tujuan impor",
   "settings.mcpServers.import.target.global": "Impor ke cakupan global",
   "settings.mcpServers.import.target.project": "Impor ke proyek",
-  "settings.mcpServers.import.importing": "Mengimpor server MCP ke ZCode",
+  "settings.mcpServers.import.importing": "Mengimpor server MCP ke Codez",
   "settings.mcpServers.import.imported": "Diimpor",
   "settings.mcpServers.import.skipped": "Dilewati",
   "settings.mcpServers.import.failed": "Gagal",
@@ -4853,7 +4853,7 @@ const idID: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.trial.label": "Masa uji coba",
   "settings.modelProvider.startPlan.highlight.trial.value": "5 hari kalender",
   "settings.modelProvider.startPlan.highlight.trial.description":
-    "Masa uji coba dimulai setelah Anda masuk ke ZCode 3.x.",
+    "Masa uji coba dimulai setelah Anda masuk ke Codez 3.x.",
   "settings.modelProvider.startPlan.highlight.quota.label": "Kuota harian",
   "settings.modelProvider.startPlan.highlight.quota.value": "3 juta token per hari",
   "settings.modelProvider.startPlan.highlight.quota.description":
@@ -4863,7 +4863,7 @@ const idID: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.metering.description":
     "Penggunaan baru dihitung setelah Anda menggunakan model unggulan GLM di platform ini.",
   "settings.modelProvider.startPlan.compatibility":
-    "Mendukung BYOK dan BYOA. ZCode mengelola URL dasar, format API, dan kunci API secara otomatis.",
+    "Mendukung BYOK dan BYOA. Codez mengelola URL dasar, format API, dan kunci API secara otomatis.",
   "settings.modelProvider.codingPlan.title": "{provider} - Coding Plan",
   "settings.modelProvider.codingPlan.webview.title": "Tingkatkan paket",
   "settings.modelProvider.codingPlan.webview.authInjectFailed":
@@ -5002,7 +5002,7 @@ const idID: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle":
     "Tambahkan anggota ke paket tim Anda",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "Tambahkan diri Anda atau anggota lain di halaman pengelolaan paket tim BigModel. Setelah anggota ditambahkan, kuota tim dapat digunakan di ZCode.",
+    "Tambahkan diri Anda atau anggota lain di halaman pengelolaan paket tim BigModel. Setelah anggota ditambahkan, kuota tim dapat digunakan di Codez.",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "Kelola paket tim",
   "settings.modelProvider.codingPlan.manage": "Kelola",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -5397,7 +5397,7 @@ const idID: Record<string, string> = {
   "settings.modelProvider.resetForm": "Atur ulang formulir",
   "settings.modelProvider.fieldHelp": "Tentang {field}",
   "settings.modelProvider.help.contextWindow":
-    "Jumlah token konteks yang dapat diproses model sekaligus. ZCode menggunakan nilai ini untuk mengelola konteks.\nJangan melebihi batas sebenarnya dari model.",
+    "Jumlah token konteks yang dapat diproses model sekaligus. Codez menggunakan nilai ini untuk mengelola konteks.\nJangan melebihi batas sebenarnya dari model.",
   "settings.modelProvider.help.maxOutputTokens":
     "Jumlah maksimum token yang boleh dihasilkan model dalam satu permintaan.\nJangan melebihi batas sebenarnya dari model.",
   "settings.modelProvider.help.inputModalities":
@@ -5413,7 +5413,7 @@ const idID: Record<string, string> = {
   "settings.modelProvider.help.advanced":
     "**Skema alat MFJS**: Mengaktifkan kompatibilitas dengan Moonshot Flavored JSON Schema, format yang umum digunakan oleh API model Kimi dari Moonshot. Aktifkan hanya jika API model memerlukan format ini.",
   "settings.modelProvider.help.followRecommendedConfig":
-    "Mencocokkan konfigurasi yang direkomendasikan berdasarkan ID model, URL dasar, dan format API. ZCode terus memperbarui rekomendasi dan otomatis menyinkronkannya untuk Anda.\nJika Anda mengubah suatu pengaturan secara manual, pengaturan tersebut beralih ke pengelolaan manual dan tidak lagi mengikuti pembaruan rekomendasi. Konfigurasi cerdas tetap mengelola pengaturan lainnya.",
+    "Mencocokkan konfigurasi yang direkomendasikan berdasarkan ID model, URL dasar, dan format API. Codez terus memperbarui rekomendasi dan otomatis menyinkronkannya untuk Anda.\nJika Anda mengubah suatu pengaturan secara manual, pengaturan tersebut beralih ke pengelolaan manual dan tidak lagi mengikuti pembaruan rekomendasi. Konfigurasi cerdas tetap mengelola pengaturan lainnya.",
   "settings.modelProvider.modelDefaultsLoaded":
     "Konfigurasi cerdas yang sesuai untuk model ini ditemukan",
   "settings.modelProvider.modelConfigIncomplete": "Konfigurasi model belum lengkap",
@@ -5496,7 +5496,7 @@ const idID: Record<string, string> = {
   "settings.usage.sourceProvider": "Sumber: {provider}",
   "settings.usage.billingBanner.title": "Coding Plan {provider}",
   "settings.usage.billingBanner.description":
-    "Hubungkan akun {provider} untuk melihat manfaat Coding Plan Anda. Setelah pembelian atau penyiapan selesai, lanjutkan menulis kode di ZCode.",
+    "Hubungkan akun {provider} untuk melihat manfaat Coding Plan Anda. Setelah pembelian atau penyiapan selesai, lanjutkan menulis kode di Codez.",
   "settings.usage.billingBanner.compactDescription":
     "Hubungkan akun {provider} untuk menyinkronkan data penggunaan.",
   "settings.usage.billingBanner.buy": "Beli Coding Plan",
@@ -5563,7 +5563,7 @@ const idID: Record<string, string> = {
   "settings.usage.entitlementFiveHourUsage": "Sisa kuota 5 jam",
   "settings.usage.entitlementWeeklyUsage": "Sisa kuota mingguan",
   "settings.usage.entitlementMonthlyMcpUsage": "Panggilan alat",
-  "settings.usage.entitlementServerMcpUsage": "ZCode MCP",
+  "settings.usage.entitlementServerMcpUsage": "Codez MCP",
   "settings.usage.entitlementResetAt": "Direset pada {time}",
   "settings.usage.entitlementUsageDetails": "Rincian penggunaan alat",
   "settings.usage.entitlementPromptCap": "Kuota prompt 5 jam",
@@ -5621,10 +5621,10 @@ const idID: Record<string, string> = {
   "sidebar.usage.plan.fiveHour": "5 jam",
   "sidebar.usage.plan.weekly": "Mingguan",
   "sidebar.usage.plan.toolCalls": "Panggilan alat",
-  "sidebar.usage.plan.mcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcpDescription":
-    "Total kuota harian untuk MCP dari semua plugin bawaan ZCode",
+  "sidebar.usage.plan.mcp": "Codez MCP",
+  "sidebar.usage.plan.codezMcp": "Codez MCP",
+  "sidebar.usage.plan.codezMcpDescription":
+    "Total kuota harian untuk MCP dari semua plugin bawaan Codez",
   "chat.planUsage.title": "Penggunaan paket",
   "chat.planUsage.titleWithPlan": "Penggunaan paket {plan}",
   "chat.planUsage.providerFallback": "Penyedia saat ini",
@@ -5811,7 +5811,7 @@ const idID: Record<string, string> = {
   "settings.skills.delete.title": "Hapus skill",
   "settings.skills.delete.description":
     'Hapus "{name}"? Tindakan ini menghapus folder skill dari disk dan tidak dapat dibatalkan.',
-  "settings.skills.agent.glm": "ZCode Agent",
+  "settings.skills.agent.glm": "Codez Agent",
   "settings.skills.agent.unknown": "Sumber tidak dikenal",
   "settings.skills.create.open": "Skill baru",
   "settings.skills.create.taskCreateFailed":
@@ -5852,10 +5852,10 @@ const idID: Record<string, string> = {
   "settings.skills.import.mode.copy": "Salin",
   "settings.skills.import.mode.symlink": "Tautan simbolis",
   "settings.skills.import.mode.copy.description":
-    "Salin seluruh direktori skill ke ZCode. Perubahan berikutnya pada direktori agen eksternal tidak akan disinkronkan secara otomatis.",
+    "Salin seluruh direktori skill ke Codez. Perubahan berikutnya pada direktori agen eksternal tidak akan disinkronkan secara otomatis.",
   "settings.skills.import.mode.symlink.description":
-    "Buat tautan ke direktori skill agen eksternal. ZCode akan mengikuti perubahan pada sumber, tetapi jalur sumber harus tetap tersedia agar skill dapat digunakan.",
-  "settings.skills.import.importing": "Mengimpor skill ke ZCode",
+    "Buat tautan ke direktori skill agen eksternal. Codez akan mengikuti perubahan pada sumber, tetapi jalur sumber harus tetap tersedia agar skill dapat digunakan.",
+  "settings.skills.import.importing": "Mengimpor skill ke Codez",
   "settings.skills.import.imported": "Diimpor",
   "settings.skills.import.skipped": "Dilewati",
   "settings.skills.import.failed": "Gagal",
@@ -5905,7 +5905,7 @@ const idID: Record<string, string> = {
   "settings.skills.diagnostics.code.skill_not_found": "Skill tidak ditemukan",
   "settings.subagents.title": "Subagen",
   "settings.subagents.description":
-    "Kelola file Markdown subagen tingkat pengguna yang digunakan oleh ZCode Agent.",
+    "Kelola file Markdown subagen tingkat pengguna yang digunakan oleh Codez Agent.",
   "settings.subagents.workspaceScopeUnsupported":
     "Pembuatan atau pengeditan subagen di tingkat workspace tidak didukung",
   "settings.subagents.searchPlaceholder": "Cari subagen...",
@@ -6096,12 +6096,12 @@ const idID: Record<string, string> = {
   "settings.plugins.store.viewMoreFew": "Lihat {names}",
   "settings.plugins.store.showLess": "Tampilkan lebih sedikit",
   "settings.plugins.store.install": "Pasang",
-  "settings.plugins.store.extension.requiresUpdate": "Memerlukan versi ZCode yang lebih baru",
+  "settings.plugins.store.extension.requiresUpdate": "Memerlukan versi Codez yang lebih baru",
   "settings.plugins.store.extension.incompatibleHint":
-    "Plugin ini memerlukan versi ZCode yang lebih baru. Perbarui ZCode, lalu pasang plugin.",
+    "Plugin ini memerlukan versi Codez yang lebih baru. Perbarui Codez, lalu pasang plugin.",
   "settings.plugins.store.extension.title": "Menyertakan kode yang terus berjalan",
   "settings.plugins.store.extension.description":
-    "Saat plugin diaktifkan, kode ekstensinya terus berjalan di dalam ZCode.",
+    "Saat plugin diaktifkan, kode ekstensinya terus berjalan di dalam Codez.",
   "settings.plugins.store.extension.grantsTitle": "Izin yang diminta",
   "settings.plugins.store.extension.noGrants": "Tidak ada izin yang diminta",
   "settings.plugins.store.extension.consentNote":
@@ -6315,10 +6315,10 @@ const idID: Record<string, string> = {
   "settings.plugins.import.mode.copy": "Salin",
   "settings.plugins.import.mode.symlink": "Tautan simbolis",
   "settings.plugins.import.mode.copy.description":
-    "Salin seluruh direktori plugin ke ZCode dan daftarkan di plugins.dirs. Perubahan berikutnya pada direktori agen eksternal tidak akan disinkronkan secara otomatis.",
+    "Salin seluruh direktori plugin ke Codez dan daftarkan di plugins.dirs. Perubahan berikutnya pada direktori agen eksternal tidak akan disinkronkan secara otomatis.",
   "settings.plugins.import.mode.symlink.description":
-    "Buat tautan ke direktori plugin agen eksternal dan daftarkan tautan tersebut di plugins.dirs. ZCode akan mengikuti perubahan pada sumber, tetapi jalur sumber harus tetap tersedia agar plugin dapat digunakan.",
-  "settings.plugins.import.importing": "Mengimpor plugin ke ZCode",
+    "Buat tautan ke direktori plugin agen eksternal dan daftarkan tautan tersebut di plugins.dirs. Codez akan mengikuti perubahan pada sumber, tetapi jalur sumber harus tetap tersedia agar plugin dapat digunakan.",
+  "settings.plugins.import.importing": "Mengimpor plugin ke Codez",
   "settings.plugins.import.imported": "Diimpor",
   "settings.plugins.import.skipped": "Dilewati",
   "settings.plugins.import.failed": "Gagal",
@@ -6327,9 +6327,9 @@ const idID: Record<string, string> = {
   "settings.plugins.import.finish": "Selesai",
   "settings.commands.title": "Perintah",
   "settings.commands.description":
-    "Kelola file perintah .md milik ZCode Agent. Jalankan perintah dengan mengetik /command-name di chat.",
+    "Kelola file perintah .md milik Codez Agent. Jalankan perintah dengan mengetik /command-name di chat.",
   "settings.commands.sourceFilterLabel": "Filter sumber",
-  "settings.commands.source.zcodeAgent": "ZCode Agent",
+  "settings.commands.source.codezAgent": "Codez Agent",
   "settings.commands.add": "Baru",
   "settings.commands.addNew": "Perintah baru",
   "settings.commands.addDescription":
@@ -6391,10 +6391,10 @@ const idID: Record<string, string> = {
   "settings.commands.import.mode.copy": "Salin",
   "settings.commands.import.mode.symlink": "Tautan simbolis",
   "settings.commands.import.mode.copy.description":
-    "Salin file perintah ke ZCode. Perubahan berikutnya pada file agen eksternal tidak akan disinkronkan secara otomatis.",
+    "Salin file perintah ke Codez. Perubahan berikutnya pada file agen eksternal tidak akan disinkronkan secara otomatis.",
   "settings.commands.import.mode.symlink.description":
-    "Buat tautan ke file perintah agen eksternal. ZCode mengikuti perubahan pada file sumber, tetapi perintah ini hanya berfungsi selama jalur sumber tetap dapat diakses.",
-  "settings.commands.import.importing": "Sedang mengimpor perintah ke ZCode",
+    "Buat tautan ke file perintah agen eksternal. Codez mengikuti perubahan pada file sumber, tetapi perintah ini hanya berfungsi selama jalur sumber tetap dapat diakses.",
+  "settings.commands.import.importing": "Sedang mengimpor perintah ke Codez",
   "settings.commands.import.imported": "Diimpor",
   "settings.commands.import.skipped": "Dilewati",
   "settings.commands.import.failed": "Gagal",
@@ -6430,9 +6430,9 @@ const idID: Record<string, string> = {
   "settings.hooks.title": "Hook",
   "settings.workspaceFileSearch.title": "Cakupan pencarian workspace",
   "settings.workspaceFileSearch.description":
-    "Edit aturan .zcodeignore dengan sintaks .gitignore untuk mengatur cakupan pencarian file di workspace. Aturan berlaku pada pencarian berikutnya setelah disimpan.",
+    "Edit aturan .codezignore dengan sintaks .gitignore untuk mengatur cakupan pencarian file di workspace. Aturan berlaku pada pencarian berikutnya setelah disimpan.",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore belum ada. Pratinjau awal di bawah ini berisi salinan .gitignore dan aturan pengecualian default. Isinya baru ditulis ke workspace setelah Anda menyimpannya.",
+    ".codezignore belum ada. Pratinjau awal di bawah ini berisi salinan .gitignore dan aturan pengecualian default. Isinya baru ditulis ke workspace setelah Anda menyimpannya.",
   "settings.workspaceFileSearch.editorLabel": "Editor aturan pengecualian pencarian workspace",
   "settings.workspaceFileSearch.save": "Simpan",
   "settings.workspaceFileSearch.saved": "Tersimpan. Aturan berlaku pada pencarian berikutnya",
@@ -6444,7 +6444,7 @@ const idID: Record<string, string> = {
     "Gagal menerapkan operasi pada bagian ini. Periksa log",
   "settings.workspaceFileSearch.reveal": "Tampilkan lokasi file",
   "settings.workspaceFileSearch.revealHint":
-    "Simpan terlebih dahulu. File .zcodeignore berada di direktori akar workspace",
+    "Simpan terlebih dahulu. File .codezignore berada di direktori akar workspace",
   "settings.workspaceFileSearch.unsaved": "Perubahan belum disimpan",
   "settings.workspaceFileSearch.noWorkspace":
     "Belum ada workspace yang terbuka, sehingga aturan pengecualian pencarian tidak dapat diatur.",
@@ -6492,7 +6492,7 @@ const idID: Record<string, string> = {
   "settings.hooks.customJson": "JSON untuk kolom kustom",
   "settings.hooks.customJsonObjectError": "Kolom kustom harus berupa objek JSON.",
   "settings.hooks.customJsonParseError": "Gagal mengurai JSON untuk kolom kustom.",
-  "settings.plugins.zcodeOnly": "Hanya ZCode Agent",
+  "settings.plugins.codezOnly": "Hanya Codez Agent",
   "settingsSync.dialog.title": "Impor pengaturan",
   "settingsSync.dialog.description":
     "Hanya item yang belum ada yang akan diimpor. Pengaturan yang sudah ada akan dilewati secara otomatis.",
@@ -6501,8 +6501,8 @@ const idID: Record<string, string> = {
   "settingsSync.action.rescanning": "Memindai...",
   "settingsSync.action.importSelected": "Impor item yang dipilih",
   "settingsSync.action.importing": "Mengimpor...",
-  "settingsSync.action.finish": "Mulai gunakan ZCode",
-  "settingsSync.agent.zcode": "ZCode Agent",
+  "settingsSync.action.finish": "Mulai gunakan Codez",
+  "settingsSync.agent.codez": "Codez Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6551,7 +6551,7 @@ const idID: Record<string, string> = {
   "settingsSync.discovery.description":
     "Pengaturan agen yang dapat diimpor tidak lagi dipindai secara otomatis.",
   "settingsSync.discovery.helper":
-    "Hanya item yang belum ada yang akan diimpor. Pengaturan ZCode Anda saat ini tidak akan ditimpa.",
+    "Hanya item yang belum ada yang akan diimpor. Pengaturan Codez Anda saat ini tidak akan ditimpa.",
   "settingsSync.discovery.agentCount": "Agen yang ditemukan: {count}",
   "settingsSync.discovery.categoryCount": "Kategori yang ditemukan: {count}",
   "settingsSync.discovery.error": "Pemindaian gagal: {error}",
@@ -6577,7 +6577,7 @@ const idID: Record<string, string> = {
     "Impor perintah yang dipilih dari agen eksternal sebelum migrasi akhir.",
   "onboarding.stepDescription.agentSettings": "Pilih agen yang penyedia modelnya ingin Anda impor.",
   "onboarding.stepDescription.migration":
-    "Mulai migrasi, lalu tunggu hingga ZCode selesai mengimpor item pilihan Anda.",
+    "Mulai migrasi, lalu tunggu hingga Codez selesai mengimpor item pilihan Anda.",
   "onboarding.sessions.empty":
     "Belum ada workspace. Pindai riwayat lokal, lalu pilih workspace yang ingin dimigrasikan.",
   "onboarding.sessions.count": "{count} sesi",
@@ -6598,7 +6598,7 @@ const idID: Record<string, string> = {
   "onboarding.agentsFile.error": "Gagal memeriksa status migrasi AGENTS.md: {error}",
   "onboarding.agentsFile.confirmTitle": "Timpa AGENTS.md default?",
   "onboarding.agentsFile.confirmDescription":
-    "ZCode akan menyalin {source} ke {target}.\nJika file tujuan sudah ada, konfigurasi AGENTS default ZCode akan ditimpa.",
+    "Codez akan menyalin {source} ke {target}.\nJika file tujuan sudah ada, konfigurasi AGENTS default Codez akan ditimpa.",
   "onboarding.agentsFile.confirmAction": "Timpa dan migrasikan",
   "onboarding.finish.summary.label.imported": "Diimpor",
   "onboarding.finish.summary.label.skipped": "Dilewati",
@@ -6688,8 +6688,8 @@ const idID: Record<string, string> = {
   "chat.emptyResult.description":
     "Tugas ini selesai tanpa menghasilkan isi percakapan. Tugas mungkin dihentikan sebelum model memberikan respons.",
   "chat.placeholder.newTask":
-    "Tanyakan apa saja kepada ZCode, gunakan @ untuk menambahkan konteks atau / untuk memilih perintah atau kemampuan",
-  "chat.placeholder.newTaskMobile": "Tanyakan apa saja kepada ZCode…",
+    "Tanyakan apa saja kepada Codez, gunakan @ untuk menambahkan konteks atau / untuk memilih perintah atau kemampuan",
+  "chat.placeholder.newTaskMobile": "Tanyakan apa saja kepada Codez…",
   "chat.placeholder.followUpAsk": "Minta perubahan lanjutan",
   "chat.placeholder.followUpQueue": "Lanjutkan mengetik untuk mengantrekan perubahan lanjutan",
   "chat.placeholder.loading": "Menginisialisasi tugas...",
@@ -6988,7 +6988,7 @@ const idID: Record<string, string> = {
   "chat.compact.duplicateBlocked": "Kompresi sudah berjalan atau ada dalam antrean.",
   "chat.modelSwitch.contextWindowGuard.title": "Kompresikan konteks sebelum mengganti model",
   "chat.modelSwitch.contextWindowGuard.description":
-    "Percakapan ini telah menggunakan {used} token. Jumlah ini melebihi kapasitas konteks model {modelName}, yaitu {target} token setelah ruang untuk keluaran maksimum dicadangkan.\nKompresikan percakapan ini terlebih dahulu dengan model saat ini. Jika hasilnya muat dalam jendela konteks model tujuan, ZCode akan melanjutkan pergantian model.",
+    "Percakapan ini telah menggunakan {used} token. Jumlah ini melebihi kapasitas konteks model {modelName}, yaitu {target} token setelah ruang untuk keluaran maksimum dicadangkan.\nKompresikan percakapan ini terlebih dahulu dengan model saat ini. Jika hasilnya muat dalam jendela konteks model tujuan, Codez akan melanjutkan pergantian model.",
   "chat.modelSwitch.contextWindowGuard.compress": "Kompresi",
   "chat.modelSwitch.contextWindowGuard.runningBlocked":
     "Konteks yang digunakan percakapan ini melebihi kapasitas konteks model tujuan setelah ruang untuk keluaran maksimum dicadangkan. Percakapan harus dikompresi sebelum model diganti. Kompresi belum dapat dijalankan karena tugas saat ini masih berjalan. Tunggu hingga tugas selesai, lalu coba ganti model lagi.",
@@ -7000,11 +7000,11 @@ const idID: Record<string, string> = {
     "Computer Use sedang tidak aktif dan akan berjalan otomatis saat pertama kali digunakan",
   "chat.toolbar.computerUse.tooltip.starting": "Mengaktifkan plugin Computer Use…",
   "chat.toolbar.computerUse.tooltip.ready":
-    "Computer Use siap. Cukup jelaskan apa yang Anda ingin ZCode lakukan",
+    "Computer Use siap. Cukup jelaskan apa yang Anda ingin Codez lakukan",
   "chat.toolbar.computerUse.tooltip.permissionRequired":
     "Izin macOS belum diberikan. Klik untuk memberikan izin",
   "chat.toolbar.computerUse.tooltip.error":
-    "Gagal mengaktifkan Computer Use. Mulai ulang aplikasi ZCode dan coba lagi, atau minta ZCode memeriksa log",
+    "Gagal mengaktifkan Computer Use. Mulai ulang aplikasi Codez dan coba lagi, atau minta Codez memeriksa log",
   "chat.toolbar.computerUse.tooltip.sessionBusy":
     "Percakapan sedang berlangsung. Computer Use belum dapat diaktifkan atau dinonaktifkan. Coba lagi setelah percakapan selesai.",
   "chat.toolbar.mode.description":
@@ -7385,7 +7385,7 @@ const idID: Record<string, string> = {
     "Agen lokal tidak dapat dihubungi, sehingga alur kerja global tidak tersedia.",
   "workflows.hub.empty.title": "Belum ada alur kerja tersimpan di proyek yang Anda buka",
   "workflows.hub.empty.hint":
-    "Rancang alur kerja bersama ZCode di chat. Setelah alur kerja berhasil dijalankan, minta ZCode menyimpannya ke proyek. Proyek yang tidak sedang dibuka tidak muncul di sini.",
+    "Rancang alur kerja bersama Codez di chat. Setelah alur kerja berhasil dijalankan, minta Codez menyimpannya ke proyek. Proyek yang tidak sedang dibuka tidak muncul di sini.",
   "workflows.hub.noWorkspace": "Buka workspace untuk melihat alur kerjanya.",
   "workflows.hub.loadError": "Gagal membaca alur kerja: {error}",
   "workflows.hub.invalid": "{count} file tidak dapat dibaca",
@@ -7448,7 +7448,7 @@ const idID: Record<string, string> = {
   "workflows.hub.detail.description": "Deskripsi",
   "workflows.hub.detail.whenToUse": "Kapan digunakan",
   "workflows.hub.detail.whenToUse.help":
-    "Petunjuk bagi ZCode untuk menentukan kapan alur kerja ini tepat digunakan.",
+    "Petunjuk bagi Codez untuk menentukan kapan alur kerja ini tepat digunakan.",
   "workflows.hub.detail.args": "Argumen",
   "workflows.hub.detail.args.name": "Nama",
   "workflows.hub.detail.args.type": "Tipe",
@@ -7470,7 +7470,7 @@ const idID: Record<string, string> = {
   "workflows.hub.detail.meta.descriptionRequired": "Deskripsi wajib diisi",
   "workflows.hub.detail.script": "Skrip",
   "workflows.hub.detail.script.note":
-    "Skrip ini hanya dapat dibaca. Untuk mengubahnya, revisi skrip bersama ZCode di chat, lalu simpan versi baru.",
+    "Skrip ini hanya dapat dibaca. Untuk mengubahnya, revisi skrip bersama Codez di chat, lalu simpan versi baru.",
   "workflows.hub.detail.script.copy": "Salin skrip",
   "workflows.hub.detail.loadError": "Gagal membaca alur kerja ini: {reason}",
   "workflows.hub.detail.notFound": "Alur kerja ini sudah tidak ada di proyek.",
@@ -7661,10 +7661,10 @@ const idID: Record<string, string> = {
   "chat.toolCall.workflow.saveRun.announce.project": "Disimpan ke proyek",
   "chat.toolCall.workflow.saveRun.announce.global": "Disimpan sebagai alur kerja global",
   "chat.toolCall.workflow.saveRun.title": "Simpan alur kerja",
-  "chat.toolCall.workflow.saveRun.lead": "Biarkan ZCode menyempurnakan dan menyimpannya",
+  "chat.toolCall.workflow.saveRun.lead": "Biarkan Codez menyempurnakan dan menyimpannya",
   "chat.toolCall.workflow.saveRun.lead.hint":
-    "ZCode merangkum langkah-langkahnya menjadi alur kerja yang dapat Anda gunakan kembali, lalu meminta konfirmasi Anda.",
-  "chat.toolCall.workflow.saveRun.lead.sending": "Diserahkan ke ZCode…",
+    "Codez merangkum langkah-langkahnya menjadi alur kerja yang dapat Anda gunakan kembali, lalu meminta konfirmasi Anda.",
+  "chat.toolCall.workflow.saveRun.lead.sending": "Diserahkan ke Codez…",
   "chat.toolCall.workflow.saveRun.lead.unsupported":
     "Agen ini tidak dapat menyimpan secara langsung.",
   "chat.toolCall.workflow.saveRun.or": "atau simpan apa adanya",
@@ -8042,11 +8042,11 @@ const idID: Record<string, string> = {
   "chat.slash.subagents.title": "Agen",
   "chat.slash.subagents.empty": "Tidak ada agen yang cocok",
   "chat.slash.emptyUnavailable":
-    "Belum ada perintah garis miring yang tersedia untuk sesi ZCode Agent ini",
+    "Belum ada perintah garis miring yang tersedia untuk sesi Codez Agent ini",
   "chat.slash.emptyResults": "Tidak ada perintah garis miring yang cocok",
   "chat.error.connectionLost": "Koneksi ke agen terputus",
   "chat.error.runtimeRecycledReconnectFailed":
-    "Runtime agen ZCode telah dihentikan dan gagal tersambung kembali",
+    "Runtime agen Codez telah dihentikan dan gagal tersambung kembali",
   "chat.error.processExited": "Proses agen berhenti secara tak terduga",
   "chat.error.dismiss": "Tutup pesan kesalahan",
   "chat.error.retry": "Coba lagi",
@@ -8088,9 +8088,9 @@ const idID: Record<string, string> = {
   "chat.quota.startPlan.concurrentLimit.switchModel":
     "Jumlah permintaan bersamaan untuk model ini telah mencapai batas. Ganti model untuk melanjutkan tugas ini.",
   "chat.quota.mcp.quotaExhausted":
-    'Kuota ZCode MCP "{server}" untuk hari ini telah habis. Kuota akan direset besok.',
+    'Kuota Codez MCP "{server}" untuk hari ini telah habis. Kuota akan direset besok.',
   "chat.quota.mcp.codingPlanRequired":
-    'Tidak ada kuota untuk ZCode MCP "{server}". Masuk atau berlangganan Coding Plan untuk menggunakannya.',
+    'Tidak ada kuota untuk Codez MCP "{server}". Masuk atau berlangganan Coding Plan untuk menggunakannya.',
   "chat.quota.providerLimited":
     "Kuota akun ini telah habis atau batas paket telah tercapai. Tingkatkan atau sesuaikan paket untuk melanjutkan.",
   "chat.quota.action.upgrade": "Tingkatkan paket",
@@ -8281,52 +8281,52 @@ const idID: Record<string, string> = {
   "planTool.panel.syncing": "Menyinkronkan rencana…",
   "planTool.guidance.enterMode": "Mode perencanaan diaktifkan",
   "chat.permission.switchMode.placeholder": "Rencana implementasi",
-  "zcode.unavailable": "Agen AI tidak tersedia",
-  "zcode.initFailed": "Gagal memulai agen AI",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST":
+  "codez.unavailable": "Agen AI tidak tersedia",
+  "codez.initFailed": "Gagal memulai agen AI",
+  "codez.error.TASK_OWNED_BY_OTHER_HOST":
     "Tugas ini sudah berjalan di tampilan lain yang terhubung.",
-  "zcode.error.STALE_TASK_OWNER_COMMAND":
+  "codez.error.STALE_TASK_OWNER_COMMAND":
     "Tindakan ini diabaikan karena berasal dari eksekusi sebelumnya.",
-  "zcode.error.NO_ACTIVE_TASK_OWNER":
+  "codez.error.NO_ACTIVE_TASK_OWNER":
     "Tidak ada pemilik tugas aktif yang dapat menangani tindakan ini.",
-  "zcode.error.OWNER_COMMAND_FAILED": "Pemilik tugas gagal menyelesaikan tindakan ini.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  "codez.error.OWNER_COMMAND_FAILED": "Pemilik tugas gagal menyelesaikan tindakan ini.",
+  "codez.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "Ukuran total lampiran saat ini terlalu besar untuk satu permintaan. Hapus sebagian lampiran atau kompres lampiran, lalu coba lagi.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "codez.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "Lampiran gambar saat ini terlalu besar. Hapus sebagian gambar atau kompres gambar, lalu coba lagi.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "codez.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "Lampiran video saat ini terlalu besar. Hapus sebagian video atau kompres video, lalu coba lagi.",
-  "zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE":
+  "codez.error.CODEZ_RUNTIME_MODEL_UNAVAILABLE":
     "Model saat ini sudah tidak tersedia. Untuk melanjutkan, pilih model yang tersedia dari daftar model saat ini.",
-  "zcode.error.ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "codez.error.CODEZ_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "Model saat ini tidak tersedia. Periksa apakah akun yang sedang digunakan sudah ditambahkan ke daftar anggota proyek.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "codez.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code tidak mengenali {command}. Periksa nama perintah atau beralih ke Agent atau skill yang mendukung perintah tersebut, lalu coba lagi.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "codez.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code tidak mengenali {command} (argumen: {args}). Periksa nama perintah atau beralih ke Agent atau skill yang mendukung perintah tersebut, lalu coba lagi.",
-  "zcode.error.providerBusiness.1006": "Sesi masuk Anda telah berakhir. Silakan masuk kembali.",
-  "zcode.error.providerBusiness.1005":
+  "codez.error.providerBusiness.1006": "Sesi masuk Anda telah berakhir. Silakan masuk kembali.",
+  "codez.error.providerBusiness.1005":
     "Kuota paket gratis untuk hari ini sudah habis. Beralihlah ke langganan Coding Plan atau model lain, atau tunggu hingga kuota direset.",
-  "zcode.error.providerBusiness.3006":
+  "codez.error.providerBusiness.3006":
     "Model saat ini tidak termasuk dalam paket ini. Beralihlah ke model yang diizinkan, lalu coba lagi.",
-  "zcode.error.providerBusiness.3002": "Anda terlalu sering mengirim permintaan. Coba lagi nanti.",
-  "zcode.error.providerBusiness.3001":
+  "codez.error.providerBusiness.3002": "Anda terlalu sering mengirim permintaan. Coba lagi nanti.",
+  "codez.error.providerBusiness.3001":
     "Parameter permintaan tidak valid. Periksa masukan, lalu coba lagi.",
-  "zcode.error.providerBusiness.3008":
+  "codez.error.providerBusiness.3008":
     "Sistem sedang sibuk. Ganti model, beralih ke langganan Coding Plan, atau coba lagi nanti.",
-  "zcode.error.providerBusiness.3009":
+  "codez.error.providerBusiness.3009":
     "Sistem sedang sibuk. Ganti model, beralih ke langganan Coding Plan, atau coba lagi nanti.",
-  "zcode.error.providerBusiness.3010":
+  "codez.error.providerBusiness.3010":
     "Sistem sedang sibuk. Ganti model, beralih ke langganan Coding Plan, atau coba lagi nanti.",
-  "zcode.error.providerBusiness.3102":
+  "codez.error.providerBusiness.3102":
     "Perangkat Anda sedang luring saat tugas ini mendapat giliran. Kuota telah dikembalikan. Pastikan perangkat tetap daring, lalu buat tugas di luar jam sibuk yang baru.",
-  "zcode.error.providerBusiness.3106":
+  "codez.error.providerBusiness.3106":
     "Eksekusi ini melampaui batas waktu maksimum untuk satu kali eksekusi. Buat tugas di luar jam sibuk yang baru untuk melanjutkan.",
-  "zcode.error.offPeakTicketExpired":
+  "codez.error.offPeakTicketExpired":
     "Tugas di luar jam sibuk ini tidak dapat dilanjutkan lagi. Buat tugas di luar jam sibuk yang baru.",
-  "zcode.error.providerBusiness.2007":
+  "codez.error.providerBusiness.2007":
     "Layanan hulu untuk sementara tidak tersedia. Coba lagi nanti.",
-  "zcode.error.providerBusiness.429": "Anda terlalu sering mengirim permintaan. Coba lagi nanti.",
+  "codez.error.providerBusiness.429": "Anda terlalu sering mengirim permintaan. Coba lagi nanti.",
   "debugInfo.taskId": "ID tugas",
   "debugInfo.traceId": "ID penelusuran",
   "debugInfo.sessionId": "ID sesi",
@@ -8353,7 +8353,7 @@ const idID: Record<string, string> = {
   "resourceManager.network.empty": "Menunggu permintaan jaringan baru…",
   "resourceManager.network.noMatches": "Tidak ada permintaan yang cocok",
   "resourceManager.storage": "Penyimpanan",
-  "resourceManager.appUsage": "ZCode",
+  "resourceManager.appUsage": "Codez",
   "resourceManager.systemUsage": "Sistem",
   "resourceManager.category.base": "Layanan dasar",
   "resourceManager.category.task": "Proses tugas",
@@ -8605,7 +8605,7 @@ const idID: Record<string, string> = {
   "feedback.submit.template.section.errorSummaryLine": "Ringkasan kesalahan: {message}",
   "feedback.submit.template.section.errorDetail": "Detail kesalahan",
   "feedback.submit.template.section.errorTraceId": "TraceID: {traceId}",
-  "feedback.submit.template.section.copyErrorHeading": "Informasi kesalahan ZCode",
+  "feedback.submit.template.section.copyErrorHeading": "Informasi kesalahan Codez",
   "feedback.submit.template.section.notProvided": "Tidak diberikan",
   "feedback.submit.template.section.remoteLogEmpty": "Tidak ada log koneksi yang terekam",
   "feedback.submit.template.section.taskFeedbackTitle": "Umpan balik tentang tugas: {title}",
@@ -8771,7 +8771,7 @@ const idID: Record<string, string> = {
   "automations.statusFilter.failed": "Gagal",
   "automations.statusFilter.empty": "Tidak ada tugas yang cocok dengan filter ini",
   "offPeak.keepAwakeBanner":
-    "Cegah komputer masuk mode tidur selama sesi percakapan ZCode berlangsung.",
+    "Cegah komputer masuk mode tidur selama sesi percakapan Codez berlangsung.",
   "offPeak.sectionTitle": "Tugas waktu senggang",
   "offPeak.createButton": "Buat tugas waktu senggang",
   "offPeak.templates.sectionTitle": "Templat tugas waktu senggang",
@@ -8830,7 +8830,7 @@ const idID: Record<string, string> = {
   "offPeak.form.titlePlaceholder": "Mis. refaktor setiap malam",
   "offPeak.form.instructionsLabel": "Instruksi",
   "offPeak.form.instructionsPlaceholder":
-    "Jelaskan tugas yang dapat dikerjakan ZCode di latar belakang, termasuk hasil yang diharapkan dan batasan yang berlaku…",
+    "Jelaskan tugas yang dapat dikerjakan Codez di latar belakang, termasuk hasil yang diharapkan dan batasan yang berlaku…",
   "offPeak.form.permissionWarning":
     "Tugas waktu senggang berjalan tanpa pengawasan. Jika ada tindakan yang memerlukan konfirmasi, tugas akan dijeda sampai Anda merespons.",
   "offPeak.form.modelLabel": "Model",
@@ -9033,9 +9033,9 @@ const idID: Record<string, string> = {
   "automations.runs.prevPage": "Sebelumnya",
   "automations.runs.nextPage": "Berikutnya",
   "chat.cuaReadiness.toolsNotLoaded":
-    "ZCode Computer Use masih dalam tahap persiapan. Alatnya belum selesai dimuat ({count} alat sudah dimuat). Berikan izin di bawah ini. Alat akan muncul setelah komponen pendukung siap.",
+    "Codez Computer Use masih dalam tahap persiapan. Alatnya belum selesai dimuat ({count} alat sudah dimuat). Berikan izin di bawah ini. Alat akan muncul setelah komponen pendukung siap.",
   "chat.cuaReadiness.toolsPreparing":
-    "ZCode Computer Use masih dalam tahap persiapan. Alatnya belum dimuat. Berikan izin di bawah ini. Alat akan muncul setelah komponen pendukung siap.",
+    "Codez Computer Use masih dalam tahap persiapan. Alatnya belum dimuat. Berikan izin di bawah ini. Alat akan muncul setelah komponen pendukung siap.",
   "chat.toolCall.cua.requestAccess": "Periksa izin akses Computer Use",
   "chat.toolCall.cua.appName": "Computer Use",
   "chat.toolCall.cua.listApps": "Tampilkan daftar aplikasi yang berjalan",
@@ -9158,9 +9158,9 @@ const idID: Record<string, string> = {
   "cuaPermission.modal.restartButton": "Mulai ulang Helper",
   "cuaPermission.modal.restarting": "Memulai ulang Helper…",
   "cuaPermission.modal.restartFailed": "Gagal memulai ulang Helper: {error}",
-  "cuaPermission.modal.relaunchAppButton": "Mulai ulang ZCode",
+  "cuaPermission.modal.relaunchAppButton": "Mulai ulang Codez",
   "cuaPermission.modal.relaunchAppHint":
-    "Masih belum berfungsi setelah Helper dimulai ulang? Mulai ulang ZCode untuk memuat ulang seluruh proses Helper.",
+    "Masih belum berfungsi setelah Helper dimulai ulang? Mulai ulang Codez untuk memuat ulang seluruh proses Helper.",
   "cuaPermission.status.granted": "Diberikan",
   "cuaPermission.status.missing": "Belum diberikan",
   "cuaPermission.status.unknown": "Tidak diketahui",
@@ -9174,7 +9174,7 @@ const idID: Record<string, string> = {
   "cuaPermission.tools.agentUpdateRequired":
     "Versi Agent yang terhubung terlalu lama untuk memeriksa kesiapan alat dengan aman. Perbarui atau mulai ulang Agent, lalu periksa lagi.",
   "cuaPermission.tools.untrustedRuntime":
-    "Alat Computer Use ditemukan, tetapi bukan berasal dari plugin ZCode yang telah diverifikasi. Periksa instalasi plugin, lalu periksa lagi.",
+    "Alat Computer Use ditemukan, tetapi bukan berasal dari plugin Codez yang telah diverifikasi. Periksa instalasi plugin, lalu periksa lagi.",
   "cuaPermission.perm.accessibility": "Aksesibilitas",
   "cuaPermission.perm.accessibility.purpose":
     "Membaca dan mengendalikan elemen antarmuka serta menyimulasikan input",
@@ -9186,7 +9186,7 @@ const idID: Record<string, string> = {
     "Tingkatkan versi macOS sebelum menggunakan Computer Use. Penyiapan izin tidak dapat diselesaikan pada versi lama.",
   "cuaPermission.ready": "Izin siap",
   "cuaPermission.ready.sessionValidationHint":
-    "Saat sesi pertama Anda dimulai, ZCode akan memverifikasi alat Computer Use khusus untuk sesi tersebut.",
+    "Saat sesi pertama Anda dimulai, Codez akan memverifikasi alat Computer Use khusus untuk sesi tersebut.",
   "settings.computerUse.title": "Computer Use",
   "settings.computerUse.toggleLabel": "Aktifkan Computer Use",
   "settings.computerUse.toggleDescription":
@@ -9238,13 +9238,13 @@ const idID: Record<string, string> = {
   "globalNotice.highspeed.textCopied": "Teks untuk dibagikan telah disalin",
   "globalNotice.highspeed.textCopyFailed": "Gagal menyalin teks untuk dibagikan. Coba lagi.",
   "globalNotice.highspeed.copyImage": "Salin gambar",
-  "globalNotice.highspeed.badge": "Manfaat eksklusif ZCode & Coding Plan",
+  "globalNotice.highspeed.badge": "Manfaat eksklusif Codez & Coding Plan",
   "globalNotice.highspeed.standardTaskSpeed": "Kecepatan pembuatan standar",
   "globalNotice.highspeed.relativeTaskDuration": "Waktu pembuatan relatif",
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "Waktu tunggu berkurang {percent}%",
   "globalNotice.highspeed.copySummary":
-    "Saya memakai kartu Highspeed ZCode dan menghemat {duration} detik. Coba juga. Unduh ZCode di https://zcode.z.ai",
+    "Saya memakai kartu Highspeed Codez dan menghemat {duration} detik. Coba juga. Unduh Codez di https://zcode.z.ai",
   "globalNotice.highspeed.imageSummary": "{tokens} token · hemat {duration} detik",
   "globalNotice.highspeed.close": "Tutup kartu berbagi Highspeed",
   "remoteSync.title": "Sinkronisasi data",
@@ -9255,7 +9255,7 @@ const idID: Record<string, string> = {
   "remoteSync.device.status.online": "Terhubung",
   "remoteSync.empty.title": "Tidak ada perangkat yang terhubung",
   "remoteSync.empty.description":
-    "Hubungkan perangkat SSH, WSL, atau Docker untuk mengirim konfigurasi perangkat ini ke direktori ~/.zcode di perangkat tersebut.",
+    "Hubungkan perangkat SSH, WSL, atau Docker untuk mengirim konfigurasi perangkat ini ke direktori ~/.codez di perangkat tersebut.",
   "remoteSync.empty.connect": "Hubungkan perangkat jarak jauh",
   "remoteSync.device.neverSynced": "Belum disinkronkan",
   "remoteSync.device.lastSynced.today": "Disinkronkan hari ini pukul {time}",
@@ -9323,7 +9323,7 @@ const idID: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "Item di perangkat jarak jauh berada di direktori kompatibilitas ~/.agents sehingga tidak dapat ditimpa",
   "remoteSync.blocked.externalDirectory":
-    "Plugin bernama sama di perangkat jarak jauh berada di luar ~/.zcode/plugins (misalnya di direktori checkout untuk pengembangan) sehingga tidak dapat diperbarui",
+    "Plugin bernama sama di perangkat jarak jauh berada di luar ~/.codez/plugins (misalnya di direktori checkout untuk pengembangan) sehingga tidak dapat diperbarui",
   "remoteSync.blocked.targetCompatConfig":
     "Perangkat jarak jauh menggunakan konfigurasi kompatibilitas ~/.agents. Pengiriman akan menonaktifkan konfigurasi tersebut",
   "remoteSync.blocked.sourceRemoved": "Sumber telah dihapus sehingga tidak dapat disinkronkan",
@@ -9393,12 +9393,12 @@ const idID: Record<string, string> = {
   "voiceInput.action.openSoundSettings": "Buka Pengaturan Suara",
   "voiceInput.permission.title": "Akses mikrofon diperlukan",
   "voiceInput.permission.description.mac":
-    'Klik "Minta lagi", lalu pilih "Izinkan" di dialog sistem. Anda juga dapat mengaktifkan akses untuk ZCode di Pengaturan Sistem › Privasi & Keamanan › Mikrofon.',
+    'Klik "Minta lagi", lalu pilih "Izinkan" di dialog sistem. Anda juga dapat mengaktifkan akses untuk Codez di Pengaturan Sistem › Privasi & Keamanan › Mikrofon.',
   "voiceInput.permission.reauthorize": "Minta lagi",
-  "voiceInput.permission.restartTitle": "Mulai ulang ZCode",
+  "voiceInput.permission.restartTitle": "Mulai ulang Codez",
   "voiceInput.permission.restartDescription":
-    'Izin mikrofon telah diatur ulang. Mulai ulang ZCode, klik mikrofon, lalu pilih "Izinkan" di dialog sistem.',
-  "voiceInput.permission.relaunch": "Mulai ulang ZCode",
+    'Izin mikrofon telah diatur ulang. Mulai ulang Codez, klik mikrofon, lalu pilih "Izinkan" di dialog sistem.',
+  "voiceInput.permission.relaunch": "Mulai ulang Codez",
   "voiceInput.permission.granted":
     "Akses mikrofon sudah aktif. Klik mikrofon untuk memulai input suara.",
   "voiceInput.permission.description.windows":

@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 export type Theme = "light" | "dark" | "zai-light" | "zai-dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
-const STORAGE_KEY = "zcode-theme";
-const BROWSER_THEME_SURFACE_ATTRIBUTE = "data-zcode-browser-theme-surface";
+const STORAGE_KEY = "codez-theme";
+const BROWSER_THEME_SURFACE_ATTRIBUTE = "data-codez-browser-theme-surface";
 const SYSTEM_DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
 
 function getSystemTheme(): ResolvedTheme {

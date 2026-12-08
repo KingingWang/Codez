@@ -3,8 +3,8 @@
 ## 边界
 
 内置浏览器打开本机 `file://` 的 `.html` / `.htm` 时，由 main 转成
-`zcode-html://` 地址。卡片、文件树、地址栏仍使用现有打开入口。
-仅 `persist:zcode-embedded-browser` 安装协议 handler；defaultSession 沿用现有加载逻辑，
+`codez-html://` 地址。卡片、文件树、地址栏仍使用现有打开入口。
+仅 `persist:codez-embedded-browser` 安装协议 handler；defaultSession 沿用现有加载逻辑，
 Web 和手机端不注入本机预览能力。HTTP/HTTPS 的导航语义不变。
 
 修复原因：Electron 默认赋予 file 页面额外的跨文件读取权限，sandbox 和
@@ -79,7 +79,7 @@ Agent browser-use 的 `navigate` 仍只允许 http/https/about:blank。
 
 - 「在默认浏览器中打开」：http/https 页面直接交给系统浏览器；其他预览页先请求 main 还原，main 返回 null 时不打开。
 - 设计面板写回：只写 main 还原的源文件；返回 null 时面板只读。
-- main 还原规则：仅接受 `zcode-html:` 地址，按资源请求的同一规则验证 hostname 签名与路径段，
+- main 还原规则：仅接受 `codez-html:` 地址，按资源请求的同一规则验证 hostname 签名与路径段，
   且结果必须是 `.html` / `.htm`；其他协议、伪造签名、目录外路径、非 HTML 一律返回 null。
   文件身份与资源请求共用同一个校验（`openPreviewFile`）：预览根不得被替换，真实路径须在预览根内，
   句柄须是普通文件且 nlink 为 1。字面路径与真实路径还须都是 HTML。因此目录内指向目录外或非 HTML 的
@@ -148,7 +148,7 @@ renderer 继续沿用现有 pendingUrl 和 guest 接管回执，不增加导航�
 可重复运行安全用例（仅使用本地 fixture，不调用模型）：
 
 ```bash
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/browser/files/browser-local-html-preview.test.ts'
+pnpm --filter @codez/desktop test:e2e -- --spec './test/e2e/browser/files/browser-local-html-preview.test.ts'
 ```
 
 ### 验证记录（2026-11-16，ZP-20261105-09 硬链接绕过修复）
@@ -165,7 +165,7 @@ pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/browser/files/browse
 
 - 分支已 rebase 到 `origin/staging`（`8ef505a287`）；`browser-local-html-preview.test.ts` 在该基线上通过（macOS / Electron）。
 - 多链接文件保持 403（决策见上文「多链接一律拒绝」），不放行 `node_modules` 或目标不敏感的文件。
-- 运行前需先执行 `pnpm build:cua`，否则 `node-repl-host` 的构建因缺少 `@zcode/zcode-cua` 产物而失败（与本改动无关）。
+- 运行前需先执行 `pnpm build:cua`，否则 `node-repl-host` 的构建因缺少 `@codez/codez-cua` 产物而失败（与本改动无关）。
 
 ### 验证记录（2026-11-23，ZP-20261117-05 地址改写修复）
 

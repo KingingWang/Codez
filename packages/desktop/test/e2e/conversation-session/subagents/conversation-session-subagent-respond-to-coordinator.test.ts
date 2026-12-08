@@ -6,7 +6,7 @@ import {
 import { assertIncomingMessage } from "#e2e/helpers/incoming-message-evidence";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TID_TOOL_SUMMARY_TRIGGER, TID_V4_SUBAGENT_OPEN_SIDE_PANE } from "@zcode/shared/test-ids";
+import { TID_TOOL_SUMMARY_TRIGGER, TID_V4_SUBAGENT_OPEN_SIDE_PANE } from "@codez/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import type { E2ENetworkCaptureArtifact } from "#e2e/helpers/network-capture-proxy";
 import {
@@ -46,7 +46,7 @@ const ERROR_RESPOND_TO_COORDINATOR_TOOL_CALL_ID = "toolu_e2e_error_respond_to_co
 // 的专属失败文案，导致产品正确显示“执行失败”时 E2E 误报。中英文都按共享状态文案校验。
 const TOOL_EXECUTION_FAILURE_LABELS = ["执行失败", "Failed"] as const;
 
-// O18 与 O19 的 TaskOutput 部分已剪枝：main 没有 TaskOutput（07-subagent.md「ZCode 当前实现」），
+// O18 与 O19 的 TaskOutput 部分已剪枝：main 没有 TaskOutput（07-subagent.md「Codez 当前实现」），
 // 父会话调用它只得到未知工具错误，专属卡片在父会话里不再可达。
 describe("会话区 BG25/O19 coordinator 专属卡片 E2E", () => {
   before(async function () {
@@ -250,7 +250,7 @@ describe("会话区 BG25/O19 coordinator 专属卡片 E2E", () => {
     this.timeout(E2E_TIMEOUT_MS);
 
     // Bug 原因：beforeEach 的全局新建会按当前导航决定 cwd。单独运行时它分配独立目录，
-    // child Bash 按相对路径等待 release 文件，而测试写在 ZCodeProject 下，child 永远等不到；
+    // child Bash 按相对路径等待 release 文件，而测试写在 CodezProject 下，child 永远等不到；
     // 排在 O18 之后才因上一个用例留在夹具项目而通过。这里显式回到夹具项目草稿。
     await prepareV4ConversationE2E();
     await selectCurrentV4FullAccessMode();

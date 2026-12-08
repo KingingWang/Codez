@@ -1,7 +1,7 @@
 import type { MobilePushEvent } from "#src/web-remote-relay/contract.js";
 
 /**
- * ZBot 把任务派到桌面 ZCode 时，建会话与续发命令的信封 clientId 固定使用此前缀（跨产品契约，ZBot 侧已确认）。
+ * ZBot 把任务派到桌面 Codez 时，建会话与续发命令的信封 clientId 固定使用此前缀（跨产品契约，ZBot 侧已确认）。
  * ZBot 在自己的对话里已报告进度，手机推送跳过这类执行（docs/web-remote-control/mobile-event-push.md §3.3）。
  */
 export const ZBOT_DISPATCH_CLIENT_ID_PREFIX = "zworker-dispatch-";

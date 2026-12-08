@@ -51,7 +51,7 @@ function parsePriority(value: string | undefined): AssistantCodeCommentPriority 
 
 export function extractAssistantCodeComments(content: string): AssistantCodeComment[] {
   // Bug 根因：模型常把 `::code-comment{}` 输出成单/三冒号或给值套中文弯引号，严格解析下
-  // 不出卡片且原文漏到正文。与 zcode-file-citation 共用兼容语法，保持两类 directive 规则一致。
+  // 不出卡片且原文漏到正文。与 codez-file-citation 共用兼容语法，保持两类 directive 规则一致。
   const directives = extractAssistantDirectives(
     content,
     CODE_COMMENT_DIRECTIVE_NAME,

@@ -22,7 +22,7 @@ export interface AssistantDirectivePrefixOptions {
 
 /**
  * 模型常把 `::name{}` 输出成单/三冒号，或给参数值套中文弯引号，导致协议无法识别、
- * 原文直接漏到正文。已知的 Assistant directive（zcode-file-citation、code-comment）
+ * 原文直接漏到正文。已知的 Assistant directive（codez-file-citation、code-comment）
  * 统一 opt-in 这套兼容语法；新 directive 默认仍走严格双冒号，需要时显式 opt-in。
  */
 export const MODEL_TOLERANT_DIRECTIVE_SYNTAX: AssistantDirectiveSyntaxOptions = {
@@ -32,7 +32,7 @@ export const MODEL_TOLERANT_DIRECTIVE_SYNTAX: AssistantDirectiveSyntaxOptions = 
 };
 
 export const CODE_COMMENT_DIRECTIVE_NAME = "code-comment";
-export const ZCODE_FILE_CITATION_DIRECTIVE_NAME = "zcode-file-citation";
+export const CODEZ_FILE_CITATION_DIRECTIVE_NAME = "codez-file-citation";
 
 /**
  * 已 opt-in 兼容语法的 directive 名单。各 directive 的流式投影都要暂存全部名单的前缀：
@@ -40,12 +40,12 @@ export const ZCODE_FILE_CITATION_DIRECTIVE_NAME = "zcode-file-citation";
  */
 export const MODEL_TOLERANT_DIRECTIVE_NAMES: readonly string[] = [
   CODE_COMMENT_DIRECTIVE_NAME,
-  ZCODE_FILE_CITATION_DIRECTIVE_NAME,
+  CODEZ_FILE_CITATION_DIRECTIVE_NAME,
 ];
 
 export const MODEL_TOLERANT_DIRECTIVE_PREFIX_OPTIONS: AssistantDirectivePrefixOptions = {
-  // 单冒号前缀至少到 `:zcode` / `:code-` 才暂存，避免 `10:c` 这类普通正文被误隐藏。
-  minimumSingleColonPrefixLength: ":zcode".length,
+  // 单冒号前缀至少到 `:codez` / `:code-` 才暂存，避免 `10:c` 这类普通正文被误隐藏。
+  minimumSingleColonPrefixLength: ":codez".length,
   singleColonDirectiveNames: MODEL_TOLERANT_DIRECTIVE_NAMES,
   tripleColonDirectiveNames: MODEL_TOLERANT_DIRECTIVE_NAMES,
 };

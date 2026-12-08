@@ -1,14 +1,14 @@
 import { createRoot } from "react-dom/client";
-import type { IServiceAccessor } from "@zcode/services";
+import type { IServiceAccessor } from "@codez/services";
 import type {
   IPlatformService,
   ManagedWorktreeInventoryEntry,
   ManagedWorktreeUsage,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { ServiceProvider } from "@/hooks/useServices.js";
-import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
+import { CodezIntlProvider } from "@/i18n/IntlProvider.js";
 import { WorktreesSettingsSection } from "@/managed-worktrees/index.js";
 import { TabStoreProvider } from "@/store/TabStoreProvider.js";
 import "@/styles.css";
@@ -17,13 +17,13 @@ import "@/styles.css";
 // 删除中与删除失败；占用空间逐个返回，只在调用 window.worktreeFixture.measureAll() 后才算完。
 const params = new URLSearchParams(location.search);
 const locale = params.get("locale") ?? "zh-CN";
-localStorage.setItem("zcode-locale-preference", locale);
+localStorage.setItem("codez-locale-preference", locale);
 document.documentElement.className =
   params.get("theme") === "dark" ? "theme-zai-dark dark" : "theme-zai-light";
 
 const now = Date.now();
 const HOUR = 3_600_000;
-const root = "/Users/dev/.zcode/worktrees";
+const root = "/Users/dev/.codez/worktrees";
 const project = { id: "project-z-code", name: "z-code" };
 const entries: ManagedWorktreeInventoryEntry[] = [
   {
@@ -176,7 +176,7 @@ Object.assign(window, {
 });
 
 createRoot(document.getElementById("root")!).render(
-  <ZCodeIntlProvider initialLocale={locale as "zh-CN" | "en-US"}>
+  <CodezIntlProvider initialLocale={locale as "zh-CN" | "en-US"}>
     <ServiceProvider services={services}>
       <PlatformProvider platform={platform}>
         <TabStoreProvider>
@@ -190,5 +190,5 @@ createRoot(document.getElementById("root")!).render(
         </TabStoreProvider>
       </PlatformProvider>
     </ServiceProvider>
-  </ZCodeIntlProvider>,
+  </CodezIntlProvider>,
 );

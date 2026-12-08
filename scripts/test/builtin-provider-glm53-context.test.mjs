@@ -6,8 +6,8 @@ import test from "node:test";
 import { tsImport } from "tsx/esm/api";
 
 const root = resolve(import.meta.dirname, "../..");
-const { decodeZCodeBuiltinRelease } = await tsImport(
-  pathToFileURL(resolve(root, "packages/provider-node/src/zcode-builtin-release.ts")).href,
+const { decodeCodezBuiltinRelease } = await tsImport(
+  pathToFileURL(resolve(root, "packages/provider-node/src/codez-builtin-release.ts")).href,
   import.meta.url,
 );
 // revision 50：维护者确认 GLM-5.3 标准版上下文为 500,000，所有入口相同；Flash / FlashX 不在范围内。
@@ -41,9 +41,9 @@ const entriesOf = (data) => {
   ];
 };
 
-for (const filename of ["zcode-builtin.json", "zcode-builtin.test.json"]) {
+for (const filename of ["codez-builtin.json", "codez-builtin.test.json"]) {
   const data = JSON.parse(await readFile(resolve(root, "config/provider", filename), "utf8"));
-  const rules = decodeZCodeBuiltinRelease(data).config.modelConfigRules;
+  const rules = decodeCodezBuiltinRelease(data).config.modelConfigRules;
 
   test(`${filename}: every built-in GLM-5.3 resolves to 500k`, () => {
     let found = 0;

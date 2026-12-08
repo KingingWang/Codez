@@ -1,4 +1,4 @@
-# ZCode open file sample
+# Codez open file sample
 
 E2E_OPEN_FILE_MD
 

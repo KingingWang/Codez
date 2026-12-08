@@ -13,7 +13,7 @@ import {
   TID_TASK_ITEM,
   TID_TASK_SETTINGS_BUTTON,
   TID_WORKSPACE_HELP_MENU_TRIGGER,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { clearAppData, clickTestIdByDom, pinE2ELocale } from "#e2e/helpers/desktop-app";
 import { openAutomationsPage } from "#e2e/helpers/dynamic-workflow-gray";
 import {

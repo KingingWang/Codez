@@ -22,12 +22,12 @@ import {
   IManagedWorktreeInventoryService,
   type IServiceAccessor,
   type ServiceDescriptor,
-} from "@zcode/services";
-import { Event } from "@zcode/rpc";
+} from "@codez/services";
+import { Event } from "@codez/rpc";
 import {
   MANAGED_WORKTREE_UNSUPPORTED_DEVICE_ERROR,
   type SourceServerConnectionState,
-} from "@zcode/shared";
+} from "@codez/shared";
 
 export function shouldDetachSourceSettingsAttachment(state: SourceServerConnectionState): boolean {
   // 只有 online generation 可继续服务设置，updating 也可能已经 dispose 旧连接。

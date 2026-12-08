@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { GIT_BINARY_UNAVAILABLE_ERROR } from "@zcode/shared";
+import { GIT_BINARY_UNAVAILABLE_ERROR } from "@codez/shared";
 import { DEFAULT_GIT_COMMAND_TIMEOUT_MS, DEFAULT_GIT_OUTPUT_BYTES } from "../config.js";
 import {
   createGitEnvironmentProvider,

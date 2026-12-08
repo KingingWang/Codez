@@ -43,7 +43,7 @@ describe("PDF page limit E2E fixture", () => {
   it.skipIf(!hostPdfinfoAvailable)(
     "is counted the same by the host pdfinfo and by the shim",
     async () => {
-      const homeDir = await mkdtemp(join(tmpdir(), "zcode-pdf-page-limit-real-"));
+      const homeDir = await mkdtemp(join(tmpdir(), "codez-pdf-page-limit-real-"));
       roots.push(homeDir);
       const shimEnvironment: NodeJS.ProcessEnv = { PATH: EXISTING_PATH };
       await installPdfPageLimitPdfinfoShim({
@@ -65,7 +65,7 @@ describe("PDF page limit E2E fixture", () => {
   );
 
   it("prepends a case-owned pdfinfo only for the PDF page limit spec", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-pdf-page-limit-shim-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "codez-pdf-page-limit-shim-"));
     roots.push(homeDir);
     const environment: NodeJS.ProcessEnv = { PATH: EXISTING_PATH };
 
@@ -73,8 +73,8 @@ describe("PDF page limit E2E fixture", () => {
 
     const shimDirectory = join(
       homeDir,
-      "ZCodeProject",
-      ".zcode-e2e",
+      "CodezProject",
+      ".codez-e2e",
       "conversation-session-pdf-page-limit",
       "bin",
     );
@@ -89,7 +89,7 @@ describe("PDF page limit E2E fixture", () => {
   });
 
   it("does not change PATH for unrelated specs", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-pdf-page-limit-shim-unrelated-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "codez-pdf-page-limit-shim-unrelated-"));
     roots.push(homeDir);
     const environment: NodeJS.ProcessEnv = { PATH: EXISTING_PATH };
 
@@ -104,14 +104,14 @@ describe("PDF page limit E2E fixture", () => {
   });
 
   it("preserves the Windows-style Path key instead of creating a competing PATH key", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-pdf-page-limit-shim-path-key-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "codez-pdf-page-limit-shim-path-key-"));
     roots.push(homeDir);
     const environment: NodeJS.ProcessEnv = { Path: EXISTING_PATH };
 
     const shimDirectory = join(
       homeDir,
-      "ZCodeProject",
-      ".zcode-e2e",
+      "CodezProject",
+      ".codez-e2e",
       "conversation-session-pdf-page-limit",
       "bin",
     );
@@ -127,7 +127,7 @@ describe("PDF page limit E2E fixture", () => {
   });
 
   it.skipIf(isWindows)("answers the fixture page counts and fails for any other file", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-pdf-page-limit-shim-run-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "codez-pdf-page-limit-shim-run-"));
     roots.push(homeDir);
     const environment: NodeJS.ProcessEnv = { PATH: EXISTING_PATH };
     await installPdfPageLimitPdfinfoShim({ environment, homeDir, specs: [SPEC] });

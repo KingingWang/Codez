@@ -7,7 +7,7 @@ import {
   browserUseDefaultBrowserSchema,
   type BrowserUseExtensionBrowser,
   type ChromeExtensionBridgeStatus,
-} from "@zcode/shared";
+} from "@codez/shared";
 import {
   TID_SETTINGS_BROWSER_DEFAULT_BROWSER_ITEM,
   TID_SETTINGS_BROWSER_DEFAULT_BROWSER_TRIGGER,
@@ -15,7 +15,7 @@ import {
   TID_SETTINGS_BROWSER_EXTENSION_STATUS,
   TID_SETTINGS_BROWSER_EXTENSIONS_PAGE_LINK,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import {
   Select,
@@ -28,7 +28,7 @@ import { toast } from "@/components/ui/toast.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useSettings } from "@/hooks/useSettingService.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 import { SettingsRow } from "@/settings/SettingsPageParts.js";
 
@@ -38,7 +38,7 @@ import { SettingsRow } from "@/settings/SettingsPageParts.js";
  * spec：docs/browser-use/2026-11-18-chrome-extension-backend-spec.md §5.1、§8
  */
 export function DefaultBrowserSettings() {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const { settings, update } = useSettings({ services: useBaseWorkspaceServices() });
   const [saving, setSaving] = useState(false);
   const label = intl.formatMessage({ id: "settings.browser.otherBrowser.defaultBrowser" });
@@ -102,7 +102,7 @@ export function DefaultBrowserSettings() {
 /** 「控制我的 Chrome / Edge」：已连接时只显示「已连接」；未连接时提示安装扩展并给出该浏览器的步骤。 */
 function ExtensionBrowserConnectionRow({ browser }: { browser: BrowserUseExtensionBrowser }) {
   const platform = usePlatform();
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const [status, setStatus] = useState<ChromeExtensionBridgeStatus | null>(null);
   const [opening, setOpening] = useState(false);
 

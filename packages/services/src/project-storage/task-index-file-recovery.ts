@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
-import { classifyDatabaseStartupError, type DatabaseStartupErrorCode } from "@zcode/shared";
+import { classifyDatabaseStartupError, type DatabaseStartupErrorCode } from "@codez/shared";
 
 export const TASKS_INDEX_FILE = "tasks-index.sqlite";
 

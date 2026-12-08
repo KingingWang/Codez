@@ -3,7 +3,7 @@ import {
   BROWSER_DEFAULT_BROWSER_NAME_METADATA_KEY,
   BROWSER_USE_DEFAULT_BROWSER_NAMES,
   HostResponseTypes,
-} from "@zcode/shared";
+} from "@codez/shared";
 import type {
   BrowserBackendDescriptor,
   BrowserClientMode,
@@ -11,7 +11,7 @@ import type {
   BrowserCommandResult,
   BrowserRecordingArtifact,
   BrowserUseDefaultBrowser,
-} from "@zcode/shared";
+} from "@codez/shared";
 
 /**
  * host↔main browser 执行桥。host 侧把一条命令经 parentPort 发给 main（WebContentsView+CDP 执行），
@@ -147,7 +147,7 @@ export function createBrowserControlMainBridge(deps: {
   };
   const descriptor: Omit<BrowserBackendDescriptor, "id" | "generation"> = {
     type: "iab",
-    name: "ZCode In-app Browser",
+    name: "Codez In-app Browser",
     capabilities: {
       // capability collection 只列 optional capability；tabs/cua/screenshot/dialog 是 core API，
       // 不能伪装成 capability。viewport 是 Playwright-like Tab 核心 API；browser capability
@@ -171,7 +171,7 @@ export function createBrowserControlMainBridge(deps: {
       "BrowserRecordingAPI.cancel": true,
     },
     metadata: {
-      provider: "zcode-desktop-iab",
+      provider: "codez-desktop-iab",
       controlScopes: "1",
     },
   };

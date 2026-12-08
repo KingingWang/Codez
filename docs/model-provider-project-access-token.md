@@ -6,9 +6,9 @@
 
 ## 已确认行为
 
-- 个人/团队/Standalone 查找专用 Key；不存在时创建。个人名称 zcode-api-key；团队名称 zcode-team-api-key，保留 keyType=2；创建显式 usageScene=1。查询不增加 usageScene 过滤。
+- 个人/团队/Standalone 查找专用 Key；不存在时创建。个人名称 codez-api-key；团队名称 codez-team-api-key，保留 keyType=2；创建显式 usageScene=1。查询不增加 usageScene 过滤。
 - 返回的 apiKey 是非 Secret 的 Key ID，作为签发路径参数。组织、项目和 Key ID 分别编码，不跨项目挑选 Key。
-- POST /api/biz/v1/organization/{org}/projects/{project}/api_keys/{id}/access_tokens，使用 Bearer 登录 JWT，body 包含 clientType=zcode 与真实 clientVersion。
+- POST /api/biz/v1/organization/{org}/projects/{project}/api_keys/{id}/access_tokens，使用 Bearer 登录 JWT，body 包含 clientType=codez 与真实 clientVersion。
 - 所有原先使用 API Key 的业务接口可使用 Token；通过逐接口测试表复测，不继续把兼容性作为实施前置阻塞。
 - 新客户端只走 Token；没有旧 Key 回退。明确 enable=false 或畸形响应时记录脱敏日志并失败。无可用 PAT 时，签发请求按下述一次临时故障重试规则处理，耗尽后失败；已有未过期 PAT 的提前刷新仅按下文的临时故障规则容错；省略 enable 时按默认开启处理，但仍严格校验 Token 和有效期。
 - Project Access Token 由平台签发，仍遵守官方版本的请求安全校验准入规则，不能因使用 Token 而跳过；用户手工 Key 的既有安全校验行为保留。
@@ -17,7 +17,7 @@
 
 ## 专用 Key 管理兼容契约
 
-- 个人仍按名称复用 zcode-api-key；同名条目缺少 ID 时失败，不重复创建。团队只复用名称 zcode-team-api-key、keyType=2 且 ID 非空的条目，创建响应也必须满足这三个条件，否则禁止继续换证。无关坏条目不影响有效条目。
+- 个人仍按名称复用 codez-api-key；同名条目缺少 ID 时失败，不重复创建。团队只复用名称 codez-team-api-key、keyType=2 且 ID 非空的条目，创建响应也必须满足这三个条件，否则禁止继续换证。无关坏条目不影响有效条目。
 - customerInfo 两 family 均用原始登录 JWT，和登录身份核验一致，避免 Bearer 格式拒绝被误判为登录失效。Key 列表/创建保留旧 Authorization：个人 BigModel 用原始登录 JWT，Z.AI 用 Bearer；团队两 family 均用原始登录 JWT，并保留组织项目头。access_tokens 统一使用 Bearer。
 - 桌面个人选择非团队项目（projectType 去空白后不为 2），跳过无组织 ID 的候选；Standalone 保留默认机构/默认项目优先、否则首项的规则，不新增项目类型过滤。团队成员归属比较继续去除 ID 两端空白。
 - 项目选择策略由调用端明确传给公共换证客户端，参与内存与持久化 ID 作用域，防止桌面和 CLI 共用记录时覆盖彼此的选择。既有 Token owner、刷新和退出失效时序不变。
@@ -116,7 +116,7 @@ clear / 账号变化 -> 旧代次作废 -> 禁止继续重试或提交
 
 规则：
 
-- 仅当无交互账号鉴权（`respondAccountRequestAuthWithoutInteraction`）最终失败码是 `project_token_network_error` 或 `project_token_timeout` 时，Host 改用 JSON-RPC error `-32033`（`ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR`）应答，message 仍为原固定错误码。其余失败码（含 429/5xx、401/403、invalid_response、scope_invalidated、凭据缺失）、Start Plan 交互验证路径和应答形态都不变。
+- 仅当无交互账号鉴权（`respondAccountRequestAuthWithoutInteraction`）最终失败码是 `project_token_network_error` 或 `project_token_timeout` 时，Host 改用 JSON-RPC error `-32033`（`CODEZ_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR`）应答，message 仍为原固定错误码。其余失败码（含 429/5xx、401/403、invalid_response、scope_invalidated、凭据缺失）、Start Plan 交互验证路径和应答形态都不变。
 - Agent 只按该结构化错误码判定可重试，不按文案判断。归类为普通 `network_error`，与模型断网共用同一预算、退避和取消规则；每次模型尝试前重新请求 runtime headers，Host 重新换证。不新增计时器、队列或第二套预算。
 - 界面沿用通用重连状态（“重新连接中… n/m”），不使用请求校验配置的文案。预算耗尽后仍以原错误码结束本轮。
 - 401 恢复的重新签发同样适用：断网、超时进入 network_error 预算，而非立即失败；下一次尝试不带失败指纹和 `expectedAccountScope`，与普通重试一致，401 恢复预算不重置。
@@ -136,12 +136,12 @@ clear / 账号变化 -> 旧代次作废 -> 禁止继续重试或提交
 
 闲时模型每个物理 HTTP attempt 必须通过现有 Provider Runtime Headers 私有通道向 Host 换取当前 PAT。派发时仅冻结票据和账号作用域约束，不把派发时 PAT 当作整轮有效凭据。`requestAuth.accountScope` 是 Host 生成的不可逆作用域校验值（登录生命周期、family、个人/团队、组织/项目/产品），不作为账号身份、不包含短期 PAT、不持久化或写日志。后续请求带 `expectedAccountScope`；账号/套餐变化或换证期间作用域变化立即失败，不把原票据套到新账号。Mock 无真实 PAT，原静态注入保持。
 
-作用域输入只取稳定的身份事实：family、planKind、Team 的组织/项目/产品、ZCode JWT、账号标识（关联 BigModel 时为 customerId）和 ZCode 用户 ID。登录生命周期由 ZCode JWT 表示：重新登录一定签发新 JWT，而闲时请求的 `Authorization` 本来就固定为派发时的 JWT。以下两项不进入作用域：
+作用域输入只取稳定的身份事实：family、planKind、Team 的组织/项目/产品、Codez JWT、账号标识（关联 BigModel 时为 customerId）和 Codez 用户 ID。登录生命周期由 Codez JWT 表示：重新登录一定签发新 JWT，而闲时请求的 `Authorization` 本来就固定为派发时的 JWT。以下两项不进入作用域：
 
 - 上游 OAuth / 关联 BigModel 的 access token：它是会轮换的短期凭据，PAT 每个 attempt 都按当前值重新签发。
 - `oauth:session_revision`：它是凭据修订号，后台补关联（`refreshAccountProfile`）、启动校验、CLI 写共享凭据都会改写它，不代表换了账号或重新登录。
 
-同一账号的关联 token 轮换或修订号变化时，作用域保持不变，任务继续执行。退出、切换 ZCode 用户、切换关联 BigModel 账号、切换套餐/团队项目、重新登录时，作用域变化，当前轮失败。
+同一账号的关联 token 轮换或修订号变化时，作用域保持不变，任务继续执行。退出、切换 Codez 用户、切换关联 BigModel 账号、切换套餐/团队项目、重新登录时，作用域变化，当前轮失败。
 
 ```text
 派发 → Host 账号 owner 生成作用域校验值 + 原票据
@@ -273,7 +273,7 @@ ID 仅随请求期鉴权材料传递，不写入模型静态配置、不添加�
 
 Host 的真实 HTTP 响应必须先经过 `readApiJson` 的诊断响应头白名单，再由 `createAccountProjectTokenClient` 解析为相对等待量，最后交给共享 owner。响应头大小写由 Headers 处理，不得在白名单中丢弃 `retry-after`。
 
-MR 自动检查通过 `pnpm --filter @zcode/desktop test:project-token-retry-after-smoke` 执行该链路。修改响应头读取、Host adapter、共享 PAT owner、脚本或相关依赖/CI 配置时，`test:project-token-retry-after` 必须自动运行；正常模式必须通过，移除响应头的隔离变异必须在“60 秒不得提前重试”断言失败。仅运行解析器单测不能替代 Host 透传回归。该 job 不启动应用、不连接生产接口、不打包或部署；日志与结果按流水线 artifact 保留。
+MR 自动检查通过 `pnpm --filter @codez/desktop test:project-token-retry-after-smoke` 执行该链路。修改响应头读取、Host adapter、共享 PAT owner、脚本或相关依赖/CI 配置时，`test:project-token-retry-after` 必须自动运行；正常模式必须通过，移除响应头的隔离变异必须在“60 秒不得提前重试”断言失败。仅运行解析器单测不能替代 Host 透传回归。该 job 不启动应用、不连接生产接口、不打包或部署；日志与结果按流水线 artifact 保留。
 
 运行 `node packages/desktop/scripts/project-token-retry-after-smoke.mjs` 覆盖真实 HTTP 的 60 秒超预算（一次请求并保留 429）、1 秒、小数秒、HTTP 日期、非法及缺失响应头。变异命令加 `--omit-retry-after-header` 只改变隔离探针构建，应在超预算用例失败，证明该测试覆盖 Host 透传链路。另在隔离签名完整包验证实际 Host 的请求次数、时间间隔、日志与登录保留；使用合成凭据，不能视为生产账户验收。App 业务单测已退役，此处使用可重复运行时验收，不新增 shared/services 业务单测。
 

@@ -3,9 +3,9 @@ import type {
   RemoteWorkspaceSessionEntry,
   SourceServerRunningTask,
   SourceServerUpdateTarget,
-} from "@zcode/shared";
+} from "@codez/shared";
 import type { ProjectRoot } from "#src/project-storage/contract.js";
-import { ServiceChannels } from "@zcode/shared";
+import { ServiceChannels } from "@codez/shared";
 import { createServiceDescriptor } from "#src/descriptors.js";
 
 export interface RemoteProjectHost {
@@ -21,7 +21,7 @@ export interface RemoteProjectHost {
   upgradeTarget?: "controller" | "server";
   /** 连接管理器当前的公开错误码（如 credentials-required、source-server-update-running-tasks），只做实时投影。 */
   errorCode?: string;
-  /** 能力声明：该 Host 的远端 ZCode Server 过旧，可经 updateHost 更新；旧桌面不带此字段。 */
+  /** 能力声明：该 Host 的远端 Codez Server 过旧，可经 updateHost 更新；旧桌面不带此字段。 */
   canUpdateServer?: true;
   lastConnectionError?: string;
   lastOpenedAt?: number;
@@ -73,7 +73,7 @@ export interface IRemoteProjectService {
   /** 只重连仍保留的成员，复用既有连接器；不恢复项目入口。 */
   connectHost(id: string): Promise<RemoteProjectHost>;
   /**
-   * 更新 Host 的远端 ZCode Server（只限 upgradeTarget=server），供手机远控调用。复用设备管理的
+   * 更新 Host 的远端 Codez Server（只限 upgradeTarget=server），供手机远控调用。复用设备管理的
    * 更新链，force=false 时运行中任务守卫生效；force=true 必须带 running-tasks 返回的 expectedTarget。
    * 不可更新时抛 remote-project.update-unavailable。
    */

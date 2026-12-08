@@ -4,7 +4,7 @@ import type {
   GitBranchComparisonFailure,
   GitFileChange,
   GitChangeSectionId,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { isPathInWorkspaceScope, normalizeGitPath, toWorkspaceRelativeGitPath } from "./config.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { filterCommitMessageFilesByCurrentSession } from "./commitMessageFileScope.js";

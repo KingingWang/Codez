@@ -6,7 +6,7 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 }
 
 async function render() {
-  const status = await chrome.runtime.sendMessage({ type: "zcode-bridge-status" });
+  const status = await chrome.runtime.sendMessage({ type: "codez-bridge-status" });
   const links = Array.isArray(status?.links) ? status.links : [];
   const open = links.filter((link) => link.state === "open");
   const connecting = links.some((link) => link.state === "probing" || link.state === "connecting");
@@ -24,7 +24,7 @@ async function render() {
 }
 
 document.getElementById("reconnect").addEventListener("click", async () => {
-  await chrome.runtime.sendMessage({ type: "zcode-bridge-reconnect" });
+  await chrome.runtime.sendMessage({ type: "codez-bridge-reconnect" });
   setTimeout(() => void render(), 1_500);
 });
 

@@ -6,8 +6,8 @@ import type {
   TurnHeaderRow,
   V4ConversationFileChangesResult,
   V4ConversationFileRewindPreviewResult,
-} from "@zcode/shared/zcode-protocol-v4";
-import { TID_V4_FILE_SUMMARY_UNDO_LOCKED } from "@zcode/shared/test-ids";
+} from "@codez/shared/codez-protocol-v4";
+import { TID_V4_FILE_SUMMARY_UNDO_LOCKED } from "@codez/shared/test-ids";
 import { ScrollFadeViewport } from "@/components/ui/scroll-fade-viewport.js";
 import { Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
@@ -16,7 +16,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { FileDisplayInline } from "@/lib/fileDisplay.js";
 import { toWorkspaceRelativePath } from "@/lib/taskChangeSummary.js";
 import {
@@ -72,7 +72,7 @@ export function ConversationFileSummaryPanel({
   assistantText = "",
   variant = "timeline",
 }: ConversationFileSummaryPanelProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const genUiSources = useMemo(() => collectGenUiSourcePaths(assistantText), [assistantText]);
   const filtersSources = genUiSources.length > 0;
   const [open, setOpen] = useState(variant === "capsule");

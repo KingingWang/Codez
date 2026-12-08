@@ -1,4 +1,4 @@
-import type { FileTextSlice } from "@zcode/shared";
+import type { FileTextSlice } from "@codez/shared";
 import { encodeBytesToBase64 } from "@/hooks/useWorkflowRunArtifactBytes.js";
 import { logger } from "@/logger.js";
 import type { PreviewPaneReadSource } from "@/PreviewPane.js";
@@ -10,7 +10,7 @@ import type { PreviewPaneReadSource } from "@/PreviewPane.js";
  * ```text
  * 已发送附件 ── attachment/read(session, ref, row target, 序号) ─┐
  * 输入框附件 ── tab 持有的 Blob（size / slice）──────────────────┼─> AttachmentByteReader
- * 编辑态本地视频 ── 已授权的 zcode-media URL ────────────────────┘        │
+ * 编辑态本地视频 ── 已授权的 codez-media URL ────────────────────┘        │
  *                                                                          v
  * 只有本机路径的输入框附件 ── 本机 host 的 fileService ────────> PreviewPaneReadSource ─> PreviewPane
  * ```

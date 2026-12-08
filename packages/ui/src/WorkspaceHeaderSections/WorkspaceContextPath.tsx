@@ -1,7 +1,7 @@
-import type { GitRepositorySummary, GitBranchComparison } from "@zcode/shared";
+import type { GitRepositorySummary, GitBranchComparison } from "@codez/shared";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import { useServices } from "@/hooks/useServices.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { GitBranchSwitcher } from "@/GitBranchSwitcher.js";
 import { GitActionMenu } from "@/GitActionMenu.js";
 import { Button } from "@/components/ui/button.js";
@@ -255,7 +255,7 @@ export function WorkspaceGitDirectoryGroup({
   onOpenGitAction?: (summary: GitRepositorySummary) => void;
   variant?: "directory" | "capsule";
 }) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useCodezIntl();
   const DirectoryIcon = worktreeId ? FolderGit2 : Folder;
   const state = useDirectoryGit(path, revision);
   const summary = state?.summary;

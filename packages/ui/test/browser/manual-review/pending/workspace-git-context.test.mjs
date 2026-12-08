@@ -15,10 +15,10 @@ import {useState} from 'react';
 import {useAppPanels} from '@/hooks/useAppPanels.js';
 import {readTaskSidePaneMemoryState} from '@/lib/taskSidePaneMemory.js';
 import {WorkspaceSidePaneToggleButton} from '@/WorkspaceSidePaneToggleButton.js';
-import {useZCodeIntl} from '@/i18n/IntlProvider.js';
+import {useCodezIntl} from '@/i18n/IntlProvider.js';
 import {getSidePaneTabTitle} from '@/app-shell/SidePaneTabTrigger.js';
 import {createRoot} from 'react-dom/client';
-import {ZCodeIntlProvider} from '@/i18n/IntlProvider.js';
+import {CodezIntlProvider} from '@/i18n/IntlProvider.js';
 import {ServiceProvider} from '@/hooks/useServices.js';
 import {TabStoreProvider} from '@/store/TabStoreProvider.js';
 import {TooltipProvider} from '@/components/ui/tooltip.js';
@@ -44,7 +44,7 @@ const services={projectService:{resolveSessionDirectories:({taskId})=>new Promis
 }};
 function Binding(){const [taskId,setTaskId]=useState('a');const result=useWorkspaceGitDirectories({workspacePath:'/Users/dev/project',taskId,repositoriesOnly:query.has('repositories')});return <><button data-testid='switch-task' onClick={()=>setTaskId('b')}>Switch task</button><button data-testid='draft' onClick={()=>setTaskId(null)}>Draft</button><output data-testid='binding'>{JSON.stringify(result)}</output></>}
 window.verifyReviewScope=()=>{const source={type:'repository-review',title:'Review',workspacePath:'/same/path',workspaceIdentity:'host-a'};const a=openCodeViewerSidePane(null,source,'task-a');const b=openCodeViewerSidePane(a,{...source,workspaceIdentity:'host-b'},'task-b');return {count:b.tabs.length,visibleOther:isSidePaneTabVisibleInScope(a.tabs[0],{ownerTaskId:'task-b',workspaceKey:null})};};
-function ReviewTitles(){const {intl}=useZCodeIntl();return <div data-testid="review-titles">{[{id:'agent',type:'git',reviewSource:{}},{id:'repo',type:'git',repositorySource:{workspacePath:'/Users/dev/workspace-1'}},{id:'windows',type:'git',repositorySource:{workspacePath:'C:'+String.fromCharCode(92)+'dev'+String.fromCharCode(92)+'workspace-2'}}].map(tab=><span key={tab.id} data-testid={'title-'+tab.id}>{getSidePaneTabTitle(tab,intl.formatMessage)}</span>)}</div>}
+function ReviewTitles(){const {intl}=useCodezIntl();return <div data-testid="review-titles">{[{id:'agent',type:'git',reviewSource:{}},{id:'repo',type:'git',repositorySource:{workspacePath:'/Users/dev/workspace-1'}},{id:'windows',type:'git',repositorySource:{workspacePath:'C:'+String.fromCharCode(92)+'dev'+String.fromCharCode(92)+'workspace-2'}}].map(tab=><span key={tab.id} data-testid={'title-'+tab.id}>{getSidePaneTabTitle(tab,intl.formatMessage)}</span>)}</div>}
 function ToggleReviewFixture(){
  const panels=useAppPanels({workspaceAbsPath:'/toggle-review',activeTaskId:'task-a',sidePaneOwnerId:'task-a',defaultWhiteboardNamePrefix:'Board'});
  window.readToggleMemory=()=>readTaskSidePaneMemoryState('/toggle-review');
@@ -53,10 +53,10 @@ function ToggleReviewFixture(){
  <button data-testid="toggle-review" onClick={panels.handleToggleGit}>Toggle Git</button>
  <output data-testid="toggle-state">{JSON.stringify({collapsed:panels.isSidePaneCollapsed,tabs:panels.sidePaneState?.tabs??[]})}</output></>;
 }
-function Fixture(){const [revision,setRevision]=useState(0);return <ZCodeIntlProvider initialLocale={query.get('locale')??'en-US'}><ReviewTitles/><ServiceProvider services={services}><TabStoreProvider><TooltipProvider>{query.has("toggle-review")?<ToggleReviewFixture/>:null}{query.has('push')?<><WorkspaceGitActionDialog summary={summary('/Users/dev/path/workspace-1')} revision={revision} onRefresh={()=>setRevision(x=>x+1)}/><button data-testid='refresh-dialog' onClick={()=>setRevision(x=>x+1)}>Refresh</button></>:null}{query.has('race')?<Binding/>:null}<div className='p-4'><ProjectFolderIcon rootCount={2}/><div data-testid='fixture-panel' className='mt-3 w-80 max-w-full rounded-xl border border-popover-border bg-popover p-2 text-popover-foreground shadow-md'>
+function Fixture(){const [revision,setRevision]=useState(0);return <CodezIntlProvider initialLocale={query.get('locale')??'en-US'}><ReviewTitles/><ServiceProvider services={services}><TabStoreProvider><TooltipProvider>{query.has("toggle-review")?<ToggleReviewFixture/>:null}{query.has('push')?<><WorkspaceGitActionDialog summary={summary('/Users/dev/path/workspace-1')} revision={revision} onRefresh={()=>setRevision(x=>x+1)}/><button data-testid='refresh-dialog' onClick={()=>setRevision(x=>x+1)}>Refresh</button></>:null}{query.has('race')?<Binding/>:null}<div className='p-4'><ProjectFolderIcon rootCount={2}/><div data-testid='fixture-panel' className='mt-3 w-80 max-w-full rounded-xl border border-popover-border bg-popover p-2 text-popover-foreground shadow-md'>
 {['workspace-1','workspace-2',...(query.has('states')?['notes','no-upstream','error']:[])].map((name,i)=><WorkspaceGitDirectoryGroup variant={query.get("variant")??"directory"} key={name} path={'/Users/dev/path/'+name} worktreeId={i===0?getWorktreeId('/worktrees/3f2a/workspace-1'):undefined} revision={revision} onRefresh={()=>setRevision(x=>x+1)} onOpenReview={source=>window.review=source}/>)}
 <div className='px-2 py-3 text-ui-sm text-foreground-subtle'><WorkspaceLastActivity task={{updatedAt:Date.now()-47*60000}}/></div>
-</div></div></TooltipProvider></TabStoreProvider></ServiceProvider></ZCodeIntlProvider>}
+</div></div></TooltipProvider></TabStoreProvider></ServiceProvider></CodezIntlProvider>}
 createRoot(document.getElementById('root')).render(<Fixture/>);
 `;
 

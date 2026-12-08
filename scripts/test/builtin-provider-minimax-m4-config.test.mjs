@@ -6,8 +6,8 @@ import test from "node:test";
 import { tsImport } from "tsx/esm/api";
 
 const root = resolve(import.meta.dirname, "../..");
-const { decodeZCodeBuiltinRelease } = await tsImport(
-  pathToFileURL(resolve(root, "packages/provider-node/src/zcode-builtin-release.ts")).href,
+const { decodeCodezBuiltinRelease } = await tsImport(
+  pathToFileURL(resolve(root, "packages/provider-node/src/codez-builtin-release.ts")).href,
   import.meta.url,
 );
 // revision 52：MiniMax M4。规格见 docs/builtin-provider-maintenance/minimax-m4.md。
@@ -54,9 +54,9 @@ const entriesOf = (data) => {
   ];
 };
 
-for (const filename of ["zcode-builtin.json", "zcode-builtin.test.json"]) {
+for (const filename of ["codez-builtin.json", "codez-builtin.test.json"]) {
   const data = JSON.parse(await readFile(resolve(root, "config/provider", filename), "utf8"));
-  const rules = decodeZCodeBuiltinRelease(data).config.modelConfigRules;
+  const rules = decodeCodezBuiltinRelease(data).config.modelConfigRules;
   const entries = entriesOf(data);
   const resolveIn = (e, modelId) => rules.resolve({ ...e.input, modelId }).toJSON();
 

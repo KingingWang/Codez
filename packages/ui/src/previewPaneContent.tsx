@@ -2,10 +2,10 @@ import type { MarkdownSelectionTarget } from "@/lib/conversationSelectionReferen
 /* eslint-disable max-lines -- PreviewPane 内容路由同时承载文本、图片、媒体、Office、PDF 和 PPTX 渲染。 */
 import type { BundledTheme } from "shiki";
 import { useMemo, type Ref, type SyntheticEvent, type UIEventHandler } from "react";
-import type { FileBinaryPreview, FileMediaPreview, FileTextSlice } from "@zcode/shared";
+import type { FileBinaryPreview, FileMediaPreview, FileTextSlice } from "@codez/shared";
 import { inferCodeLanguage } from "@/lib/codeViewer.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import type { CodePreviewSettings } from "@/store/index.js";
 import type { CodeCommentLabels } from "@/components/ui/code-viewer.js";
 import { MarkdownPreviewContent } from "@/previewPaneMarkdownContent.js";
@@ -30,7 +30,7 @@ import { TriangleAlertIcon } from "lucide-react";
 import {
   TID_PREVIEW_PANE_PARTIAL_BANNER,
   TID_PREVIEW_PANE_PARTIAL_BANNER_OPEN,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 
 interface PreviewPaneContentProps {
@@ -174,7 +174,7 @@ export function PreviewPaneContent({
   appliedFocusRequestId,
   onFocusRequestApplied,
 }: PreviewPaneContentProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const fileMissingMessage = intl.formatMessage({ id: "codeViewer.fileMissing" });
   const mediaLabels = {
     loading: intl.formatMessage({ id: "codeViewer.loadingMedia" }),
@@ -550,7 +550,7 @@ export function PreviewPaneContent({
  * onOpen 是顶栏「打开」主按钮的同一个动作；没有可用的打开入口时不传，只显示文字。
  */
 function PreviewPanePartialBanner({ onOpen }: { onOpen?: () => void }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   return (
     // sticky left-0：代码不换行横向滚动时，横条仍贴住可视区左侧。
     <div

@@ -4,7 +4,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu.js";
 import { DefaultFileApplicationLabel } from "@/file-menu/DefaultFileApplicationLabel.js";
 import { FileApplicationIcon } from "@/file-menu/FileApplicationIcon.js";
 import { FileApplicationSubmenu } from "@/file-menu/FileApplicationSubmenu.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { getEditorDisplayName } from "@/lib/openWithEditors.js";
 
 interface ApplicationChoice {
@@ -40,7 +40,7 @@ export function FileApplicationChoices<T extends ApplicationChoice>({
   onSelect: (application: T) => void;
   onOpenDefault?: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const ordered = useMemo(() => {
     const unique = new Map<string, T>();
     for (const application of applications)

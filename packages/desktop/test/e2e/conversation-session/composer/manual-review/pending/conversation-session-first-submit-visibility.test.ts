@@ -5,7 +5,7 @@ import {
   TID_COMPOSER_WORKSPACE_TRIGGER,
   TID_V4_SESSION_PANE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import {
   prepareV4ConversationE2E,
   sendV4Prompt,
@@ -28,7 +28,7 @@ describe("草稿首发列表与详情同步", () => {
         await startNewV4Draft();
       }
       // 展开所属项目；折叠偏好不是本用例要改变的创建语义。
-      const project = $('[data-project-name="ZCodeProject"]');
+      const project = $('[data-project-name="CodezProject"]');
       let expectedProjectId: string | null = null;
       if (scope === "project") {
         await project.waitForDisplayed();
@@ -108,7 +108,7 @@ describe("草稿首发列表与详情同步", () => {
           ).__firstSubmitEvidence!,
       );
       await writeFile(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `FSV05-${scope}-frames.json`),
+        join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `FSV05-${scope}-frames.json`),
         JSON.stringify(evidence, null, 2),
       );
       const firstDetail = evidence.frames.find(
@@ -121,7 +121,7 @@ describe("草稿首发列表与详情同步", () => {
           .every((frame) => frame.newRows === 0),
       ).toBe(true);
       const db = new DatabaseSync(
-        join(process.env.ZCODE_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+        join(process.env.CODEZ_E2E_HOME_DIR!, ".codez/v2/tasks-index.sqlite"),
         { readOnly: true },
       );
       try {
@@ -137,7 +137,7 @@ describe("草稿首发列表与详情同步", () => {
         db.close();
       }
       await browser.saveScreenshot(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `FSV05-${scope}-first-detail.png`),
+        join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `FSV05-${scope}-first-detail.png`),
       );
       await waitForV4UserMessageContaining(marker);
       await waitForV4AssistantMessageContaining("deepseek-e2e-ok");
@@ -152,7 +152,7 @@ describe("草稿首发列表与详情同步", () => {
     }
     const section = $('[data-purpose-section-drag-trigger="projects"]');
     if ((await section.getAttribute("aria-expanded")) === "false") await section.click();
-    const project = $('[data-project-name="ZCodeProject"]');
+    const project = $('[data-project-name="CodezProject"]');
     const trigger = project.$('[data-testid="virtual-project-toggle"]');
     await trigger.waitForDisplayed();
     if ((await trigger.getAttribute("aria-expanded")) === "true") await trigger.click();
@@ -160,7 +160,7 @@ describe("草稿首发列表与详情同步", () => {
     const targetBelowViewport = () =>
       browser.execute(() => {
         const header = document.querySelector(
-          '[data-project-name="ZCodeProject"] [data-testid="virtual-project-toggle"]',
+          '[data-project-name="CodezProject"] [data-testid="virtual-project-toggle"]',
         );
         const viewport = header?.closest("[data-scroll-mask]");
         return Boolean(
@@ -190,8 +190,8 @@ describe("草稿首发列表与详情同步", () => {
       await browser.waitUntil(async () => (await menuTrigger.getText()).includes(otherProject));
     }
     await menuTrigger.click();
-    await $('[data-testid="composer-project-menu"] [data-project-name="ZCodeProject"]').click();
-    await browser.waitUntil(async () => (await menuTrigger.getText()).includes("ZCodeProject"));
+    await $('[data-testid="composer-project-menu"] [data-project-name="CodezProject"]').click();
+    await browser.waitUntil(async () => (await menuTrigger.getText()).includes("CodezProject"));
     expect(await section.getAttribute("aria-expanded")).toBe("false");
     await sendV4Prompt('E2E_FIRST_SUBMIT_VISIBILITY_reveal: Reply with exactly "deepseek-e2e-ok".');
     const pane = $(`[data-testid="${testId(TID_V4_SESSION_PANE, V4_MAIN_PANE_ID)}"]`);
@@ -200,7 +200,7 @@ describe("草稿首发列表与详情同步", () => {
         const id = await pane.getAttribute("data-session-id");
         if (!id || id === "draft") return false;
         return browser.execute((sessionId) => {
-          const project = document.querySelector('[data-project-name="ZCodeProject"]');
+          const project = document.querySelector('[data-project-name="CodezProject"]');
           const header = project?.querySelector('[data-testid="virtual-project-toggle"]');
           const row = project?.querySelector(`[data-testid="task-item-${sessionId}"]`);
           const viewport = project?.closest("[data-scroll-mask]");
@@ -223,7 +223,7 @@ describe("草稿首发列表与详情同步", () => {
       { timeout: 30_000, timeoutMsg: "新会话及所属项目没有自动展开并定位到侧栏视口" },
     );
     expect(await section.getAttribute("aria-expanded")).toBe("true");
-    await browser.saveScreenshot(join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "FSV06-reveal.png"));
+    await browser.saveScreenshot(join(process.env.CODEZ_E2E_ARTIFACT_DIR!, "FSV06-reveal.png"));
     await trigger.click();
     await waitForV4AssistantMessageContaining("deepseek-e2e-ok");
     await waitForV4ConversationState((state) => state.state === "idle", "首发未完成", 60_000);

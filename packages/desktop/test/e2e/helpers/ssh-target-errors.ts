@@ -9,7 +9,7 @@ import {
 } from "#e2e/helpers/ssh-remote-p0";
 
 const artifactDir = resolve(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-unsupported-target-errors",
+  process.env.CODEZ_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-unsupported-target-errors",
 );
 
 export interface TargetErrorExpectation {

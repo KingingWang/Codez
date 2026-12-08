@@ -1,4 +1,4 @@
-import type { BrowserDialog } from "@zcode/shared";
+import type { BrowserDialog } from "@codez/shared";
 import type { ControlledView, ControlledViewKeyInputEvent } from "../browserCommandTypes.js";
 import type { ChromeExtensionConnection } from "./chromeExtensionConnection.js";
 import { chromeExtensionDebuggerEventSchema } from "./chromeExtensionProtocol.js";

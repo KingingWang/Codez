@@ -1,6 +1,6 @@
 // 受管 worktree 的删除检查（docs/git/worktree.md §8.3 第 3–7 步）。由 inventory.ts 在取得删除租约后调用；
 // 检查全部通过后才进入后台删除。
-import type { ManagedWorktreeError, ManagedWorktreeErrorCode } from "@zcode/shared";
+import type { ManagedWorktreeError, ManagedWorktreeErrorCode } from "@codez/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type { ManagedWorktreeServicePorts } from "#src/managed-worktree-tasks/ports.js";
 

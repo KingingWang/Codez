@@ -51,7 +51,7 @@ workspace 身份不参与判断（Core 的 workspace 都是 `remote:*` 身份）
 
 限制：
 
-- 会话额外目录下的 `.zcode/agents` 不进入 Host 快照，本机与远端一致；远端此前由 CLI 自己读取
+- 会话额外目录下的 `.codez/agents` 不进入 Host 快照，本机与远端一致；远端此前由 CLI 自己读取
   这些目录，改为 Host 快照后不再读取。
 - 收不到原生文件事件的目录（例如网络文件系统）里，已有和新建 task 都沿用旧快照；Agent 重启
   （重新加载会话）后全量重读。远端此前每个新建 task 都重读磁盘。
@@ -124,7 +124,7 @@ Chokidar 的 ready 不保证首次枚举文件已稳定：目录首次出现/重
 未处理拒绝（条目 stat 里抛出的）；例如轮询中途切换 watcher，旧 watcher
 关闭后仍在途的检查报错。这里的 Host 代码没有为此修改，监听存续期间的处理不变：异常记录
 warning，显式重载重建监听。Host 侧只有这一处行为因依赖补丁而变化，其余监听、解析与 I/O
-规则照旧。补丁的细则见 `apps/zcode-cli/packages/adapters/src/watch/CONTRACT.md`。
+规则照旧。补丁的细则见 `apps/codez-cli/packages/adapters/src/watch/CONTRACT.md`。
 用户／项目自定义 profile 的初始加载、显式重载、目录重建补扫和 Settings 列表均只处理
 agents 根目录直接的 .md/.markdown 文件，与 depth:0 监听一致；独立 CLI 使用相同范围。
 用户 Markdown 的旧格式迁移检查也仅处理根目录直接文件，不再递归扫描历史 CLI 安装目录；

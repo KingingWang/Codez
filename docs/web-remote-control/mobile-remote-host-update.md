@@ -1,6 +1,6 @@
-# 手机一键更新远端 ZCode Server
+# 手机一键更新远端 Codez Server
 
-状态：桌面服务端已实现（2026-11-12）；手机端按钮和确认框在独立的手机 App 仓库实现，不在本仓库。范围只限 SSH / WSL / Docker 线路上远端 ZCode Server 过旧（`upgradeTarget: "server"`）。
+状态：桌面服务端已实现（2026-11-12）；手机端按钮和确认框在独立的手机 App 仓库实现，不在本仓库。范围只限 SSH / WSL / Docker 线路上远端 Codez Server 过旧（`upgradeTarget: "server"`）。
 
 ## 背景
 

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { registerImageComposerTarget } from "@/image-preview-editor/index.js";
 import { toast } from "@/components/ui/toast.js";
 import { nanoid } from "nanoid";
-import type { AttachmentRef } from "@zcode/shared/zcode-protocol-v4";
+import type { AttachmentRef } from "@codez/shared/codez-protocol-v4";
 import { WORKSPACE_FILE_DRAG_MIME } from "@/lib/workspaceFileDrag.js";
 import {
   MAX_CHAT_ATTACHMENTS,
@@ -32,10 +32,10 @@ import {
 } from "@/lib/whiteboard.js";
 import { useWhiteboardStore } from "@/store/whiteboardStore.js";
 import type { ChatComposerPasteEvent } from "@/LexicalChatInput.js";
-import type { IPromptAttachmentTransferService } from "@zcode/services";
+import type { IPromptAttachmentTransferService } from "@codez/services";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useServices } from "@/hooks/useServices.js";
-import { useZCodeIntl, type IntlInstance } from "@/i18n/IntlProvider.js";
+import { useCodezIntl, type IntlInstance } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 import {
   exposeComposerAttachmentScopeKeyForE2E,
@@ -293,7 +293,7 @@ export function useComposerAttachments(
   } = options;
   const platform = usePlatform();
   const { promptAttachmentTransferService } = useServices();
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const scopeKey = buildScopeKey(workspacePath, workspaceIdentity, scopeId);
   exposeComposerAttachmentScopeKeyForE2E(scopeKey);
 
@@ -814,8 +814,8 @@ export function useComposerAttachments(
 
   useEffect(() => {
     if (!listenAddToChatEvents || disabled || !platform.onOpenAttachmentPaths) return;
-    // 系统「用 ZCode 打开」的文件只进聚焦会话的输入框，按本地路径加成附件、不发送
-    // （docs/desktop/open-file-with-zcode.md）。没有聚焦输入框时 preload 先缓存，订阅后回放。
+    // 系统「用 Codez 打开」的文件只进聚焦会话的输入框，按本地路径加成附件、不发送
+    // （docs/desktop/open-file-with-codez.md）。没有聚焦输入框时 preload 先缓存，订阅后回放。
     return platform.onOpenAttachmentPaths((paths) => {
       logger.info("[v4-composer-attachments] 收到系统打开的文件", { count: paths.length });
       addPreparedAttachments(

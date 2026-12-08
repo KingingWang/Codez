@@ -22,7 +22,7 @@ interface BrowserRecentVisitsState {
 const MAX_RECENT_VISITS = 20;
 const MAX_RECENT_VISIT_SCOPES = 50;
 const MAX_PERSISTED_FAVICON_URL_LENGTH = 2 * 1024;
-const STORAGE_KEY_PREFIX = "zcode-browser-recent-visits:";
+const STORAGE_KEY_PREFIX = "codez-browser-recent-visits:";
 
 function normalizePersistedVisit(record: BrowserVisitRecord): BrowserVisitRecord {
   const faviconUrl = record.faviconUrl;
@@ -416,7 +416,7 @@ function previewRows(): CachedPreview[] {
 let previewDatabase: Promise<IDBDatabase> | undefined;
 function openPreviewDatabase(): Promise<IDBDatabase> {
   return (previewDatabase ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("zcode-browser-visit-previews", 1);
+    const request = indexedDB.open("codez-browser-visit-previews", 1);
     request.onupgradeneeded = () =>
       request.result.createObjectStore("previews", { keyPath: "key" });
     request.onsuccess = () => {

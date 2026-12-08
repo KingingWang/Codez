@@ -121,10 +121,10 @@ describe("消息代码块跟随深浅主题", () => {
           { cause: error },
         );
       } finally {
-        if (process.env.ZCODE_E2E_ARTIFACT_DIR) {
+        if (process.env.CODEZ_E2E_ARTIFACT_DIR) {
           await browser.saveScreenshot(
             join(
-              process.env.ZCODE_E2E_ARTIFACT_DIR,
+              process.env.CODEZ_E2E_ARTIFACT_DIR,
               `message-code-block-theme-${step}-${scheme}-preview.png`,
             ),
           );
@@ -209,9 +209,9 @@ async function expectCodeBlockFollows(scheme: Scheme, step: string) {
       cause: error,
     });
   } finally {
-    if (process.env.ZCODE_E2E_ARTIFACT_DIR) {
+    if (process.env.CODEZ_E2E_ARTIFACT_DIR) {
       await browser.saveScreenshot(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR, `message-code-block-theme-${step}-${scheme}.png`),
+        join(process.env.CODEZ_E2E_ARTIFACT_DIR, `message-code-block-theme-${step}-${scheme}.png`),
       );
     }
   }

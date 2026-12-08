@@ -1,4 +1,4 @@
-// LRD：登录页默认区域只看操作系统语言，与 ZCode 界面语言无关（WelcomeScreen.resolveLoginRegionForSystemLanguage）。
+// LRD：登录页默认区域只看操作系统语言，与 Codez 界面语言无关（WelcomeScreen.resolveLoginRegionForSystemLanguage）。
 // LRD-01：系统语言简体中文默认国内；英文、俄文、繁体中文默认海外；界面语言不影响结果。
 // LRD-02：点区域切换按钮只切区域，<html lang>（界面语言）保持不变。
 // 证据层 L3：真实登录面板里的区域切换按钮。按钮显示「切换到中国」= 当前是海外；该文案在所有语言里都故意保留中文。
@@ -10,8 +10,8 @@ import {
   TID_LOGIN_REGION_SWITCH,
   TID_LOGIN_TRIGGER,
   TID_OAUTH_LOGIN_BUTTON,
-} from "@zcode/shared/test-ids";
-import type { Locale } from "@zcode/shared";
+} from "@codez/shared/test-ids";
+import type { Locale } from "@codez/shared";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,
@@ -36,7 +36,7 @@ const CASES: ReadonlyArray<readonly [string, Locale, Region]> = [
   ["zh-HK", "en-US", "global"],
 ];
 const artifactDir =
-  process.env.ZCODE_E2E_ARTIFACT_DIR ??
+  process.env.CODEZ_E2E_ARTIFACT_DIR ??
   join(getE2EAppDataPaths().homeDir, "login-region-locale-default");
 
 async function openLoginPanel(): Promise<void> {

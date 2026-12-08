@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { TID_WORKTREE_TOGGLE } from "@zcode/shared/test-ids";
+import { TID_WORKTREE_TOGGLE } from "@codez/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import { waitForSuccessfulToolCallByToolCallId } from "#e2e/helpers/conversation-session-tool";
 import {
@@ -39,8 +39,8 @@ const TOOL_NAME = "mcp__node_repl__js";
 const OPEN_TOOL_CALL_ID = "toolu_e2e_worktree_browser_use_open";
 const CASE_TIMEOUT_MS = 300_000;
 const MAX_WARMUP_TURNS = 5;
-const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".zcode", "worktrees");
-const BASELINE_FILE = join(".zcode-e2e", "browser-use-worktree", "baseline.md");
+const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".codez", "worktrees");
+const BASELINE_FILE = join(".codez-e2e", "browser-use-worktree", "baseline.md");
 
 let fixtureServer: Server | null = null;
 let fixtureUrl = "";
@@ -54,8 +54,8 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 async function prepareSourceRepository(): Promise<void> {
   await mkdir(dirname(join(DEFAULT_WORKSPACE, BASELINE_FILE)), { recursive: true });
   await git(DEFAULT_WORKSPACE, "init", "-q", "-b", "main");
-  await git(DEFAULT_WORKSPACE, "config", "user.email", "zcode-e2e@example.invalid");
-  await git(DEFAULT_WORKSPACE, "config", "user.name", "ZCode E2E");
+  await git(DEFAULT_WORKSPACE, "config", "user.email", "codez-e2e@example.invalid");
+  await git(DEFAULT_WORKSPACE, "config", "user.name", "Codez E2E");
   await writeFile(join(DEFAULT_WORKSPACE, BASELINE_FILE), "baseline\n", "utf8");
   await git(DEFAULT_WORKSPACE, "add", BASELINE_FILE);
   await git(DEFAULT_WORKSPACE, "commit", "-qm", "test: browser use worktree baseline");

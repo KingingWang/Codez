@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { IFileService } from "@zcode/services";
-import { BROWSER_LOCAL_PREVIEW_SCHEME, type IPlatformService } from "@zcode/shared";
+import type { IFileService } from "@codez/services";
+import { BROWSER_LOCAL_PREVIEW_SCHEME, type IPlatformService } from "@codez/shared";
 import {
   locateSourceCssVariable,
   locateSourceElement,
@@ -8,11 +8,11 @@ import {
   rewriteSourceElement,
   type DesignRuntimeCommand,
   type DesignSelectedElement,
-} from "@zcode/design-runtime";
+} from "@codez/design-runtime";
 import { fileUrlToLocalPath, liveReloadPathKey } from "@/browser-use/useBrowserFileLiveReload.js";
 import { toast } from "@/components/ui/toast.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 
 // 属性面板写回源文件与撤销（docs/browser-use/2026-11-03-browser-design-mode-spec.md 第五节）。
@@ -98,7 +98,7 @@ export function useBrowserDesignSourceWriter({
   /** 页面上 CSS 变量的预览值归 useBrowserDesignMode 管；写成 / 撤销 / 撤回时由这里告诉它 */
   setVariablePreview: (name: string, value: string | null) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const platform = usePlatform();
   // 按不含 hash 的 pageKey 还原：hash 不影响源文件，避免翻页改 hash 时重新还原、面板短暂变只读。
   // 还原是 IPC，放进 effect 而不是 useMemo（render 里发请求会被并发渲染 / StrictMode 重复执行，!3841 SG-01）。

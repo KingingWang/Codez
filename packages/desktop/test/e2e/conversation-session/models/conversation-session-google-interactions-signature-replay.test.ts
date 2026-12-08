@@ -1,7 +1,7 @@
 // P0-22：Google Interactions 无状态请求与 thought 签名回放。
 // 规格：docs/testing/desktop-local-model-provider-p0-e2e-cases.md P0-22；
-// apps/zcode-cli/docs/design/v2/model/google-gemini-protocols.md §2、§4。
-import { TID_CHAT_REASONING_TRIGGER } from "@zcode/shared/test-ids";
+// apps/codez-cli/docs/design/v2/model/google-gemini-protocols.md §2、§4。
+import { TID_CHAT_REASONING_TRIGGER } from "@codez/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import { waitForUpstreamNetworkCaptures } from "#e2e/helpers/upstream-capture";
 import {
@@ -124,11 +124,11 @@ describe("会话区 Google Interactions 签名回放 E2E", () => {
         const diagnostics = await browser.execute((reasoningTestId) => {
           const state = (
             window as Window & {
-              __zcodeSessionStoreE2E?: {
+              __codezSessionStoreE2E?: {
                 getState?: () => { workspaces?: Record<string, unknown> };
               };
             }
-          ).__zcodeSessionStoreE2E?.getState?.();
+          ).__codezSessionStoreE2E?.getState?.();
           return {
             reasoningTriggers: document.querySelectorAll(`[data-testid="${reasoningTestId}"]`)
               .length,

@@ -171,7 +171,7 @@ bootstrap 启动时读取 state；本地集成入口在新父上下文使用 Hos
 `Agent` tool 的 provider-visible input 不提供 `model` 或 `thoughtLevel` 参数，也不存在 invocation 级覆盖。普通会话的 child runtime 读取最终解析出的 `AgentProfile`：
 
 - 内置 profile 带布尔标记 `inheritParentModel`（来自 `builtInModelInheritParent`）。profile 未配置模型时：标记为真则继承父会话 main model 及 provider options；否则若内置 profile 且父模型命中默认规则，构造 `{providerId: 父 providerId, modelId: GLM-5.3-Flash}` 并按上面「默认规则」由解析器补档位，解析不出来就继承；其余继承父会话 main model 及 provider options。
-- 常量（Flash 模型 ID、条件模型集合、Coding Plan Provider 集合）集中在 `apps/zcode-cli/packages/core/src/runtime/helpers/subagent-selection.ts`。
+- 常量（Flash 模型 ID、条件模型集合、Coding Plan Provider 集合）集中在 `apps/codez-cli/packages/core/src/runtime/helpers/subagent-selection.ts`。
 - profile 配置具体模型、未配置 thought level 时，解析报 `reasoning-level-missing`，不生成 provider options，也不回落到默认档位。
 - profile 同时配置 thought level 时，必须先确认该档位属于目标模型，再复用 main runtime 的 reasoning resolver 生成 provider options；非法值直接拒绝，不能回落到默认或邻近档位。
 
@@ -264,7 +264,7 @@ Settings CRUD 使用独立的无 provider-request E2E 验证保存产物，不�
 | Builtin `general-purpose` | 产品不支持，剪枝 | 覆盖             | `agents-state.json` 中 model / effort 原子组合                                        |
 | Builtin `Explore`         | 产品不支持，剪枝 | 覆盖             | `agents-state.json` 中 model / effort 原子组合                                        |
 | Custom user               | 覆盖             | 覆盖（含重命名） | `<user-data>/agents/<name>.md` 的完整 frontmatter、正文与旧路径删除                   |
-| Custom workspace          | 覆盖             | 覆盖（含重命名） | `<workspace>/.zcode/agents/<name>.md` 的完整 frontmatter、正文与旧路径删除            |
+| Custom workspace          | 覆盖             | 覆盖（含重命名） | `<workspace>/.codez/agents/<name>.md` 的完整 frontmatter、正文与旧路径删除            |
 | Plugin                    | 产品不支持，剪枝 | 覆盖             | `agents-state.json` 中 `pluginAgent*Overrides` 按 agent id 的 model / effort 原子组合 |
 
 该 E2E 只消费现有 model/capability 投影来驱动控件，不发送 prompt、不重启验证 child、不修改 CLI 或 model resolver。Custom user 与 workspace 共用表单和 service serializer，但分别验证两个实际落盘目录。

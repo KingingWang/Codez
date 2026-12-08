@@ -1,7 +1,7 @@
 import { memo } from "react";
-import { isConversationShareDegradedIssue } from "@zcode/shared";
+import { isConversationShareDegradedIssue } from "@codez/shared";
 import type { ConversationShareFailureIssue } from "@/conversation-share-interaction/contract.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import {
   formatConversationShareIssueValues,
   resolveConversationShareWarningMessageId,
@@ -22,7 +22,7 @@ function ConversationShareWarningGroupsImpl({
   warnings,
   omittedCount,
 }: ConversationShareWarningGroupsProps) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useCodezIntl();
   const groups = [
     {
       key: "files",

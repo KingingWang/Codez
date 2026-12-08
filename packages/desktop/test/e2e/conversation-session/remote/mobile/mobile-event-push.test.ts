@@ -6,7 +6,7 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { selectTaskById } from "#e2e/helpers/conversation-session";
 import { clickTestIdByDom, readSettings } from "#e2e/helpers/desktop-app";
 import {
@@ -18,7 +18,7 @@ import {
 
 const MOBILE_PUSH_SWITCH = "settings-mobile-push-switch";
 // packages/ui/src/v4/commandFactory.ts 的 clientId 持久化键；模块内另有缓存，改写后必须刷新渲染进程。
-const V4_CLIENT_ID_STORAGE_KEY = "zcode-v4-client-id:v1";
+const V4_CLIENT_ID_STORAGE_KEY = "codez-v4-client-id:v1";
 const ZBOT_CLIENT_ID = "zworker-dispatch-e2e-mp14";
 const USER_CLIENT_ID = "client-e2e-mp14-user";
 
@@ -33,7 +33,7 @@ interface PushEvidence {
 async function readPushLogLines(): Promise<
   Array<{ line: string; fields: Record<string, string> }>
 > {
-  const logDir = await browser.electron.execute(() => process.env.ZCODE_E2E_RUNTIME_LOG_DIR);
+  const logDir = await browser.electron.execute(() => process.env.CODEZ_E2E_RUNTIME_LOG_DIR);
   if (!logDir) throw new Error("missing E2E runtime log directory");
   const logFiles = (await readdir(logDir)).filter((name) => name.endsWith(".log"));
   const logs = (
@@ -114,8 +114,8 @@ async function sendAndWaitReplies(prompt: string, replies: number): Promise<stri
 describe("移动端事件通知连接", () => {
   it("自动 HTTP 资格查询不连接远控，关闭远控后释放连接且仍有通知资格", async function () {
     this.timeout(120_000);
-    const origin = process.env.ZCODE_E2E_REMOTE_AUTH_GATE_URL,
-      artifacts = process.env.ZCODE_E2E_ARTIFACT_DIR;
+    const origin = process.env.CODEZ_E2E_REMOTE_AUTH_GATE_URL,
+      artifacts = process.env.CODEZ_E2E_ARTIFACT_DIR;
     if (!origin || !artifacts) throw new Error("missing mobile push fixture");
     const evidence = async () =>
       (await (await fetch(`${origin}/__e2e/push`)).json()) as {
@@ -178,8 +178,8 @@ describe("移动端事件通知连接", () => {
 
   it("MP13 关闭手机推送通知后不上报，重新打开后只上报新事件", async function () {
     this.timeout(240_000);
-    const origin = process.env.ZCODE_E2E_REMOTE_AUTH_GATE_URL,
-      artifacts = process.env.ZCODE_E2E_ARTIFACT_DIR;
+    const origin = process.env.CODEZ_E2E_REMOTE_AUTH_GATE_URL,
+      artifacts = process.env.CODEZ_E2E_ARTIFACT_DIR;
     if (!origin || !artifacts) throw new Error("missing mobile push fixture");
     const evidence = async () =>
       (await (await fetch(`${origin}/__e2e/push`)).json()) as PushEvidence;
@@ -241,8 +241,8 @@ describe("移动端事件通知连接", () => {
   });
   it("MP14 ZBot 启动的执行不推送，用户启动的执行照常推送", async function () {
     this.timeout(360_000);
-    const origin = process.env.ZCODE_E2E_REMOTE_AUTH_GATE_URL,
-      artifacts = process.env.ZCODE_E2E_ARTIFACT_DIR;
+    const origin = process.env.CODEZ_E2E_REMOTE_AUTH_GATE_URL,
+      artifacts = process.env.CODEZ_E2E_ARTIFACT_DIR;
     if (!origin || !artifacts) throw new Error("missing mobile push fixture");
     const evidence = async () =>
       (await (await fetch(`${origin}/__e2e/push`)).json()) as PushEvidence;

@@ -1,4 +1,4 @@
-import { PlatformChannels } from "@zcode/shared";
+import { PlatformChannels } from "@codez/shared";
 import { clearAppData, pinE2ELocale } from "#e2e/helpers/desktop-app";
 import {
   E2E_REPLY_TOKEN,

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import {
   TID_V4_EDIT_WORKSPACE_CONFLICT_DIALOG,
   TID_V4_FEEDBACK_LIKE,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import { countUpstreamRequestsContaining } from "#e2e/helpers/conversation-session-network";
 import {

@@ -2,8 +2,8 @@
 
 ## 状态
 
-- 本文是 Assistant 输出 `::code-comment{...}` 在 ZCode Renderer 中解析、展示与只读 Code Review 跳转的功能规范。
-- 本功能只派生 UI，不新增 ZCode Protocol、session snapshot、relay、Host 或 Agent runtime 状态。
+- 本文是 Assistant 输出 `::code-comment{...}` 在 Codez Renderer 中解析、展示与只读 Code Review 跳转的功能规范。
+- 本功能只派生 UI，不新增 Codez Protocol、session snapshot、relay、Host 或 Agent runtime 状态。
 - capability 默认关闭；Desktop 与手机 `/remote` 的 workspace bridge 显式开启，普通 Web Server
   入口保持关闭。关闭时保留现有原始 directive 展示，避免 Agent 已输出审查意见但 Renderer 静默吞掉。
 
@@ -31,11 +31,11 @@
 - `priority` 仅接受 `0`、`1`、`2`、`3`；非法值降级为无优先级，不丢弃整条评论。
 - 暂时忽略其他语法正确的参数。
 - 支持单/双引号、引号与反斜杠转义、Unicode、空格、Windows 盘符和 UNC 路径。
-- 模型输出兼容（与 `zcode-file-citation` 一致）：`::code-comment{...}` 仍是 prompt 输出的标准写法，
+- 模型输出兼容（与 `codez-file-citation` 一致）：`::code-comment{...}` 仍是 prompt 输出的标准写法，
   Renderer 另外接受 `:code-comment{...}`（单冒号）、`:::code-comment{...}`（三冒号），以及参数值外层
   成对的中文弯引号 `“…”` / `‘…’`。这几种写法共用同一参数解析、必填校验、正文投影和卡片生成规则；
   四个及以上冒号不识别。流式尾部出现单/三冒号的半截前缀时同样暂时隐藏，避免协议原文闪现；
-  单冒号名称前缀从 `:code-` 起才暂存（与 `:zcode` 共用阈值 6 个字符），更短的 `:c`…`:code`
+  单冒号名称前缀从 `:code-` 起才暂存（与 `:codez` 共用阈值 6 个字符），更短的 `:c`…`:code`
   仍会短暂可见，以免误隐藏 `10:c` 这类普通正文。
 - 弯引号值不能跨换行：`“` / `‘` 开始的值在遇到对应 `”` / `’` 之前先遇到换行，即视为该条未闭合。
   终态时这条按语法错误保留原文，不与下一条 directive 合并成一张卡片；流式时也不再把它之后的正文

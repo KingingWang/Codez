@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { chromium, type Page } from "playwright-core";
-import { TID_TASK_ITEM, testId } from "@zcode/shared/test-ids";
+import { TID_TASK_ITEM, testId } from "@codez/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE, seedSettings } from "#e2e/helpers/desktop-app";
 import { openMobilePairingPage, seedMobileFixtureLogin } from "#e2e/helpers/mobile-pairing";
 import { skipOccupationOnboardingIfPresent } from "#e2e/helpers/occupation-onboarding";
@@ -21,7 +21,7 @@ const TARGET_RELATIVE_PATH = `${CASE_RELATIVE_ROOT}/src/tolerant.ts`;
 const TARGET_PATH = join(DEFAULT_WORKSPACE, TARGET_RELATIVE_PATH);
 const SINGLE_COLON_BODY = "ACC09_SINGLE_BODY";
 const artifactDir = resolve(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/code-comment-mobile",
+  process.env.CODEZ_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/code-comment-mobile",
 );
 
 interface MobileCodeComments {
@@ -75,10 +75,10 @@ describe("Assistant code-comment 兼容语法：手机 /remote", () => {
       60_000,
     );
 
-    const endpoint = process.env.ZCODE_WEB_REMOTE_CONTROL_URL;
+    const endpoint = process.env.CODEZ_WEB_REMOTE_CONTROL_URL;
     if (!endpoint) throw new Error("mobile fixture missing");
     const pairingUrl = await obtainUnreadPairingUrl(new URL(endpoint).origin);
-    const executablePath = process.env.ZCODE_E2E_MOBILE_BROWSER_EXECUTABLE;
+    const executablePath = process.env.CODEZ_E2E_MOBILE_BROWSER_EXECUTABLE;
     const chrome = await chromium.launch({
       ...(executablePath ? { executablePath } : { channel: "chrome" }),
       headless: true,

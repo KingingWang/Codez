@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
-import type { ICodingPlanSubscriptionService, IZCodeAgentService } from "@zcode/services";
-import type { DynamicWorkflowMode } from "@zcode/shared";
+import type { ICodingPlanSubscriptionService, ICodezAgentService } from "@codez/services";
+import type { DynamicWorkflowMode } from "@codez/shared";
 import { logger } from "@/logger.js";
 import {
   useDynamicWorkflowAvailabilityStore,
   type DynamicWorkflowAvailabilitySnapshot,
 } from "@/store/dynamicWorkflowAvailabilityStore.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useCodezSessionStore } from "@/store/codezSessionStore.js";
 
 /**
  * 读动态工作流灰度快照。
@@ -46,10 +46,10 @@ export function useDynamicWorkflowAvailabilityLoader(
 export function useDynamicWorkflowUserModeSync(params: {
   settingsLoaded: boolean;
   userMode: DynamicWorkflowMode | undefined;
-  zcodeAgentService: Pick<IZCodeAgentService, "syncDynamicWorkflowUserMode">;
+  codezAgentService: Pick<ICodezAgentService, "syncDynamicWorkflowUserMode">;
   codingPlanSubscriptionService: ICodingPlanSubscriptionService;
 }): void {
-  const { settingsLoaded, userMode, zcodeAgentService, codingPlanSubscriptionService } = params;
+  const { settingsLoaded, userMode, codezAgentService, codingPlanSubscriptionService } = params;
   const reload = useDynamicWorkflowAvailabilityStore((state) => state.reload);
   const observedRef = useRef<{ userMode: DynamicWorkflowMode | undefined } | null>(null);
   const chainRef = useRef<Promise<void>>(Promise.resolve());
@@ -60,7 +60,7 @@ export function useDynamicWorkflowUserModeSync(params: {
     if (observed === null || observed.userMode === userMode) return;
     chainRef.current = chainRef.current.then(async () => {
       try {
-        await zcodeAgentService.syncDynamicWorkflowUserMode(userMode ? { mode: userMode } : {});
+        await codezAgentService.syncDynamicWorkflowUserMode(userMode ? { mode: userMode } : {});
       } catch (error) {
         logger.warn("[dynamic-workflow] 用户选择同步到 Host 失败", {
           error: error instanceof Error ? error.message : String(error),
@@ -69,11 +69,11 @@ export function useDynamicWorkflowUserModeSync(params: {
       // 必须排在 Host 同步之后：Host 返回前已把策略重发排进每个 CLI 的队列，作废后草稿发出的
       // 重建 create 与目录重读会在 Host 侧等这条队列（launch.md「When it takes effect」）。
       // 同步失败也作废：本机 Host 每次创建都读设置文件，重建拿到的仍是当前选择。
-      useZCodeSessionStore.getState().invalidateDraftsForDynamicWorkflowModeChange();
+      useCodezSessionStore.getState().invalidateDraftsForDynamicWorkflowModeChange();
       logger.info("[dynamic-workflow] 模式变化，草稿预热会话与 slash 目录已作废", {
         userMode: userMode ?? null,
       });
       await reload(codingPlanSubscriptionService);
     });
-  }, [codingPlanSubscriptionService, reload, settingsLoaded, userMode, zcodeAgentService]);
+  }, [codingPlanSubscriptionService, reload, settingsLoaded, userMode, codezAgentService]);
 }

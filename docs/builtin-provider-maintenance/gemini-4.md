@@ -3,7 +3,7 @@
 Status: `ready-for-agent`（配置与协议实现）；真实 API 验证分入口单列，见下文。
 
 日期：2026-12-01。协议、Adapter 与签名链路见
-[Google Gemini 协议接入](../../apps/zcode-cli/docs/design/v2/model/google-gemini-protocols.md)。
+[Google Gemini 协议接入](../../apps/codez-cli/docs/design/v2/model/google-gemini-protocols.md)。
 
 ## 范围决定
 

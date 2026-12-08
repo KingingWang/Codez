@@ -1,35 +1,35 @@
-// ZCode Browser Bridge (Chrome MV3 service worker).
+// Codez Browser Bridge (Chrome MV3 service worker).
 //
 // It has only three jobs:
-// 1. Connect to the local ZCode Desktop as a WebSocket client (Desktop main is the server and listens only on 127.0.0.1).
-// 2. Manage the tabs ZCode opens: keep them in the "ZCode" group of a dedicated window; create, activate, close, and hand them back.
-// 3. Relay chrome.debugger CDP commands and events to ZCode unchanged.
+// 1. Connect to the local Codez Desktop as a WebSocket client (Desktop main is the server and listens only on 127.0.0.1).
+// 2. Manage the tabs Codez opens: keep them in the "Codez" group of a dedicated window; create, activate, close, and hand them back.
+// 3. Relay chrome.debugger CDP commands and events to Codez unchanged.
 //
 // Page semantics (snapshots, locators, clicks, screenshots) live in Desktop and share one CDP executor with the built-in browser.
 // The extension keeps no business state such as session ownership: an MV3 service worker can be stopped at any time, so Desktop is the single source of truth.
 
 const PROTOCOL_VERSION = 1;
-const BRIDGE_PATH = "/zcode-browser-bridge/v1";
-// Keep the same order as CHROME_EXTENSION_BRIDGE_PORTS in Desktop chromeExtensionProtocol.ts. Each ZCode
+const BRIDGE_PATH = "/codez-browser-bridge/v1";
+// Keep the same order as CHROME_EXTENSION_BRIDGE_PORTS in Desktop chromeExtensionProtocol.ts. Each Codez
 // instance (release, dev) takes one port, and the extension connects to every reachable instance.
 const BRIDGE_PORTS = [47821, 47822, 47823, 47824];
-const BRIDGE_APP_ID = "zcode";
+const BRIDGE_APP_ID = "codez";
 const PROBE_TIMEOUT_MS = 1_000;
 const PING_INTERVAL_MS = 20_000;
 const RECONNECT_MIN_MS = 1_000;
 const RECONNECT_MAX_MS = 15_000;
 const RECONNECT_JITTER_MS = 500;
-const KEEPALIVE_ALARM = "zcode-bridge-keepalive";
+const KEEPALIVE_ALARM = "codez-bridge-keepalive";
 // Chrome 120+ allows a minimum period of 30 seconds; this alarm restarts the connections after the service worker is stopped.
 const KEEPALIVE_PERIOD_MINUTES = 0.5;
 const CDP_PROTOCOL_VERSION = "1.3";
-const GROUP_TITLE = "ZCode";
+const GROUP_TITLE = "Codez";
 const GROUP_COLOR = "blue";
 const WINDOW_WIDTH = 1280;
 const WINDOW_HEIGHT = 900;
-const INSTANCE_ID_KEY = "zcodeBridgeInstanceId";
-const WINDOW_KEY_PREFIX = "zcodeWindow:";
-const GROUP_KEY_PREFIX = "zcodeGroup:";
+const INSTANCE_ID_KEY = "codezBridgeInstanceId";
+const WINDOW_KEY_PREFIX = "codezWindow:";
+const GROUP_KEY_PREFIX = "codezGroup:";
 
 const ERROR_CODES = {
   tabNotFound: "tab_not_found",
@@ -45,7 +45,7 @@ const RESTRICTED_URL_PATTERN =
 
 /** @type {Map<number, {port: number, socket?: WebSocket, state: "idle"|"probing"|"connecting"|"open", attempts: number, timer?: ReturnType<typeof setTimeout>, pingTimer?: ReturnType<typeof setInterval>, appName?: string}>} */
 const links = new Map();
-/** tabId -> the ZCode port that is debugging it. A tab belongs to one ZCode instance at a time. */
+/** tabId -> the Codez port that is debugging it. A tab belongs to one Codez instance at a time. */
 const debuggees = new Map();
 
 class BridgeError extends Error {
@@ -177,7 +177,7 @@ async function onLinkClosed(link) {
   link.appName = undefined;
   if (link.pingTimer) clearInterval(link.pingTimer);
   link.pingTimer = undefined;
-  // After ZCode disconnects, its tabs must not keep the debugging bar; the tabs themselves stay with the user.
+  // After Codez disconnects, its tabs must not keep the debugging bar; the tabs themselves stay with the user.
   const owned = [...debuggees.entries()].filter(([, port]) => port === link.port);
   for (const [tabId] of owned) {
     debuggees.delete(tabId);
@@ -202,7 +202,7 @@ async function handleMessage(link, socket, raw) {
     }
     link.state = "open";
     link.attempts = 0;
-    link.appName = typeof message.appName === "string" ? message.appName : "ZCode";
+    link.appName = typeof message.appName === "string" ? message.appName : "Codez";
     link.pingTimer = setInterval(() => send(link, { type: "ping" }), PING_INTERVAL_MS);
     void refreshBadge();
     return;
@@ -274,8 +274,8 @@ async function storedNumber(key) {
   return typeof stored[key] === "number" ? stored[key] : undefined;
 }
 
-/** The dedicated ZCode window: one per ZCode instance, so the active tab in the user's own windows does not change. */
-async function existingZCodeWindow(port) {
+/** The dedicated Codez window: one per Codez instance, so the active tab in the user's own windows does not change. */
+async function existingCodezWindow(port) {
   const windowId = await storedNumber(`${WINDOW_KEY_PREFIX}${port}`);
   if (windowId === undefined) return undefined;
   try {
@@ -286,7 +286,7 @@ async function existingZCodeWindow(port) {
   }
 }
 
-async function addToZCodeGroup(port, tab) {
+async function addToCodezGroup(port, tab) {
   const groupKey = `${GROUP_KEY_PREFIX}${port}`;
   const storedGroupId = await storedNumber(groupKey);
   if (storedGroupId !== undefined) {
@@ -310,7 +310,7 @@ async function addToZCodeGroup(port, tab) {
 }
 
 async function createTab(port) {
-  const windowId = await existingZCodeWindow(port);
+  const windowId = await existingCodezWindow(port);
   let tab;
   if (windowId === undefined) {
     // focused:false: do not take focus from the user's current window; Desktop calls tabs.reveal when the user needs to see it.
@@ -327,7 +327,7 @@ async function createTab(port) {
     tab = await chrome.tabs.create({ windowId, url: "about:blank", active: true });
   }
   if (!tab?.id) throw new BridgeError(ERROR_CODES.tabNotFound, "Chrome did not create a tab");
-  await addToZCodeGroup(port, tab);
+  await addToCodezGroup(port, tab);
   return await tabInfo(await getTab(tab.id));
 }
 
@@ -335,7 +335,7 @@ async function attach(port, tabId) {
   const owner = debuggees.get(tabId);
   if (owner === port) return;
   if (owner !== undefined) {
-    throw new BridgeError(ERROR_CODES.attachFailed, "Another ZCode window is controlling this tab");
+    throw new BridgeError(ERROR_CODES.attachFailed, "Another Codez window is controlling this tab");
   }
   const tab = await getTab(tabId);
   const url = tab.url ?? tab.pendingUrl ?? "";
@@ -407,7 +407,7 @@ async function dispatch(port, method, params) {
     case "debugger.send": {
       const tabId = requireTabId(params);
       if (debuggees.get(tabId) !== port) {
-        throw new BridgeError(ERROR_CODES.notAttached, `ZCode is not controlling tab ${tabId}`);
+        throw new BridgeError(ERROR_CODES.notAttached, `Codez is not controlling tab ${tabId}`);
       }
       if (typeof params.method !== "string" || params.method.length === 0) {
         throw new BridgeError(ERROR_CODES.badRequest, "CDP method is required");
@@ -507,7 +507,7 @@ async function releaseStaleDebuggers() {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === "zcode-bridge-status") {
+  if (message?.type === "codez-bridge-status") {
     sendResponse({
       links: [...links.values()].map((link) => ({
         port: link.port,
@@ -518,7 +518,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     });
     return false;
   }
-  if (message?.type === "zcode-bridge-reconnect") {
+  if (message?.type === "codez-bridge-reconnect") {
     void workerReady.then(() => connectAll({ resetBackoff: true }));
     sendResponse({ ok: true });
     return false;

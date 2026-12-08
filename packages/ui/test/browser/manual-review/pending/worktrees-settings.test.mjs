@@ -64,11 +64,11 @@ test("worktrees settings rows", { timeout: 180000 }, async () => {
           const first = rows.nth(0);
           // 组内按创建时间从新到旧：删除中（5 小时前）在最前，其次是有任务的 worktree。
           const titled = page.locator(
-            '[data-testid="managed-worktree-row"][data-path="/Users/dev/.zcode/worktrees/3f2a/z-code"]',
+            '[data-testid="managed-worktree-row"][data-path="/Users/dev/.codez/worktrees/3f2a/z-code"]',
           );
           const titledText = await titled.innerText();
           assert.match(titledText, /修复登录跳转/);
-          assert.doesNotMatch(titledText, /\.zcode\/worktrees/);
+          assert.doesNotMatch(titledText, /\.codez\/worktrees/);
           assert.match(titledText, zh ? /有改动/ : /Modified/);
           assert.match(titledText, zh ? /创建于/ : /Created/);
           // 占用空间计算前显示"计算中"，合计不显示大小。
@@ -80,7 +80,7 @@ test("worktrees settings rows", { timeout: 180000 }, async () => {
           await page.evaluate(() => window.worktreeFixture.measureAll());
           await page
             .locator(
-              '[data-testid="managed-worktree-row"][data-path="/Users/dev/.zcode/worktrees/3f2a/z-code"] [data-testid="managed-worktree-size"][data-bytes]',
+              '[data-testid="managed-worktree-row"][data-path="/Users/dev/.codez/worktrees/3f2a/z-code"] [data-testid="managed-worktree-size"][data-bytes]',
             )
             .waitFor();
           assert.match(await titled.innerText(), /1\.2 GB/);
@@ -109,7 +109,7 @@ test("worktrees settings rows", { timeout: 180000 }, async () => {
           assert.match(
             await page
               .locator(
-                '[data-testid="managed-worktree-row"][data-path="/Users/dev/.zcode/worktrees/ffee/legacy-api"]',
+                '[data-testid="managed-worktree-row"][data-path="/Users/dev/.codez/worktrees/ffee/legacy-api"]',
               )
               .innerText(),
             /47\.0 MB/,
@@ -128,7 +128,7 @@ test("worktrees settings rows", { timeout: 180000 }, async () => {
           await page.locator('[data-testid="managed-worktree-delete-confirm-action"]').click();
           assert.deepEqual(await page.evaluate(() => window.worktreeFixture.removals), [
             {
-              path: "/Users/dev/.zcode/worktrees/3f2a/z-code",
+              path: "/Users/dev/.codez/worktrees/3f2a/z-code",
               force: true,
               confirmedTaskIds: ["task-1", "task-2"],
             },
@@ -136,7 +136,7 @@ test("worktrees settings rows", { timeout: 180000 }, async () => {
         }
     await page.goto(`${server.resolvedUrls.local[0]}fixture?legacyHost&locale=zh-CN`);
     const legacyDelete = page.locator(
-      '[data-path="/Users/dev/.zcode/worktrees/3f2a/z-code"] [data-testid="managed-worktree-delete"]',
+      '[data-path="/Users/dev/.codez/worktrees/3f2a/z-code"] [data-testid="managed-worktree-delete"]',
     );
     await legacyDelete.waitFor();
     assert.equal(await legacyDelete.getAttribute("aria-disabled"), "true");

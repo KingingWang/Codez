@@ -13,7 +13,7 @@ interface TargetCase extends TargetErrorExpectation {
 const CASES: TargetCase[] = [
   {
     id: "RDUX-11-05",
-    env: "ZCODE_E2E_SSH_SECOND_FACTOR_TARGET",
+    env: "CODEZ_E2E_SSH_SECOND_FACTOR_TARGET",
     title: "服务器要求额外验证",
     reason: "当前只支持密码、私钥和 SSH agent 登录",
     forbidden: ["请检查 SSH 用户名、密码或私钥"],
@@ -23,7 +23,7 @@ const CASES: TargetCase[] = [
     // 用户确认安装后 release resolver 才拒绝该架构。
     // Bug 场景：原因写成“Linux / macOS”，脱敏把空格后的 `/` 当作路径，详细信息只剩“Linux [redacted-path]”。
     id: "RDUX-11-10",
-    env: "ZCODE_E2E_SSH_RISCV64_TARGET",
+    env: "CODEZ_E2E_SSH_RISCV64_TARGET",
     title: "不支持该设备的系统",
     reason: "远程连接只支持 Linux 和 macOS",
     forbidden: ["下载失败", "远端环境检查失败"],

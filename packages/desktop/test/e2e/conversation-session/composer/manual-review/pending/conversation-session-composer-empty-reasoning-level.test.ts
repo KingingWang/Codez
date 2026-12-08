@@ -7,7 +7,7 @@ import {
   TID_CHAT_MODEL_SELECT_TRIGGER,
   TID_V4_COMPOSER_SEND,
   TID_V4_MODEL_CONFIG,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE, pinE2ELocale } from "#e2e/helpers/desktop-app";
 import { seedReplayProvider } from "#e2e/helpers/model-provider-restart";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
@@ -32,12 +32,12 @@ const CUSTOM_LEVELS = ["low", "medium", "high"] as const;
 const REDUCED_LEVELS = ["low", "medium"] as const;
 const ROOT_DRAFT_TEXT = "E2E_ERL_03_DRAFT 档位失效的文字草稿";
 const EVIDENCE_DIR = join(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? join(process.cwd(), ".e2e-artifacts"),
+  process.env.CODEZ_E2E_ARTIFACT_DIR ?? join(process.cwd(), ".e2e-artifacts"),
   CASE_NAME,
 );
 
-const recentKey = (scopeKey: string) => `zcode-composer-recent:v2:${scopeKey}`;
-const rootDraftKey = (scopeKey: string) => `zcode-v4-composer-project-drafts:v1:${scopeKey}`;
+const recentKey = (scopeKey: string) => `codez-composer-recent:v2:${scopeKey}`;
+const rootDraftKey = (scopeKey: string) => `codez-v4-composer-project-drafts:v1:${scopeKey}`;
 const triggerSelector = `[data-testid="${TID_CHAT_MODEL_SELECT_TRIGGER}"]`;
 
 type StoredSelection = {
@@ -91,11 +91,11 @@ async function readProjectScopeKey(): Promise<string> {
   const projectId = await browser.execute((workspacePath) => {
     const state = (
       window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __codezSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { draftProjectId?: string | null }> };
         };
       }
-    ).__zcodeSessionStoreE2E?.getState().workspaces[workspacePath];
+    ).__codezSessionStoreE2E?.getState().workspaces[workspacePath];
     return state?.draftProjectId ?? null;
   }, DEFAULT_WORKSPACE);
   if (!projectId) throw new Error("默认项目草稿没有项目归属，无法计算 Recent 作用域");
@@ -234,7 +234,7 @@ async function capture(step: string) {
   const storage = await browser.execute(() =>
     Object.fromEntries(
       Object.entries(window.localStorage).filter(
-        ([key]) => key.startsWith("zcode-composer-recent:") || key.startsWith("zcode-v4-composer-"),
+        ([key]) => key.startsWith("codez-composer-recent:") || key.startsWith("codez-v4-composer-"),
       ),
     ),
   );

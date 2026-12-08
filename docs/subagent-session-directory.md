@@ -50,7 +50,7 @@ CLI ProductProjection V4 snapshot.subagents
   或历史记录无法可靠证明 child 关联，则不展示 stub。
 - `running` 包含 foreground、background、blocked、waiting 和 parked；success、failed、cancelled、lost
   统一属于 `ended`，每项继续保留具体状态。parked 指后台子代理这一轮已结束、在等它自己的后台工作
-  （后台 Bash、workflow），任务仍未结束，见 [Subagent 工具「子代理自己的后台工作」](../apps/zcode-cli/docs/design/v2/tool/07-subagent.md)。
+  （后台 Bash、workflow），任务仍未结束，见 [Subagent 工具「子代理自己的后台工作」](../apps/codez-cli/docs/design/v2/tool/07-subagent.md)。
   parked 不是新的 `status` 值：V4 `snapshot.subagents.running` 里这一项的 `status` 是 `running`，另带可选字段
   `parked: true`，旧桌面丢掉这个字段、照常显示 running。旧版子代理查询的 schema 是 strict，那里只报 `running`。
 - 上一代 runtime 遗留的 child 不再算 running。后台启动的 Agent 在进程重启和本进程重建（父会话 runtime 被
@@ -58,7 +58,7 @@ CLI ProductProjection V4 snapshot.subagents
   登记表，仍按进程启动时间判断（启动早于本进程、本进程无活事实、child 在本进程启动后没有落盘）。输出目录
   `metadata.json` 里的终态（停止、失败、完成）照常显示为
   cancelled / failed / success，没有终态的标 `lost`。判据、取不到父会话 record 时的处理与给模型的中断提醒见
-  [Subagent 工具「上一代 runtime 遗留的 Agent」](../apps/zcode-cli/docs/design/v2/tool/07-subagent.md)。
+  [Subagent 工具「上一代 runtime 遗留的 Agent」](../apps/codez-cli/docs/design/v2/tool/07-subagent.md)。
 - 冷恢复先从持久 transcript 重建 row，再以 session store 中已验证的
   `taskType=subagent_child` 事实校验成员；旧历史里模糊、未持久或已被 branch cut 移除的引用不能进入
   `snapshot.subagents`。运行中的恢复态由 runtime overlay 补齐，不能仅凭历史标题或时间猜测。

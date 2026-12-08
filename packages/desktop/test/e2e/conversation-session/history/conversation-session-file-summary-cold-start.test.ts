@@ -1,7 +1,7 @@
 import { startDraftFromProject } from "#e2e/helpers/project-sidebar";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { ServiceChannels } from "@zcode/shared";
+import { ServiceChannels } from "@codez/shared";
 import {
   installHandoffRpcProbe,
   callHandoffHost,
@@ -414,7 +414,7 @@ async function verifyRepositoryHoverRoundTrip(sessionId: string) {
                 .getAttribute("data-directory-path"),
             ).toBe(path);
             await browser.saveScreenshot(
-              join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `CG05-inline-${theme}-${index}.png`),
+              join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `CG05-inline-${theme}-${index}.png`),
             );
             await browser.$('[data-testid="status-git-repository-back"]').click();
             await browser.$('[data-testid="status-git-heading"]').waitForDisplayed();
@@ -463,7 +463,7 @@ async function verifyRepositoryHoverRoundTrip(sessionId: string) {
             });
           } catch (error) {
             await browser.saveScreenshot(
-              join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `CG05-failure-${width}-${index}.png`),
+              join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `CG05-failure-${width}-${index}.png`),
             );
             const state = await browser.execute(
               ({ x, y }) => ({
@@ -490,7 +490,7 @@ async function verifyRepositoryHoverRoundTrip(sessionId: string) {
           .waitForDisplayed({ timeout: 15000 });
         await assertRepositoryMenuLayout();
         await browser.saveScreenshot(
-          join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `CG05-hover-${theme}-${width}.png`),
+          join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `CG05-hover-${theme}-${width}.png`),
         );
         // 与进入保持同一条逐点轨迹；瞬移会把远处坐标当成 pointerleave 的通道起点。
         for (let step = 1; step <= 20; step++) {

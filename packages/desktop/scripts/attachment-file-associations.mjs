@@ -1,5 +1,5 @@
-// 「用 ZCode 打开」向系统登记的附件类型，打包配置和主进程共用这一份。
-// 范围按输入框能识别、能预览的附件类型定（docs/desktop/open-file-with-zcode.md），
+// 「用 Codez 打开」向系统登记的附件类型，打包配置和主进程共用这一份。
+// 范围按输入框能识别、能预览的附件类型定（docs/desktop/open-file-with-codez.md），
 // 不登记代码文件等任意扩展名，避免挤进每种文件的「打开方式」列表。
 export const ATTACHMENT_FILE_ASSOCIATION_GROUPS = [
   { name: "PDF", extensions: ["pdf"] },

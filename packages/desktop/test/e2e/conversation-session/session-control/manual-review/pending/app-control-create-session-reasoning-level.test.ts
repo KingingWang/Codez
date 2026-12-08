@@ -1,9 +1,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ServiceChannels } from "@zcode/shared";
-import { TID_V4_MODEL_CONFIG } from "@zcode/shared/test-ids";
-import type { ProjectTree } from "@zcode/services";
+import { ServiceChannels } from "@codez/shared";
+import { TID_V4_MODEL_CONFIG } from "@codez/shared/test-ids";
+import type { ProjectTree } from "@codez/services";
 import { clearAppData, DEFAULT_WORKSPACE, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import {
   buildReadonlyToolPrompt,
@@ -48,7 +48,7 @@ const CATALOG_MODEL = `${CATALOG_PROVIDER}/${CATALOG_MODEL_ID}`;
 const CATALOG_LEVELS = ["low", "medium", "high", "xhigh"];
 // 回放预置里同一个模型 id 挂在两个 Provider 下的那一行（主 Provider 与 alternate Provider）。
 const DUPLICATED_MODEL_ID = "deepseek-v4-pro";
-const artifacts = process.env.ZCODE_E2E_ARTIFACT_DIR!;
+const artifacts = process.env.CODEZ_E2E_ARTIFACT_DIR!;
 const tools: AppControlToolEvidence = {};
 const assertions: Record<string, unknown> = {};
 const evidence = { tools, assertions };
@@ -301,7 +301,7 @@ describe(`${CASE}: App CreateSession with an explicit reasoning level`, () => {
     // 发起会话自己用的就是 Host 的偏好选择：省略 model 时新会话应当按照它创建。
     const preferred = await readModelConfig();
 
-    const projectsRequest = await act("projects", "Call ListProjects with query=ZCodeProject.");
+    const projectsRequest = await act("projects", "Call ListProjects with query=CodezProject.");
     const projects = readAppControlToolResult<{ projects: Array<{ project: Project }> }>(
       projectsRequest,
       toolId("projects"),

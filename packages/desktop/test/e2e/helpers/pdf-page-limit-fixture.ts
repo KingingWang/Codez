@@ -102,7 +102,7 @@ export async function installPdfPageLimitPdfinfoShim(params: {
   }
 
   const windows = process.platform === "win32";
-  const shimDirectory = join(params.homeDir, "ZCodeProject", ".zcode-e2e", CASE_RUNTIME_DIR, "bin");
+  const shimDirectory = join(params.homeDir, "CodezProject", ".codez-e2e", CASE_RUNTIME_DIR, "bin");
   const shimPath = join(shimDirectory, windows ? "pdfinfo.cmd" : "pdfinfo");
   await mkdir(shimDirectory, { recursive: true });
   await writeFile(shimPath, windows ? PDFINFO_SHIM_WINDOWS : PDFINFO_SHIM_UNIX, {

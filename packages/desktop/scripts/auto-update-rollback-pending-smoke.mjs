@@ -66,25 +66,25 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import pkg from 'electron-updater';
 import { getAutoUpdaterState, hydratePendingPostUpdateReleaseNotes, initAutoUpdater } from './src/main/autoUpdater.ts';
-import { origin as DEFAULT_ZCODE_ENDPOINT_ORIGIN, setSmokeOrigin } from 'smoke-origin';
-const scenario = JSON.parse(process.env.ZCODE_ROLLBACK_SCENARIO);
-const phase = process.env.ZCODE_ROLLBACK_PHASE;
-const root = process.env.ZCODE_ROLLBACK_ROOT;
+import { origin as DEFAULT_CODEZ_ENDPOINT_ORIGIN, setSmokeOrigin } from 'smoke-origin';
+const scenario = JSON.parse(process.env.CODEZ_ROLLBACK_SCENARIO);
+const phase = process.env.CODEZ_ROLLBACK_PHASE;
+const root = process.env.CODEZ_ROLLBACK_ROOT;
 app.setPath('userData', root);
-process.env.ZCODE_AUTO_UPDATE_DEV = '1';
-process.env.ZCODE_AUTO_UPDATE_DEV_VERSION = '3.18.2';
+process.env.CODEZ_AUTO_UPDATE_DEV = '1';
+process.env.CODEZ_AUTO_UPDATE_DEV_VERSION = '3.18.2';
 const { autoUpdater } = pkg;
 autoUpdater.forceDevUpdateConfig = true;
 // AppImageUpdater 下载时读取 APPIMAGE 作为差分下载的旧文件；夹具给占位路径。
-process.env.APPIMAGE = resolve(root, 'ZCode-3.18.2.AppImage');
+process.env.APPIMAGE = resolve(root, 'Codez-3.18.2.AppImage');
 // 上游差分失败只在 linux 宿主回退全量下载，其他宿主直接对空临时文件 chmod。本夹具验证的是
 // pending 状态机而非差分下载，关闭差分走全量，与真实 Linux 上的安装结果一致。
 autoUpdater.disableDifferentialDownload = true;
 // electron-updater 默认到 app 目录找 dev-app-update.yml；夹具自建配置，缓存目录名独立。
 const configPath = resolve(root, 'app-update.yml');
-writeFileSync(configPath, 'provider: generic\\nurl: http://127.0.0.1\\nupdaterCacheDirName: zcode-updater\\n');
+writeFileSync(configPath, 'provider: generic\\nurl: http://127.0.0.1\\nupdaterCacheDirName: codez-updater\\n');
 autoUpdater.updateConfigPath = configPath;
-const packageBytes = readFileSync(resolve(root, 'ZCode-3.19.1.AppImage'));
+const packageBytes = readFileSync(resolve(root, 'Codez-3.19.1.AppImage'));
 const packageSha512 = createHash('sha512').update(packageBytes).digest('base64');
 const requests = [];
 // early-click 场景：扣住启动检查的 manifest 响应，直到夹具点完「安装」才放行。
@@ -94,14 +94,14 @@ const manifestHeld = new Promise((done) => { releaseManifest = done; });
 async function listen(version) {
   const server = createServer((req, res) => {
     requests.push(req.url);
-    if (req.url === '/ZCode-3.19.1.AppImage') {
+    if (req.url === '/Codez-3.19.1.AppImage') {
       res.end(packageBytes);
       return;
     }
     const respond = () => {
       res.writeHead(200, { 'Content-Type': 'text/yaml' });
       // pending 版本说明以 releaseNotes 为载体；manifest 缺它时产品走清除分支，不会留下 pending。
-      res.end('version: ' + version + '\\nreleaseNotes: fixture release notes\\nfiles:\\n  - url: ZCode-3.19.1.AppImage\\n    sha512: ' + packageSha512 + '\\n    size: ' + packageBytes.length + '\\n');
+      res.end('version: ' + version + '\\nreleaseNotes: fixture release notes\\nfiles:\\n  - url: Codez-3.19.1.AppImage\\n    sha512: ' + packageSha512 + '\\n    size: ' + packageBytes.length + '\\n');
     };
     if (phase === 'B' && scenario.clickTiming === 'startup') void manifestHeld.then(respond);
     else respond();
@@ -151,7 +151,7 @@ let installRejected = false;
 let installAdmitted = false;
 // 走 renderer 使用的同一 IPC 入口；返回它是否 resolve。被 reject 时记录文案作为证据。
 async function clickInstall() {
-  const install = handlers.get('zcode:quit-and-install-update');
+  const install = handlers.get('codez:quit-and-install-update');
   try { await install(); } catch (error) { installRejected = String(error?.message ?? error); }
 }
 (async () => {
@@ -190,7 +190,7 @@ async function clickInstall() {
       afterInstallVersion: afterVersion ?? null,
       pendingPersisted: settings.pendingPostUpdateReleaseNotes?.version ?? null,
       requests,
-      packageDownloads: requests.filter((url) => url === '/ZCode-3.19.1.AppImage').length,
+      packageDownloads: requests.filter((url) => url === '/Codez-3.19.1.AppImage').length,
     });
     persistResult = () => {
       installAdmitted = true;
@@ -220,7 +220,7 @@ async function clickInstall() {
     result = snapshot(after.kind, after.version);
   }
   result.requests = requests;
-  result.packageDownloads = requests.filter((url) => url === '/ZCode-3.19.1.AppImage').length;
+  result.packageDownloads = requests.filter((url) => url === '/Codez-3.19.1.AppImage').length;
   await writeFileSync(resolve(root, 'result-' + phase + '.json'), JSON.stringify(result, null, 2));
   console.log('UPDATE_ROLLBACK_RESULT=' + JSON.stringify(result));
   feed.server.close(); app.exit(0);
@@ -249,7 +249,7 @@ await build({
         api.onLoad({ filter: /.*/, namespace: "smoke-origin" }, () => ({
           contents: "export let origin; export function setSmokeOrigin(value) { origin = value; }",
         }));
-        api.onResolve({ filter: /^@zcode\/shared$/ }, () => ({
+        api.onResolve({ filter: /^@codez\/shared$/ }, () => ({
           path: "shared",
           namespace: "smoke-shared",
         }));
@@ -257,7 +257,7 @@ await build({
           contents:
             "export * from " +
             JSON.stringify(resolve(repoRoot, "packages/shared/src/index.ts")) +
-            '; export { origin as DEFAULT_ZCODE_ENDPOINT_ORIGIN } from "smoke-origin";',
+            '; export { origin as DEFAULT_CODEZ_ENDPOINT_ORIGIN } from "smoke-origin";',
           resolveDir: desktopDir,
         }));
       },
@@ -297,7 +297,7 @@ await build({
 for (const scenario of scenarios) {
   const root = resolve(artifactDir, scenario.name);
   await mkdir(root, { recursive: true });
-  await writeFile(resolve(root, "ZCode-3.19.1.AppImage"), "rollback-pending-fixture-package");
+  await writeFile(resolve(root, "Codez-3.19.1.AppImage"), "rollback-pending-fixture-package");
   const results = {};
   let output = "";
   try {
@@ -416,9 +416,9 @@ console.log(`Evidence: ${artifactDir}`);
 async function runPhase(phase, root, scenario) {
   const env = {
     ...process.env,
-    ZCODE_ROLLBACK_SCENARIO: JSON.stringify(scenario),
-    ZCODE_ROLLBACK_PHASE: phase,
-    ZCODE_ROLLBACK_ROOT: root,
+    CODEZ_ROLLBACK_SCENARIO: JSON.stringify(scenario),
+    CODEZ_ROLLBACK_PHASE: phase,
+    CODEZ_ROLLBACK_ROOT: root,
     NODE_PATH: resolve(repoRoot, "node_modules"),
     // electron-updater 的缓存根目录取自系统目录，不随隔离的 userData 走。
     // 指到场景目录内：每次运行从空缓存开始，也不碰本机真实的更新缓存。

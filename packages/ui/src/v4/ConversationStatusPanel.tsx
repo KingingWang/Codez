@@ -1,5 +1,5 @@
 import { getPathLeaf } from "@/lib/path.js";
-import type { GitRepositorySummary } from "@zcode/shared";
+import type { GitRepositorySummary } from "@codez/shared";
 import { ServiceProvider } from "@/hooks/useServices.js";
 import { useWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import {
@@ -58,8 +58,8 @@ import {
   TID_V4_BACKGROUND_WORK_CANCEL,
   TID_V4_BACKGROUND_WORK_ITEM,
   testId,
-} from "@zcode/shared/test-ids";
-import type { ZCodeSessionRunningSubagent } from "@zcode/shared";
+} from "@codez/shared/test-ids";
+import type { CodezSessionRunningSubagent } from "@codez/shared";
 import type {
   BackgroundWorkSummary,
   ConversationSnapshot,
@@ -67,14 +67,14 @@ import type {
   GoalState,
   PlanState,
   WorkflowRunState,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@codez/shared/codez-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { Button } from "@/components/ui/button.js";
 import { useNowTicker } from "@/components/workflow-graph/use-now-ticker.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { formatBackgroundTaskElapsedLabel } from "@/BackgroundTaskElapsedLabel.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import type {
   OpenSubagentDirectorySideTabRequest,
   OpenSubagentSideTabRequest,
@@ -404,7 +404,7 @@ const EMPTY_WORKFLOW_RUNS: readonly WorkflowRunState[] = [];
 
 function formatDurationUnits(
   totalSeconds: number,
-  formatMessage: ReturnType<typeof useZCodeIntl>["intl"]["formatMessage"],
+  formatMessage: ReturnType<typeof useCodezIntl>["intl"]["formatMessage"],
 ) {
   const seconds = Math.max(0, Math.floor(totalSeconds));
   const hours = Math.floor(seconds / 3600);
@@ -440,7 +440,7 @@ function GoalStatusSection({
   onPauseGoal?: () => void;
   onResumeGoal?: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const goal = model.goal;
   const isPausable =
     goal?.status === "active" || goal?.status === "verifying" || goal?.status === "notSatisfied";
@@ -615,7 +615,7 @@ function RunningWorkCancelButton({
   workId: string;
   onCancel?: (workId: string) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const handleClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
@@ -651,7 +651,7 @@ export function buildRunningSubagentOpenRequest({
 }: {
   parentSessionId?: string;
   rootSessionId?: string;
-  subagent: ZCodeSessionRunningSubagent;
+  subagent: CodezSessionRunningSubagent;
 }): OpenSubagentSideTabRequest | null {
   if (!parentSessionId) return null;
   return {
@@ -674,7 +674,7 @@ function RunningStatusItem({
   onCancelBackgroundWork?: (workId: string) => void;
   work: BackgroundWorkSummary;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
 
   return (
     <li
@@ -738,7 +738,7 @@ function WorkflowRunRow({
   run: ConversationStatusPanelWorkflowRun;
   actors?: WorkflowRunState["actors"];
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const openTarget = onOpenWorkflowRun ? workflowRunOpenTarget(run) : null;
   const displayName =
     workflowRunDisplayName(run) ??
@@ -823,7 +823,7 @@ function SubagentStatusSection({
   rootSessionId?: string;
   subagents: readonly ConversationStatusPanelRunningSubagent[];
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const [now, setNow] = useState(() => Date.now());
   const presentation = useToolPresentationCapabilities();
   const ordered = useMemo(
@@ -1008,7 +1008,7 @@ function EndedActivityItem({
   endedAt?: number;
   onOpen?: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   return (
     <li
       data-activity-result={result}
@@ -1060,7 +1060,7 @@ function EndedActivityItem({
 }
 
 function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const presentation = useToolPresentationCapabilities();
   const capsuleContext = useContext(StatusCapsuleContext);
   const isOfficeMode = useIsOfficeMode();
@@ -1682,7 +1682,7 @@ function ChangesStatusCapsule({
   header: NonNullable<ConversationSnapshot["latestFileChanges"]>;
   context: ConversationRowRenderContext;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const capsuleContext = useContext(StatusCapsuleContext);
   const fileSummary = header.fileChanges;
   const services = useWorkspaceServices(
@@ -1774,7 +1774,7 @@ function ChangesGitRepositories({
   onOpenGitAction: (summary: GitRepositorySummary) => void;
   children: ReactNode;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const [selection, setSelection] = useState<{ path: string; inline: boolean } | null>(null);
   const corridor = useRef<RepositoryHoverCorridor | null>(null);
   const navigation = useRef<HTMLDivElement>(null);

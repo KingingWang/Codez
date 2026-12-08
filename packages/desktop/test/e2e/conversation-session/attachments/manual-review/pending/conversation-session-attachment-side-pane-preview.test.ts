@@ -15,7 +15,7 @@ import {
   TID_ATTACHMENT_PREVIEW_PANE,
   TID_V4_ATTACHMENT,
   TID_V4_ROW_ATTACHMENTS,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
 import {
   clickV4Send,
@@ -52,7 +52,7 @@ const DISK_HTML_FILENAME = "e2e-side-pane-disk-page.html";
 const DISK_HTML_CONTENT = "<p>E2E_SIDE_PANE_DISK_HTML_MARKER</p>\n";
 const MISSING_MD_FILENAME = "e2e-side-pane-missing.md";
 const CASE_DIR_NAME = "conversation-session-attachment-side-pane";
-const CASE_ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", CASE_DIR_NAME);
+const CASE_ROOT = join(DEFAULT_WORKSPACE, ".codez-e2e", CASE_DIR_NAME);
 const VIDEO_SOURCE_PATH = fileURLToPath(
   new URL("../../../../fixtures/media/sample-video.mp4", import.meta.url),
 );
@@ -510,7 +510,7 @@ function readActivePreviewFromDom(paneTestId: string, renderer: string): Preview
   } else if (renderer === "excel") {
     ready = Boolean(body?.querySelector('[data-office-preview-kind="excel"] canvas'));
   } else if (renderer === "pptx") {
-    ready = Boolean(body?.querySelector("[data-zcode-pptx-render-surface]"));
+    ready = Boolean(body?.querySelector("[data-codez-pptx-render-surface]"));
   }
   return {
     filename: pane.getAttribute("data-attachment-preview-filename") ?? "",

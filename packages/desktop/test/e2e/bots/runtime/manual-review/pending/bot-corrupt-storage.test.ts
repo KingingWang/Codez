@@ -66,7 +66,7 @@ describe("BOT-E2E-STORAGE-01 invalid Bot JSON", () => {
         await browser.waitUntil(
           () =>
             browser.execute((file) => {
-              const host = document.getElementById("zcode-toast-host");
+              const host = document.getElementById("codez-toast-host");
               return Array.from(host?.querySelectorAll("div") ?? []).some(
                 (toast) =>
                   toast.children.length === 0 &&
@@ -81,7 +81,7 @@ describe("BOT-E2E-STORAGE-01 invalid Bot JSON", () => {
         expect(await readFile(corruptPath)).toEqual(corruptBytes);
         const recover = await $('[data-testid="bot-storage-recover"]');
         await recover.waitForClickable({ timeout: 15_000 });
-        const artifactDir = process.env.ZCODE_E2E_ARTIFACT_DIR;
+        const artifactDir = process.env.CODEZ_E2E_ARTIFACT_DIR;
         if (artifactDir) {
           await browser.saveScreenshot(join(artifactDir, `${provider}-${filename}-recovery.png`));
         }

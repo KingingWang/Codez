@@ -1,6 +1,6 @@
 // P0-21：Google generateContent 工具循环回放 thought signature。
 // 规格：docs/testing/desktop-local-model-provider-p0-e2e-cases.md P0-21；
-// apps/zcode-cli/docs/design/v2/model/google-gemini-protocols.md §4、§7。
+// apps/codez-cli/docs/design/v2/model/google-gemini-protocols.md §4、§7。
 import { writeFile } from "node:fs/promises";
 import { clearAppData, DEFAULT_WORKSPACE, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import { waitForUpstreamNetworkCaptures } from "#e2e/helpers/upstream-capture";

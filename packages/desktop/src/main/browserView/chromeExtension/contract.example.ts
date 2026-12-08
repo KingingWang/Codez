@@ -1,7 +1,7 @@
 /**
  * chrome-extension-bridge 标准调用示例：Main 装配一次，按 browserId 分流命令，并把 descriptor 推给 Host。
  */
-import type { BrowserCommand } from "@zcode/shared";
+import type { BrowserCommand } from "@codez/shared";
 import type { ChromeExtensionBrowserBridge } from "./contract.js";
 
 export async function exampleChromeExtensionBridge(

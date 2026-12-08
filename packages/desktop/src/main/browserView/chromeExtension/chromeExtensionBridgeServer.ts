@@ -7,13 +7,13 @@ import {
   CHROME_EXTENSION_BRIDGE_PATH,
   CHROME_EXTENSION_BRIDGE_PORTS,
   CHROME_EXTENSION_PROTOCOL_VERSION,
-  ZCODE_CHROME_EXTENSION_ALLOWED_IDS,
+  CODEZ_CHROME_EXTENSION_ALLOWED_IDS,
   chromeExtensionHelloSchema,
 } from "./chromeExtensionProtocol.js";
 
 const LOOPBACK_HOST = "127.0.0.1";
 const HELLO_TIMEOUT_MS = 5_000;
-const BRIDGE_APP_ID = "zcode";
+const BRIDGE_APP_ID = "codez";
 /** 握手只交换很小的 JSON；限制单帧大小，防止异常客户端占满内存。截图结果走 response，单独放宽。 */
 const MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
 
@@ -44,7 +44,7 @@ export class ChromeExtensionBridgeServer {
   constructor(options: ChromeExtensionBridgeServerOptions) {
     this.#options = options;
     this.#allowedOrigins = new Set(
-      (options.allowedExtensionIds ?? ZCODE_CHROME_EXTENSION_ALLOWED_IDS).map(
+      (options.allowedExtensionIds ?? CODEZ_CHROME_EXTENSION_ALLOWED_IDS).map(
         (id) => `chrome-extension://${id}`,
       ),
     );
@@ -54,7 +54,7 @@ export class ChromeExtensionBridgeServer {
     return this.#port;
   }
 
-  /** 依次尝试候选端口；全部被占用时返回 undefined（例如已有三个以上 ZCode 实例在运行）。 */
+  /** 依次尝试候选端口；全部被占用时返回 undefined（例如已有三个以上 Codez 实例在运行）。 */
   async start(): Promise<number | undefined> {
     if (this.#server) return this.#port;
     for (const port of this.#options.ports ?? CHROME_EXTENSION_BRIDGE_PORTS) {

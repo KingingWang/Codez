@@ -1,6 +1,6 @@
 # chrome-extension-bridge
 
-让 Browser Use 控制用户自己的 Chrome：Main 监听 127.0.0.1，用户 Chrome 里的「ZCode 浏览器连接器」扩展连进来，
+让 Browser Use 控制用户自己的 Chrome：Main 监听 127.0.0.1，用户 Chrome 里的「Codez 浏览器连接器」扩展连进来，
 成为 `type: "extension"` 的 backend。完整语义见
 [spec](../../../../../../docs/browser-use/2026-11-18-chrome-extension-backend-spec.md)。
 

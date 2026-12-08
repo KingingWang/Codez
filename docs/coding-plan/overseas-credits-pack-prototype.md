@@ -1,6 +1,6 @@
 # 海外 Coding Plan 加油包：需求与产品原型
 
-日期：2026-11-30；2026-12-01 开始实现。状态：卡片交互已确认；用户确认购买和已购记录均在 ZCode 内完成。
+日期：2026-11-30；2026-12-01 开始实现。状态：卡片交互已确认；用户确认购买和已购记录均在 Codez 内完成。
 
 ## 目标与范围
 
@@ -13,7 +13,7 @@
 用户要求按已确认原型开始实现。首期接入个人 Coding Plan 的真实加油包卡片，复用既有账号登录，通过内嵌官网提供选包、付款与记录查询；不在客户端计算计费规则，不提供退款，不改存储格式或 Agent 协议。
 
 - 数据由既有 UsageStats 服务新增的业务方法提供，分别读取业务域 `/api/biz/boosterPack/usage/remaining` 和 `/api/biz/boosterPack/products`。国内页面已核验余额路径与返回字段；海外使用现有 Z.ai 业务域配置，需单列真实海外账号验收。
-- 请求使用对应 family 的业务登录 token，不能使用模型 API Key 或 ZCode JWT。开始与结束都核对同一账号材料；切换账号后的旧结果不可发布。
+- 请求使用对应 family 的业务登录 token，不能使用模型 API Key 或 Codez JWT。开始与结束都核对同一账号材料；切换账号后的旧结果不可发布。
 - 前端只保留内存中的请求状态，不进入现有 entitlement 持久缓存。卸载、退出登录、切换账号/套餐后丢弃旧结果。打开设置、手动刷新、购买完成或窗口重新获得焦点时读取；不按固定延时假定支付成功。
 - 卡片适用于已连接的个人 Coding Plan；到期仍保留历史入口，但不显示可用余额或购买按钮。团队、Start Plan 不进入查询。余额失败不伪造 0%；购买资格接口失败只禁用购买，不抹掉已读取余额。
 - 购买资格使用服务端 `purchasable`、`maxPurchaseNum`（本月剩余可买个数）、`subscriptionVersion` 和商品列表。客户端不另算赠送包限购口径。
@@ -76,7 +76,7 @@ sequenceDiagram
 1. 保持现有模型设置的设置导航、供应商分栏、个人套餐卡、额度进度和模型列表。
 2. 个人套餐卡保留原“升级”入口；在套餐额度下方增加同风格的加油包卡。卡片标题旁放信息图标，右侧并列“已购记录 / 立即购买”，不在套餐卡重复放购买按钮。
 3. 额度低或耗尽时，沿用现有对话额度提示外观，加购与升级并列。已有可用包时显示自动使用状态，不把套餐 0% 解释为完全不可用。
-4. 购买页沿用现有整页购买容器及返回/关闭行为。原型内的选包、报价和结果页仅用来评审流程；最终由 ZCode 既有内嵌官网承载，复用官网支付组件。
+4. 购买页沿用现有整页购买容器及返回/关闭行为。原型内的选包、报价和结果页仅用来评审流程；最终由 Codez 既有内嵌官网承载，复用官网支付组件。
 5. 本轮不增加独立一级“加油包”导航，不改变当前供应商或模型选择，不自动重发先前失败的消息。
 
 ## 待确认项
@@ -107,8 +107,8 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   participant U as 用户
-  participant Z as ZCode入口
-  participant P as ZCode应用内购买页
+  participant Z as Codez入口
+  participant P as Codez应用内购买页
   participant S as 服务端
   U->>Z: 购买加油包
   Z->>P: 打开，保留当前账号与来源
@@ -135,7 +135,7 @@ sequenceDiagram
 
 ### 加油包卡片交互调整
 
-按用户提供的卡片截图与产品概览页交互调整，视觉仍沿用 ZCode：
+按用户提供的卡片截图与产品概览页交互调整，视觉仍沿用 Codez：
 
 - 卡片顺序为标题与操作、已使用百分比、进度条、到期时间。
 - 信息图标支持鼠标悬浮、键盘聚焦和点击；手机可点击展开。提示内说明套餐 5 小时或周额度耗尽后自动使用、先到期先用，并提供“加油包使用规则”链接。移出且未固定、焦点离开、点击外部或 Escape 可收起。
@@ -155,7 +155,7 @@ sequenceDiagram
 
 ### 最终实现分工（2026-12-01）
 
-用户确认：购买和已购记录在 ZCode 内完成；支付统一由 `zcode-website` 承担，桌面端不得再实现一套收银台。
+用户确认：购买和已购记录在 Codez 内完成；支付统一由 `codez-website` 承担，桌面端不得再实现一套收银台。
 
 - 桌面端只读真实余额/购买资格；入口复用 `CodingPlanEmbeddedWebviewDialog`，地址为 `/coding-plan/credits`，使用 `tab=purchase|history`。凭据、语言、主题、窗口控制、购买完成通知均复用现有机制。
 - 官网端实现商品、报价和记录，复用既有 Stripe/PayPal、账单与回跳。余额足额只传 bizId；海外和国内分别走专用加油包下单接口。
@@ -165,7 +165,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-  participant A as ZCode卡片
+  participant A as Codez卡片
   participant W as 既有官网WebView
   participant P as 官网支付组件
   participant B as 平台加油包接口

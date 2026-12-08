@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { TID_BROWSER_ADDRESS_INPUT, TID_PREVIEW_PANE } from "@zcode/shared/test-ids";
+import { TID_BROWSER_ADDRESS_INPUT, TID_PREVIEW_PANE } from "@codez/shared/test-ids";
 import { openFirstBrowserTab, readBrowserTabIds } from "#e2e/helpers/browser-side-pane";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
@@ -67,7 +67,7 @@ describe("内置浏览器地址栏打开本机非 HTML 文件", () => {
   let pdfUrl: string;
 
   before(async () => {
-    directory = await mkdtemp(join(tmpdir(), "zcode-browser-local-file-"));
+    directory = await mkdtemp(join(tmpdir(), "codez-browser-local-file-"));
     const pdfPath = join(directory, "报告 sample.pdf");
     await writeFile(pdfPath, buildSinglePagePdf(PDF_MARKER));
     pdfUrl = pathToFileURL(pdfPath).href;

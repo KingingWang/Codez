@@ -6,8 +6,8 @@ import test from "node:test";
 import { tsImport } from "tsx/esm/api";
 
 const root = resolve(import.meta.dirname, "../..");
-const { decodeZCodeBuiltinRelease } = await tsImport(
-  pathToFileURL(resolve(root, "packages/provider-node/src/zcode-builtin-release.ts")).href,
+const { decodeCodezBuiltinRelease } = await tsImport(
+  pathToFileURL(resolve(root, "packages/provider-node/src/codez-builtin-release.ts")).href,
   import.meta.url,
 );
 // 2026-12-02 按量 API 恢复 GLM-5.4（revision 48 曾撤下），闲时仍不列入。
@@ -18,9 +18,9 @@ const withGlm54Context = (config) => ({
   ...config,
   properties: { ...config.properties, contextWindow: GLM54_CONTEXT_WINDOW },
 });
-for (const filename of ["zcode-builtin.json", "zcode-builtin.test.json"]) {
+for (const filename of ["codez-builtin.json", "codez-builtin.test.json"]) {
   const data = JSON.parse(await readFile(resolve(root, "config/provider", filename), "utf8"));
-  const rules = decodeZCodeBuiltinRelease(data).config.modelConfigRules;
+  const rules = decodeCodezBuiltinRelease(data).config.modelConfigRules;
   const providers = data.config.providerConfigRules;
   test(`${filename}: GLM-5.4 is enabled first in four API/Coding Plan templates and six account providers`, () => {
     const targets = [

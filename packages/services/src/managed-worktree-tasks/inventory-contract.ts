@@ -1,10 +1,10 @@
-import type { Event } from "@zcode/rpc";
+import type { Event } from "@codez/rpc";
 import type {
   ManagedWorktreeInventoryEntry,
   ManagedWorktreeUsage,
   RemoveManagedWorktreeResult,
-} from "@zcode/shared";
-import { ServiceChannels } from "@zcode/shared";
+} from "@codez/shared";
+import { ServiceChannels } from "@codez/shared";
 import { createServiceDescriptor } from "#src/descriptors.js";
 
 /**

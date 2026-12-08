@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { PlatformChannels } from "@zcode/shared";
+import { PlatformChannels } from "@codez/shared";
 import {
   TID_SETTINGS_BROWSER_DEFAULT_BROWSER_ITEM,
   TID_SETTINGS_BROWSER_DEFAULT_BROWSER_TRIGGER,
@@ -11,7 +11,7 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import {
   clearAppData,
   clickTestIdByDom,
@@ -121,7 +121,7 @@ async function stubExtensionMainHandlers(): Promise<void> {
       electron.ipcMain.removeHandler(statusChannel);
       electron.ipcMain.handle(statusChannel, () => ({
         listening: true,
-        extensionDirectory: "/tmp/zcode-e2e/browser-extension",
+        extensionDirectory: "/tmp/codez-e2e/browser-extension",
         browsers: [],
       }));
       electron.ipcMain.removeHandler(pageChannel);

@@ -42,7 +42,7 @@ const SENSITIVE_KEY_NAME_REGEX = new RegExp(`(?:${SENSITIVE_KEY_SUBSTRING_PATTER
 // 白名单：命中敏感子串但实际并非密钥的常见键名，避免脱掉排障需要的上下文。
 // 不能把任意 "*_tokens" 都白名单化，否则 access_tokens/session_tokens 会被原样导出；
 // 敏感键下的数字也会被脱敏，所以模型用量和预算的计数键必须逐个列出。计数键白名单与反馈上传、
-// CLI 写盘共用 @zcode/shared 的 isTokenCountKeyName，这里只列手动导出自己的普通词：
+// CLI 写盘共用 @codez/shared 的 isTokenCountKeyName，这里只列手动导出自己的普通词：
 // author/authority 含 "auth"，buildSnapshot 是快照耗时，误中了 "dsn" 子串。
 const NON_SENSITIVE_KEY_NAME_ALLOWLIST_REGEX = new RegExp(
   "^(?:public_key|keywords?|tokenizer|build_snapshot|author(?:s|ity|ed)?)$".replaceAll(

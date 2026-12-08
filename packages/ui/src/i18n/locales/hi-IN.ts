@@ -17,7 +17,7 @@ const hiIN: Record<string, string> = {
   "preinstalledTools.deleteDescription": "इससे डिस्क पर लगभग {size} GB जगह खाली होगी।",
   "preinstalledTools.deleteNotice.python": "एजेंट के जोड़े गए Python पैकेज भी हटा दिए जाएँगे।",
   "preinstalledTools.deleteAutoNotice":
-    "ऑटोमैटिक प्रीइंस्टॉल चालू होने पर ZCode अगली बार शुरू होते ही इसे फिर से डाउनलोड करेगा।",
+    "ऑटोमैटिक प्रीइंस्टॉल चालू होने पर Codez अगली बार शुरू होते ही इसे फिर से डाउनलोड करेगा।",
   "preinstalledTools.deleteCancel": "रद्द करें",
   "preinstalledTools.deletionBlocked": "एजेंट अभी {name} इस्तेमाल कर रहा है। बाद में फिर कोशिश करें।",
   "resourceManager.storage.category.preinstalledTools": "प्रीइंस्टॉल किए गए टूल",
@@ -29,7 +29,7 @@ const hiIN: Record<string, string> = {
   "preinstalledTools.agentEnabledDescription":
     "इसे बंद करें ताकि एजेंट इस कंप्यूटर पर पहले से इंस्टॉल किए गए {name} का इस्तेमाल कर सके।",
   "preinstalledTools.autoInstallDescription":
-    "ZCode शुरू होने पर बैकग्राउंड में टूल तैयार करें। इसे बंद करने पर आगे ऑटोमैटिक डाउनलोड नहीं होंगे। इंस्टॉल किए गए टूल उपलब्ध रहेंगे।",
+    "Codez शुरू होने पर बैकग्राउंड में टूल तैयार करें। इसे बंद करने पर आगे ऑटोमैटिक डाउनलोड नहीं होंगे। इंस्टॉल किए गए टूल उपलब्ध रहेंगे।",
   "preinstalledTools.remoteNotice":
     "एक रिमोट वर्कस्पेस खुला है। इस डायलॉग से इस कंप्यूटर के टूल प्रबंधित होते हैं। रिमोट डिवाइस पर टूल इंस्टॉल नहीं होते।",
   "preinstalledTools.download": "डाउनलोड करें",
@@ -42,7 +42,7 @@ const hiIN: Record<string, string> = {
     "दस्तावेज़ों को PDF में बदलने, प्रेज़ेंटेशन का फ़ॉर्मैट बदलने और स्प्रेडशीट फ़ॉर्मूलों की दोबारा गणना करने के लिए",
   "preinstalledTools.loading": "लोड हो रहा है...",
   "preinstalledTools.loadFailed":
-    "प्रीइंस्टॉल किए गए टूल शुरू नहीं हो सके। ZCode रीस्टार्ट करें और फिर कोशिश करें। समस्या बनी रहे तो सहायता → लॉग एक्सपोर्ट करें के ज़रिए इसकी रिपोर्ट करें।",
+    "प्रीइंस्टॉल किए गए टूल शुरू नहीं हो सके। Codez रीस्टार्ट करें और फिर कोशिश करें। समस्या बनी रहे तो सहायता → लॉग एक्सपोर्ट करें के ज़रिए इसकी रिपोर्ट करें।",
   "preinstalledTools.unavailable": "इस वर्शन में यह टूल अभी उपलब्ध नहीं है।",
   "preinstalledTools.readyInfo": "वर्शन {version} · {size} GB इस्तेमाल में",
   "preinstalledTools.downloadInfo": "{loaded} / {total} MB डाउनलोड हो रहा है",
@@ -283,8 +283,8 @@ const hiIN: Record<string, string> = {
     "इस कंप्यूटर के प्रोजेक्ट बाद में इसी पेज पर ‘हटाए गए प्रोजेक्ट’ से बहाल किए जा सकते हैं।",
   "projectManagement.confirm.restoreRemote":
     "किसी रिमोट प्रोजेक्ट को वापस लाने के लिए बाद में उसे उसके डिवाइस से फिर जोड़ें।",
-  "projectManagement.confirm.data.option": "इनका ZCode डेटा भी हटाएँ",
-  "projectManagement.confirm.data.optionOne": "इसका ZCode डेटा भी हटाएँ",
+  "projectManagement.confirm.data.option": "इनका Codez डेटा भी हटाएँ",
+  "projectManagement.confirm.data.optionOne": "इसका Codez डेटा भी हटाएँ",
   "projectManagement.confirm.data.note":
     "इस कंप्यूटर के {count} प्रोजेक्ट के सेशन, सेशन फ़ाइलें, चेकपॉइंट और मेमोरी।",
   "projectManagement.confirm.data.noteOne": "इस कंप्यूटर के प्रोजेक्ट के सेशन, सेशन फ़ाइलें, चेकपॉइंट और मेमोरी।",
@@ -363,8 +363,8 @@ const hiIN: Record<string, string> = {
   "project.hasUnread": "प्रोजेक्ट में अपठित टास्क हैं",
   "project.projectOrder": "प्रोजेक्ट का क्रम",
   "project.taskOrder": "टास्क का क्रम",
-  "project.browseHint": "ZCode इन फ़ोल्डरों को पढ़ और संपादित कर सकता है",
-  "project.connectAndBrowseHint": "डिवाइस की स्थिति: {status}। ZCode पहले कनेक्ट होगा।",
+  "project.browseHint": "Codez इन फ़ोल्डरों को पढ़ और संपादित कर सकता है",
+  "project.connectAndBrowseHint": "डिवाइस की स्थिति: {status}। Codez पहले कनेक्ट होगा।",
   "project.selectHost": "रिमोट कनेक्शन चुनें",
   "project.back": "वापस",
   "project.next": "आगे",
@@ -377,7 +377,7 @@ const hiIN: Record<string, string> = {
   "project.trustFolderTitle": "क्या आप इस फ़ोल्डर पर भरोसा करते हैं?",
   "project.trustFoldersTitle": "क्या आप इन फ़ोल्डरों पर भरोसा करते हैं?",
   "project.trustFoldersDescription":
-    "आपकी मौजूदा अनुमतियों के अनुसार ZCode इन फ़ोल्डरों की फ़ाइलें पढ़ और संपादित कर सकता है और कमांड चला सकता है। तभी आगे बढ़ें जब आपको सूची के हर फ़ोल्डर पर भरोसा हो।",
+    "आपकी मौजूदा अनुमतियों के अनुसार Codez इन फ़ोल्डरों की फ़ाइलें पढ़ और संपादित कर सकता है और कमांड चला सकता है। तभी आगे बढ़ें जब आपको सूची के हर फ़ोल्डर पर भरोसा हो।",
   "project.trustFoldersAndCreate": "फ़ोल्डरों पर भरोसा करें और प्रोजेक्ट बनाएँ",
   "project.trustFoldersAndRestore": "फ़ोल्डरों पर भरोसा करें और प्रोजेक्ट बहाल करें",
   "project.existingOnDeviceHint": "क्या इस डिवाइस पर पहले से प्रोजेक्ट हैं?",
@@ -459,7 +459,7 @@ const hiIN: Record<string, string> = {
   "git.managedWorktree.error.bucket-exhausted": "worktree के लिए फ़ोल्डर आवंटित नहीं हो पाया",
   "git.managedWorktree.error.worktree-dirty": "इस worktree में ऐसे बदलाव हैं जिन्हें कमिट नहीं किया गया है",
   "git.managedWorktree.error.worktree-in-use": "एक टास्क इस worktree का इस्तेमाल कर रहा है",
-  "git.managedWorktree.error.not-managed": "यह फ़ोल्डर ZCode के प्रबंधन वाला worktree नहीं है",
+  "git.managedWorktree.error.not-managed": "यह फ़ोल्डर Codez के प्रबंधन वाला worktree नहीं है",
   "git.managedWorktree.error.source-offline":
     "जिस डिवाइस पर यह प्रोजेक्ट है, वह कनेक्ट नहीं है। उसे कनेक्ट करें और फिर कोशिश करें।",
   "git.managedWorktree.error.git-failed": "Git की कार्रवाई विफल रही",
@@ -497,7 +497,7 @@ const hiIN: Record<string, string> = {
     "पुष्टि नहीं हो पाई कि टास्क शुरू हुआ या नहीं। कुछ भी नहीं हटाया गया। बाद में फिर कोशिश करें।",
   "git.managedWorktree.error.removing": "यह worktree हटाया जा रहा है। बाद में फिर कोशिश करें।",
   "git.managedWorktree.manage.unsupportedDevice":
-    "इस डिवाइस पर मौजूद ZCode वर्शन worktrees को मैनेज नहीं कर सकता। पहले रिमोट सेवा अपडेट करें।",
+    "इस डिवाइस पर मौजूद Codez वर्शन worktrees को मैनेज नहीं कर सकता। पहले रिमोट सेवा अपडेट करें।",
   "git.managedWorktree.manage.summary.one": "{count} worktree · लगभग {size}",
   "git.managedWorktree.manage.summaryCount.one": "{count} worktree",
   "git.managedWorktree.manage.nav": "Worktrees",
@@ -539,7 +539,7 @@ const hiIN: Record<string, string> = {
   "git.managedWorktree.manage.confirm.tasks":
     "इस worktree का इस्तेमाल करने वाले टास्क बने रहेंगे, लेकिन उन्हें सिर्फ़ पढ़ा जा सकेगा।",
   "git.managedWorktree.manage.confirm.discardChanges":
-    "कमिट न किए गए बदलाव और ट्रैक न की गई फ़ाइलें स्थायी रूप से मिट जाएँगी। ZCode उन्हें वापस नहीं ला सकता।",
+    "कमिट न किए गए बदलाव और ट्रैक न की गई फ़ाइलें स्थायी रूप से मिट जाएँगी। Codez उन्हें वापस नहीं ला सकता।",
   "git.managedWorktree.manage.confirm.sourceMissing":
     "सोर्स रिपॉज़िटरी अब मौजूद नहीं है, इसलिए बिना कमिट किए गए बदलावों की जाँच नहीं हो सकती। worktree हटाने के बाद आप उसे वापस नहीं ला सकते।",
   "git.managedWorktree.manage.confirm.removalLeftover":
@@ -620,7 +620,7 @@ const hiIN: Record<string, string> = {
   "remote.action.downgrade-server": "रिमोट डिवाइस को {version} पर स्विच करें",
   "remote.downgradeConfirmTitle": "रिमोट डिवाइस को {version} पर स्विच करें?",
   "remote.downgradeConfirmDescription":
-    "रिमोट ZCode सेवा {current} से {version} पर स्विच होगी। यह इस डेस्कटॉप ऐप का वर्शन है। जो डिवाइस अभी भी डेस्कटॉप ऐप का नया वर्शन इस्तेमाल करते हैं, उन्हें कनेक्ट करते समय रिमोट डिवाइस को फिर से अपडेट करना होगा। हो सकता है कि पुराना वर्शन नए वर्शन में लिखी गई सामग्री पूरी तरह न दिखा पाए।",
+    "रिमोट Codez सेवा {current} से {version} पर स्विच होगी। यह इस डेस्कटॉप ऐप का वर्शन है। जो डिवाइस अभी भी डेस्कटॉप ऐप का नया वर्शन इस्तेमाल करते हैं, उन्हें कनेक्ट करते समय रिमोट डिवाइस को फिर से अपडेट करना होगा। हो सकता है कि पुराना वर्शन नए वर्शन में लिखी गई सामग्री पूरी तरह न दिखा पाए।",
   "remote.downgradeConfirm": "स्विच करें",
   "remote.downgradedHint":
     "एक पुराने डेस्कटॉप ऐप ने इस रिमोट डिवाइस को {from} से मौजूदा वर्शन पर स्विच किया था। आपकी पुष्टि के बाद ही रिमोट डिवाइस अपडेट होगा।",
@@ -649,7 +649,7 @@ const hiIN: Record<string, string> = {
     "डिवाइस की पहचान सहेजे गए रिकॉर्ड से मेल नहीं खाती। ज्ञात होस्ट की सूची अपडेट करने से पहले अपने एडमिन से इसकी पुष्टि करें।",
   "remote.error.sourceServerReleaseDnsFailed": "रिमोट सेवा का डाउनलोड पता रिज़ॉल्व नहीं हो सका",
   "remote.error.sourceServerReleaseDnsFailed.reason":
-    "इस डिवाइस का नेटवर्क या ZCode की प्रॉक्सी सेटिंग जाँचें।",
+    "इस डिवाइस का नेटवर्क या Codez की प्रॉक्सी सेटिंग जाँचें।",
   "remote.error.downloadFailed.reason":
     "इंस्टॉलेशन पैकेज डाउनलोड नहीं हो पाया। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
   "remote.error.uploadFailed.reason":
@@ -762,7 +762,7 @@ const hiIN: Record<string, string> = {
   "startPlan.recommendation.dismiss": "दोबारा न दिखाएँ",
   "occupationOnboarding.stepMode": "UI मोड",
   "occupationOnboarding.modeTitle": "अपना UI मोड चुनें",
-  "occupationOnboarding.modeDescription": "आप चाहते हैं कि ZCode अपने काम की प्रक्रिया कैसे दिखाए?",
+  "occupationOnboarding.modeDescription": "आप चाहते हैं कि Codez अपने काम की प्रक्रिया कैसे दिखाए?",
   "occupationOnboarding.coding": "कोडिंग मोड",
   "occupationOnboarding.codingDescription":
     "मुझे डेवलपमेंट के हर चरण में कोड, कमांड आउटपुट और बदलावों का विवरण देखना है।",
@@ -813,13 +813,13 @@ const hiIN: Record<string, string> = {
   "occupationOnboarding.migration": "बातचीत माइग्रेट करें",
   "occupationOnboarding.migrationDescription": "Claude Code से बातचीत का इतिहास माइग्रेट करें",
   "occupationOnboarding.memory": "वर्कस्पेस मेमोरी चालू करें",
-  "occupationOnboarding.memoryDescription": "ZCode को अपनी पसंद और अपने काम का कॉन्टेक्स्ट याद रखने दें।",
+  "occupationOnboarding.memoryDescription": "Codez को अपनी पसंद और अपने काम का कॉन्टेक्स्ट याद रखने दें।",
   "occupationOnboarding.suggestions": "टास्क के सुझाव अपने आप दिखाना चालू करें",
   "occupationOnboarding.suggestionsDescription":
     "नई बातचीत में सुझाव दिखाएँ। किसी सुझाव पर क्लिक करें और वह संदेश बॉक्स में भर जाएगा।",
   "occupationOnboarding.close": "शुरुआती सेटअप से बाहर निकलें",
   "plugin.discovery.confirmTitle": "आधिकारिक तौर पर सुझाया गया प्लगइन",
-  "plugin.discovery.official": "ZCode का आधिकारिक मार्केटप्लेस",
+  "plugin.discovery.official": "Codez का आधिकारिक मार्केटप्लेस",
   "plugin.discovery.workspaceEnable": "इस प्लगइन को मौजूदा वर्कस्पेस में चालू करें।",
   "plugin.discovery.userInstall":
     "इंस्टॉल किए गए प्लगइन इस उपयोगकर्ता के लिए सहेजे जाते हैं। इनके इस्तेमाल के लिए कॉन्फ़िगरेशन या अनुमति की ज़रूरत पड़ सकती है।",
@@ -827,22 +827,22 @@ const hiIN: Record<string, string> = {
   "plugin.discovery.skip": "छोड़ें",
   "plugin.discovery.install": "इंस्टॉल करें",
   "plugin.discovery.enable": "चालू करें",
-  "startup.global.silent": "ZCode शुरू हो रहा है",
+  "startup.global.silent": "Codez शुरू हो रहा है",
   "startup.global.upgrading": "लोकल डेटा अपग्रेड हो रहा है",
   "startup.global.initializing": "लोकल डेटा इनिशियलाइज़ हो रहा है",
   "startup.global.waiting": "डेटाबेस तैयार होने का इंतज़ार है",
   "startup.global.saving": "अपडेट सहेजे जा रहे हैं",
   "startup.global.finishing": "स्टार्टअप पूरा हो रहा है",
   "startup.global.servicesFailed":
-    "लोकल डेटा तैयार है, लेकिन ऐप की सेवाएँ शुरू नहीं हो सकीं। डायग्नोस्टिक जानकारी कॉपी करें, फिर ZCode बंद करके दोबारा खोलें।",
+    "लोकल डेटा तैयार है, लेकिन ऐप की सेवाएँ शुरू नहीं हो सकीं। डायग्नोस्टिक जानकारी कॉपी करें, फिर Codez बंद करके दोबारा खोलें।",
   "startup.global.starting": "लोकल डेटा तैयार हो रहा है",
   "startup.global.preparing_host_storage": "टास्क इंडेक्स तैयार हो रहा है",
   "startup.global.preparing_session_storage": "चैट इतिहास तैयार हो रहा है",
-  "startup.global.starting_services": "ZCode शुरू हो रहा है",
+  "startup.global.starting_services": "Codez शुरू हो रहा है",
   "startup.global.ready": "लोकल डेटा तैयार है",
   "startup.global.failed": "स्टार्टअप की तैयारी पूरी नहीं हो सकी",
   "startup.global.help":
-    "तैयारी पूरी होते ही ZCode खुल जाएगा। अगर इतिहास में बहुत सारी एंट्री हैं, तो ज़्यादा समय लग सकता है। ऐप चालू रखें।",
+    "तैयारी पूरी होते ही Codez खुल जाएगा। अगर इतिहास में बहुत सारी एंट्री हैं, तो ज़्यादा समय लग सकता है। ऐप चालू रखें।",
   "startup.global.diagnostic": "डायग्नोस्टिक ID",
   "startup.global.copy": "डायग्नोस्टिक जानकारी कॉपी करें",
   "startup.global.exportLogs": "लॉग एक्सपोर्ट करें",
@@ -866,15 +866,15 @@ const hiIN: Record<string, string> = {
   "startup.global.error.open_failed":
     "डेटाबेस नहीं खुल सका। जाँचें कि डेटा डायरेक्टरी मौजूद है और उसे ऐक्सेस किया जा सकता है। फिर दोबारा कोशिश करें।",
   "startup.global.error.lock_timeout":
-    "डेटाबेस के राइट लॉक का इंतज़ार करते हुए समय सीमा समाप्त हो गई। हो सकता है कि कोई दूसरी ZCode या CLI प्रक्रिया डेटा अपडेट कर रही हो। उसके पूरा होने पर दोबारा कोशिश करें।",
+    "डेटाबेस के राइट लॉक का इंतज़ार करते हुए समय सीमा समाप्त हो गई। हो सकता है कि कोई दूसरी Codez या CLI प्रक्रिया डेटा अपडेट कर रही हो। उसके पूरा होने पर दोबारा कोशिश करें।",
   "startup.global.error.sql_failed":
     "तैयारी पूरी नहीं हुई। डायग्नोस्टिक जानकारी कॉपी करें और लॉग जाँचें। समस्या ठीक करके खुद दोबारा कोशिश करें। ऐप अपने आप दोबारा कोशिश नहीं करेगा।",
   "startup.global.error.startup_status_timeout":
-    "स्टार्टअप की स्थिति नहीं मिली। ZCode बंद करके फिर खोलें। अगर स्टार्टअप फिर विफल हो, तो सहायता टीम को डायग्नोस्टिक जानकारी दें।",
+    "स्टार्टअप की स्थिति नहीं मिली। Codez बंद करके फिर खोलें। अगर स्टार्टअप फिर विफल हो, तो सहायता टीम को डायग्नोस्टिक जानकारी दें।",
   "startup.global.error.transport_closed":
-    "तैयारी की प्रक्रिया बंद हो गई या उसका कनेक्शन टूट गया। माइग्रेशन रिकॉर्ड फिर से जाँचने के लिए ZCode बंद करके फिर खोलें।",
+    "तैयारी की प्रक्रिया बंद हो गई या उसका कनेक्शन टूट गया। माइग्रेशन रिकॉर्ड फिर से जाँचने के लिए Codez बंद करके फिर खोलें।",
   "startup.global.error.unsupported_runtime":
-    "कॉन्फ़िगर किया गया एजेंट स्टोरेज तैयार करने का समर्थन नहीं करता। ऐप के साथ आए एजेंट को बहाल करें, फिर ZCode खोलें।",
+    "कॉन्फ़िगर किया गया एजेंट स्टोरेज तैयार करने का समर्थन नहीं करता। ऐप के साथ आए एजेंट को बहाल करें, फिर Codez खोलें।",
   "startup.database.checking": "इतिहास की जाँच हो रही है",
   "startup.database.waiting_for_lock": "दूसरी विंडो में डेटा तैयार होने का इंतज़ार है",
   "startup.database.migrating": "इतिहास अपग्रेड हो रहा है",
@@ -927,7 +927,7 @@ const hiIN: Record<string, string> = {
   "offPeak.chatCreated.queuedAt": "कतार में #{position}",
   "offPeak.chatCreated.open": "खाली समय के टास्क पर जाएँ",
   "settings.computerUse.disabledToast":
-    "Computer Use बंद है। मौजूदा बातचीत में यह बदलाव लागू करने के लिए ZCode रीस्टार्ट करें।",
+    "Computer Use बंद है। मौजूदा बातचीत में यह बदलाव लागू करने के लिए Codez रीस्टार्ट करें।",
   "settings.modelProvider.connectionUnavailableNotice": "मौजूदा प्लान उपलब्ध नहीं है।",
   "settings.modelProvider.switchConnection": "“{connection}” पर स्विच करें",
   "settings.modelProvider.connectionSuggestionStale":
@@ -1041,7 +1041,7 @@ const hiIN: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "इमेज कॉपी हो गई",
   "manualClaimPlan.claim.share.actionFailed": "शेयर नहीं हो सका। फिर कोशिश करें।",
   "manualClaimPlan.claim.share.twitterText":
-    "मैंने ZCode पर {subtitle} प्राप्त किया। आप भी इसे पाने के लिए ZCode डाउनलोड और इंस्टॉल करें। https://zcode.z.ai",
+    "मैंने Codez पर {subtitle} प्राप्त किया। आप भी इसे पाने के लिए Codez डाउनलोड और इंस्टॉल करें। https://zcode.z.ai",
   "manualClaimPlan.claim.share.twitterTextLabel": "Twitter/X पोस्ट का टेक्स्ट",
   "common.loading": "लोड हो रहा है...",
   "common.listSeparator": ", ",
@@ -1088,8 +1088,8 @@ const hiIN: Record<string, string> = {
   "conversationShare.readonly.execute": "रन",
   "conversationShare.readonly.changes": "बदलाव",
   "conversationShare.readonly.artifactPreview": "फ़ाइल डाउनलोड करें",
-  "conversation.row.unreadable": "यह संदेश देखने के लिए ZCode का नया वर्शन चाहिए",
-  "conversationShare.readonly.unsupportedRows": "कुछ सामग्री देखने के लिए ZCode का नया वर्शन चाहिए",
+  "conversation.row.unreadable": "यह संदेश देखने के लिए Codez का नया वर्शन चाहिए",
+  "conversationShare.readonly.unsupportedRows": "कुछ सामग्री देखने के लिए Codez का नया वर्शन चाहिए",
   "conversationShare.workflowSnapshot": "टूल चलने के समय का स्नैपशॉट है। यह लाइव अपडेट नहीं होता।",
   "conversationShare.shareTitle": "शेयर का शीर्षक",
   "conversationShare.permissionLabel": "ऐक्सेस",
@@ -1126,7 +1126,7 @@ const hiIN: Record<string, string> = {
     "शेयर की तैयारी की समय सीमा समाप्त हो गई। नया लिंक बनाएँ।",
   "conversationShare.import.notAllowed":
     "यह शेयर सिर्फ़ देखने के लिए है। शेयर करने वाले से इंपोर्ट की अनुमति देने को कहें।",
-  "conversationShare.import.unsupportedVersion": "यह शेयर फ़ॉर्मैट समर्थित नहीं है। ZCode अपडेट करें।",
+  "conversationShare.import.unsupportedVersion": "यह शेयर फ़ॉर्मैट समर्थित नहीं है। Codez अपडेट करें।",
   "conversationShare.issue.ruleLabel": "सत्यापन नियम",
   "conversationShare.issue.pathLabel": "फ़ील्ड का पाथ",
   "conversationShare.issue.fieldLabel": "फ़ील्ड",
@@ -1134,7 +1134,7 @@ const hiIN: Record<string, string> = {
   "conversationShare.issue.rowKindLabel": "सामग्री का प्रकार",
   "conversationShare.publishFailed": "शेयर लिंक नहीं बन सका। फिर कोशिश करें।",
   "conversationShare.error.authenticationRequired":
-    "शेयर करने से पहले ZCode में लॉगिन करें। अगर पहले से लॉगिन हैं, तो दोबारा लॉगिन करके फिर कोशिश करें।",
+    "शेयर करने से पहले Codez में लॉगिन करें। अगर पहले से लॉगिन हैं, तो दोबारा लॉगिन करके फिर कोशिश करें।",
   "conversationShare.error.featureDisabled":
     "फ़िलहाल शेयर करने की सुविधा उपलब्ध नहीं है। बाद में फिर कोशिश करें।",
   "conversationShare.error.artifactNotAllowed":
@@ -1147,7 +1147,7 @@ const hiIN: Record<string, string> = {
   "conversationShare.error.invalidContractHttp":
     "शेयर सेवा ने HTTP {status} लौटाया। फिर कोशिश करें। समस्या बनी रहे तो त्रुटि का विवरण दें।",
   "conversationShare.error.invalidContract":
-    "ZCode शेयर सेवा का जवाब नहीं पढ़ सका, इसलिए शेयर पूरा नहीं हुआ। बाद में फिर कोशिश करें। अगर फिर भी शेयर न हो, तो ‘त्रुटि का विवरण’ से अनुरोध ID कॉपी करें और सहायता टीम से संपर्क करें।",
+    "Codez शेयर सेवा का जवाब नहीं पढ़ सका, इसलिए शेयर पूरा नहीं हुआ। बाद में फिर कोशिश करें। अगर फिर भी शेयर न हो, तो ‘त्रुटि का विवरण’ से अनुरोध ID कॉपी करें और सहायता टीम से संपर्क करें।",
   "conversationShare.issue.clientRequestIdLabel": "क्लाइंट अनुरोध ID",
   "conversationShare.issue.codeLabel": "त्रुटि कोड",
   "conversationShare.error.network":
@@ -1259,7 +1259,7 @@ const hiIN: Record<string, string> = {
   "conversationShare.issue.unknown":
     "शेयर नहीं हो सका। कारण का पता नहीं चला। दोबारा कोशिश करें। समस्या बनी रहे तो त्रुटि का विवरण दें।",
   "conversationShare.issue.unsupportedContent":
-    "टर्न {turnOrdinal} की कुछ सामग्री ऐसे फ़ॉर्मैट में है जिसे शेयर सेवा सपोर्ट नहीं करती। ZCode अपडेट करें या इस टर्न का चयन हटाकर फिर से शेयर करें।",
+    "टर्न {turnOrdinal} की कुछ सामग्री ऐसे फ़ॉर्मैट में है जिसे शेयर सेवा सपोर्ट नहीं करती। Codez अपडेट करें या इस टर्न का चयन हटाकर फिर से शेयर करें।",
   "conversationShare.issue.artifactTypeRejected":
     "टर्न {turnOrdinal} में {artifactDisplayName} ({artifactType}) को शेयर नहीं किया जा सकता। इस टर्न का चयन हटाकर दोबारा कोशिश करें।",
   "conversationShare.issue.artifactFormatMismatch":
@@ -1375,7 +1375,7 @@ const hiIN: Record<string, string> = {
   "conversationShare.import.committing": "शेयर की गई बातचीत बनाई जा रही है",
   "conversationShare.import.complete": "शेयर का इम्पोर्ट पूरा हुआ",
   "conversationShare.import.loginRequired":
-    "लॉगिन किए बिना इस शेयर को इम्पोर्ट नहीं किया जा सकता। ZCode में लॉगिन करके दोबारा कोशिश करें",
+    "लॉगिन किए बिना इस शेयर को इम्पोर्ट नहीं किया जा सकता। Codez में लॉगिन करके दोबारा कोशिश करें",
   "conversationShare.import.notFound":
     "शेयर नहीं मिला या आपको इसे खोलने की अनुमति नहीं है। लिंक और अपना अकाउंट जाँचें।",
   "conversationShare.import.expired":
@@ -1605,7 +1605,7 @@ const hiIN: Record<string, string> = {
     "कार्रवाई पूरी नहीं हो सकी या सूची रीफ़्रेश नहीं हो सकी। बचे हुए टास्क देखने के लिए सूची रीफ़्रेश करें।",
   "taskList.noArchivedTasks": "कोई आर्काइव किया गया टास्क नहीं है",
   "bots.title": "बॉट",
-  "bots.description": "बाहरी चैट और वेबहुक को ZCode बॉट से कनेक्ट करें।",
+  "bots.description": "बाहरी चैट और वेबहुक को Codez बॉट से कनेक्ट करें।",
   "bots.listTitle": "बॉट",
   "bots.addBot": "नया बॉट",
   "bots.addBinding": "बाइंडिंग जोड़ें",
@@ -1655,9 +1655,9 @@ const hiIN: Record<string, string> = {
   "bots.setup.guide.weixin.create.1":
     "Weixin QR लॉगिन शुरू करें, Weixin से QR कोड स्कैन करें और अपने फ़ोन पर पुष्टि करें।",
   "bots.setup.guide.weixin.create.2":
-    "ZCode, iLink से मिला bot_token अपने आप सहेज लेता है। स्कैन करने के बाद चैट सक्रिय करने के लिए Weixin में बॉट को कोई भी संदेश भेजें।",
+    "Codez, iLink से मिला bot_token अपने आप सहेज लेता है। स्कैन करने के बाद चैट सक्रिय करने के लिए Weixin में बॉट को कोई भी संदेश भेजें।",
   "bots.setup.guide.weixin.create.3":
-    "ZCode में iLink क्लाइंट पहले से मौजूद है। यह लॉन्ग पोलिंग के लिए `/ilink/bot/getupdates` और जवाब भेजने के लिए `/ilink/bot/sendmessage` इस्तेमाल करता है।",
+    "Codez में iLink क्लाइंट पहले से मौजूद है। यह लॉन्ग पोलिंग के लिए `/ilink/bot/getupdates` और जवाब भेजने के लिए `/ilink/bot/sendmessage` इस्तेमाल करता है।",
   "bots.setup.guide.weixin.bind.1": "Weixin में वह निजी चैट खोलें जिसे आप बाइंड करना चाहते हैं।",
   "bots.setup.guide.weixin.bind.2": "{command} भेजें।",
   "bots.setup.guide.weixin.bind.3":
@@ -1673,17 +1673,17 @@ const hiIN: Record<string, string> = {
   "bots.setup.guide.feishu.bind.3":
     "बाइंडिंग सफल होने के बाद यहाँ लौटकर वर्कस्पेस और CLI की डिफ़ॉल्ट सेटिंग पूरी करें।",
   "bots.setup.guide.webhook.create.1":
-    "वेबहुक मोड के लिए थर्ड-पार्टी प्लेटफ़ॉर्म पर नेटिव बॉट की ज़रूरत नहीं है। आपके इंटीग्रेशन को सिर्फ़ POST के ज़रिए ZCode को संदेश भेजने होंगे।",
+    "वेबहुक मोड के लिए थर्ड-पार्टी प्लेटफ़ॉर्म पर नेटिव बॉट की ज़रूरत नहीं है। आपके इंटीग्रेशन को सिर्फ़ POST के ज़रिए Codez को संदेश भेजने होंगे।",
   "bots.setup.guide.webhook.create.2":
     "पहले साझा सीक्रेट सेट करें। अगर आप अपने सिस्टम पर एसिंक्रोनस जवाब भी पाना चाहते हैं, तो आउटबाउंड वेबहुक URL जोड़ें।",
   "bots.setup.guide.webhook.create.3":
     "हर बाहरी उपयोगकर्ता के लिए एक ही userId बनाए रखें ताकि बाइंडिंग और आगे का कॉन्टेक्स्ट उसी व्यक्ति से जुड़े रहें।",
   "bots.setup.guide.webhook.bind.1":
-    "POST के ज़रिए ZCode के `/api/bots/webhook` एंडपॉइंट पर निजी संदेश का कॉलबैक भेजें।",
+    "POST के ज़रिए Codez के `/api/bots/webhook` एंडपॉइंट पर निजी संदेश का कॉलबैक भेजें।",
   "bots.setup.guide.webhook.bind.2":
     'पेलोड में कम से कम इस बॉट का botId, एक स्थिर userId और `chatType: "private"` शामिल करें। text का मान {command} सेट करें।',
   "bots.setup.guide.webhook.bind.3":
-    "अगर बॉट सीक्रेट इस्तेमाल करता है, तो `x-zcode-bot-secret` भी भेजें। बाइंडिंग सफल होने के बाद यहाँ लौटें।",
+    "अगर बॉट सीक्रेट इस्तेमाल करता है, तो `x-codez-bot-secret` भी भेजें। बाइंडिंग सफल होने के बाद यहाँ लौटें।",
   "bots.setup.footer.choose": "आगे बढ़ने के लिए कोई समर्थित बॉट चुनें।",
   "bots.setup.footer.create": "बाइंडिंग से पहले कनेक्शन की जाँच सफल होनी चाहिए।",
   "bots.setup.testSuccess": "कनेक्शन की जाँच सफल रही",
@@ -1819,7 +1819,7 @@ const hiIN: Record<string, string> = {
   "bots.runtime.telegramLongPollingStarting": "Telegram की लॉन्ग पोलिंग शुरू हो रही है।",
   "bots.runtime.telegramLongPollingStopped": "Telegram की लॉन्ग पोलिंग बंद है।",
   "bots.runtime.telegramLongPollingHandledElsewhere":
-    "ZCode की दूसरी विंडो Telegram की लॉन्ग पोलिंग संभाल रही है।",
+    "Codez की दूसरी विंडो Telegram की लॉन्ग पोलिंग संभाल रही है।",
   "bots.runtime.telegramTokenMissing": "Telegram बॉट का क्रेडेंशियल मौजूद नहीं है।",
   "bots.runtime.telegramPollingFailedRetrying":
     "Telegram की पोलिंग विफल रही। फिर से कोशिश की जा रही है।",
@@ -1907,15 +1907,15 @@ const hiIN: Record<string, string> = {
   "bots.unbindSuccess": "बॉट अनबाइंड हो गया",
   "bots.unbindFailed": "बॉट अनबाइंड नहीं हो सका: {error}",
   "bots.deleteFailed": "बॉट हटाया नहीं जा सका: {error}",
-  "welcome.title": "ZCode में आपका स्वागत है",
+  "welcome.title": "Codez में आपका स्वागत है",
   "welcome.username": "उपयोगकर्ता नाम",
   "welcome.password": "पासवर्ड",
   "welcome.login": "लॉगिन करें",
   "welcome.loggingIn": "लॉगिन हो रहा है...",
   "welcome.loginFailed": "लॉगिन विफल रहा",
-  "login.title": "ZCode में आपका स्वागत है",
-  "login.description": "ZCode का इस्तेमाल शुरू करने के लिए Z.AI में लॉगिन करें",
-  "login.copyright": "© 2026 ZCode। सर्वाधिकार सुरक्षित।",
+  "login.title": "Codez में आपका स्वागत है",
+  "login.description": "Codez का इस्तेमाल शुरू करने के लिए Z.AI में लॉगिन करें",
+  "login.copyright": "© 2026 Codez। सर्वाधिकार सुरक्षित।",
   "login.agreement.prefix": "लॉगिन करके आप इनसे सहमत होते हैं:",
   "login.agreement.conjunction": "और",
   "login.agreement.terms": "सेवा की शर्तें",
@@ -1980,7 +1980,7 @@ const hiIN: Record<string, string> = {
   "app.currentTheme": "मौजूदा थीम: {theme}",
   "app.login": "कनेक्ट करें",
   "app.logout": "डिस्कनेक्ट करें",
-  "logout.confirm.title": "डिस्कनेक्ट करके ZCode रीस्टार्ट करें?",
+  "logout.confirm.title": "डिस्कनेक्ट करके Codez रीस्टार्ट करें?",
   "logout.confirm.descriptionWithRunningSessions":
     "अभी सक्रिय सेशन की संख्या {count} है। डिस्कनेक्ट करने पर ये सेशन बीच में रुक जाएँगे और ऐप रीस्टार्ट होगा।",
   "logout.confirm.descriptionDefault":
@@ -2333,7 +2333,7 @@ const hiIN: Record<string, string> = {
   "modelTrajectory.refresh": "रीफ़्रेश करें",
   "modelTrajectory.close": "बंद करें",
   "modelTrajectory.loading": "कॉल ट्रेस लोड हो रहा है...",
-  "modelTrajectory.empty": "कोई मॉडल कॉल दर्ज नहीं है (सिर्फ़ ZCode Agent ही model-io लिखता है)",
+  "modelTrajectory.empty": "कोई मॉडल कॉल दर्ज नहीं है (सिर्फ़ Codez Agent ही model-io लिखता है)",
   "modelTrajectory.error": "कॉल ट्रेस लोड नहीं हो सका",
   "modelTrajectory.truncatedNotice": "रिकॉर्ड बहुत ज़्यादा हैं। सबसे हाल के कॉल दिखाए जा रहे हैं",
   "modelTrajectory.summaryCalls": "{count} कॉल",
@@ -2841,14 +2841,14 @@ const hiIN: Record<string, string> = {
   "titleBar.menu.view.actualSize": "वास्तविक आकार",
   "titleBar.menu.view.zoomIn": "ज़ूम इन करें",
   "titleBar.menu.view.zoomOut": "ज़ूम आउट करें",
-  "titleBar.menu.help.about": "ZCode के बारे में",
+  "titleBar.menu.help.about": "Codez के बारे में",
   "titleBar.menu.help.checkForUpdates": "अपडेट की जाँच करें",
   "titleBar.menu.help.feedback": "फ़ीडबैक",
   "sidebar.menu.community": "समुदाय",
   "titleBar.menu.help.exportLogs": "लॉग एक्सपोर्ट करें",
   "titleBar.menu.help.toggleDevTools": "डेवलपर टूल्स दिखाएँ या छिपाएँ",
   "titleBar.menu.help.resourceManager": "रिसोर्स मैनेजर",
-  "titleBar.menu.help.toggleZCodeStdioTap": "एजेंट का stdio ट्रैफ़िक कैप्चर करें",
+  "titleBar.menu.help.toggleCodezStdioTap": "एजेंट का stdio ट्रैफ़िक कैप्चर करें",
   "titleBar.menu.help.clearAllData": "सारा डेटा साफ़ करें",
   "directoryBrowser.errorUnavailable":
     "यह फ़ोल्डर नहीं खुल सका। जाँचें कि फ़ोल्डर मौजूद है और आपके पास उसे खोलने की अनुमति है, या कोई दूसरा फ़ोल्डर चुनें।",
@@ -2901,7 +2901,7 @@ const hiIN: Record<string, string> = {
   "update.toast.ready": "v{version} डाउनलोड हो गया है। इंस्टॉल करने के लिए रीस्टार्ट करें",
   "update.toast.devSkipped": "डेवलपमेंट बिल्ड में अपडेट बंद हैं",
   "update.toast.error": "अपडेट की जाँच विफल रही: {error}",
-  "forceUpdate.title": "जारी रखने के लिए ZCode अपडेट करें",
+  "forceUpdate.title": "जारी रखने के लिए Codez अपडेट करें",
   "forceUpdate.description":
     "आपका मौजूदा वर्शन v{currentVersion} न्यूनतम समर्थित वर्शन v{minimalVersion} से पुराना है। इस क्लाइंट का इस्तेमाल जारी रखने के लिए पहले अपडेट करें।",
   "forceUpdate.currentVersion": "मौजूदा वर्शन",
@@ -2984,13 +2984,13 @@ const hiIN: Record<string, string> = {
   "workspaceSidebar.reconnectingManual": "मैन्युअल रूप से फिर से कनेक्ट किया जा रहा है",
   "workspaceSidebar.notConnected": "कनेक्ट नहीं है",
   "remote.error.sourceServerInstallRequired":
-    "रिमोट डिवाइस पर ZCode Server इंस्टॉल नहीं है। जारी रखने के लिए इंस्टॉलेशन की पुष्टि करें।",
+    "रिमोट डिवाइस पर Codez Server इंस्टॉल नहीं है। जारी रखने के लिए इंस्टॉलेशन की पुष्टि करें।",
   "remote.error.sourceServerIdentityChangePending":
     "जिस डिवाइस से कनेक्ट हो रहे हैं, उसकी पहचान बदल गई है। पुष्टि करें कि इसे नए डिवाइस के रूप में इस्तेमाल करना है या नहीं।",
   "remote.error.credentialsRequired":
     "इस्तेमाल करने योग्य SSH पासवर्ड या प्राइवेट की उपलब्ध नहीं है। इनमें से कोई एक जोड़ने के लिए सेटिंग्स पर वापस जाएँ।",
   "remote.error.sourceServerUpgradeRequired":
-    "रिमोट डिवाइस ZCode Desktop के इस वर्शन के साथ संगत नहीं है। डिवाइस को अपग्रेड करना ज़रूरी है।",
+    "रिमोट डिवाइस Codez Desktop के इस वर्शन के साथ संगत नहीं है। डिवाइस को अपग्रेड करना ज़रूरी है।",
   "remote.error.sourceServerRunningTasks":
     "रिमोट डिवाइस पर अभी भी टास्क चल रहे हैं। उनके पूरा होने का इंतज़ार करें या फ़ोर्स अपडेट की पुष्टि करें।",
   "remote.error.sourceServerDowngradeUnconfirmed":
@@ -3032,7 +3032,7 @@ const hiIN: Record<string, string> = {
   "remote.error.retryableHint": "आप बाद में फिर कोशिश कर सकते हैं।",
   "remote.error.connectionClosed": "रिमोट कनेक्शन बंद हो गया",
   "workspaceSidebar.unavailableLocalDirectory":
-    "वर्कस्पेस डायरेक्टरी मौजूद नहीं है या उसे ऐक्सेस नहीं किया जा सकता। फ़िलहाल आप सिर्फ़ इतिहास देख सकते हैं। जारी रखने के लिए डायरेक्टरी बहाल करें और ZCode को रीस्टार्ट करें।",
+    "वर्कस्पेस डायरेक्टरी मौजूद नहीं है या उसे ऐक्सेस नहीं किया जा सकता। फ़िलहाल आप सिर्फ़ इतिहास देख सकते हैं। जारी रखने के लिए डायरेक्टरी बहाल करें और Codez को रीस्टार्ट करें।",
   "workspaceSidebar.toggleSidebar": "साइडबार दिखाएँ या छिपाएँ",
   "workspaceSidebar.resizeSidebar": "साइडबार की चौड़ाई बदलें",
   "workspaceSidebar.showFileTree": "फ़ाइलें दिखाएँ",
@@ -3067,7 +3067,7 @@ const hiIN: Record<string, string> = {
   "ssh.assetInstallMode.local-download-upload": "लोकल डिवाइस पर डाउनलोड करें, फिर अपलोड करें",
   "ssh.assetInstallMode.remote-download": "रिमोट सर्वर पर डाउनलोड करें",
   "ssh.assetInstallModeDescription":
-    "रिमोट सर्वर पर डाउनलोड करने से अपलोड का इंतज़ार कम होता है। इसके लिए सर्वर को ZCode CDN तक पहुँच और डाउनलोड, एक्सट्रैक्शन व चेकसम जाँच के टूल चाहिए।",
+    "रिमोट सर्वर पर डाउनलोड करने से अपलोड का इंतज़ार कम होता है। इसके लिए सर्वर को Codez CDN तक पहुँच और डाउनलोड, एक्सट्रैक्शन व चेकसम जाँच के टूल चाहिए।",
   "ssh.password": "पासवर्ड",
   "ssh.passwordPlaceholder": "अपना SSH पासवर्ड दर्ज करें",
   "ssh.privateKey": "प्राइवेट की",
@@ -3159,7 +3159,7 @@ const hiIN: Record<string, string> = {
     "कनेक्शन विफल रहा · फिर कोशिश करें या कॉन्फ़िगरेशन बदलकर दोबारा कोशिश करें",
   "remote.phase.channel": "डिवाइस से कनेक्ट करें",
   "remote.phase.identify": "डिवाइस की पहचान करें",
-  "remote.phase.deploy": "ZCode Server इंस्टॉल करें",
+  "remote.phase.deploy": "Codez Server इंस्टॉल करें",
   "remote.phase.handshake": "शुरू करें और संगतता जाँचें",
   "remote.phase.workspace": "प्रोजेक्ट फ़ोल्डर खोलें",
   "remote.phaseSub.workspaceReading": "{path} पढ़ा जा रहा है",
@@ -3169,7 +3169,7 @@ const hiIN: Record<string, string> = {
   "remote.progress.copyError": "त्रुटि का विवरण कॉपी करें",
   "remote.progress.copied": "कॉपी हो गया",
   "remote.link.local": "यह डिवाइस",
-  "remote.link.localVersion": "ZCode v{version}",
+  "remote.link.localVersion": "Codez v{version}",
   "remote.link.deviceHint": "कनेक्ट होने पर डिवाइस की जानकारी दिखेगी",
   "remote.link.devicePending": "रिमोट डिवाइस",
   "remote.recognizedDevice": "डिवाइस {device} से कनेक्ट हो गया",
@@ -3201,7 +3201,7 @@ const hiIN: Record<string, string> = {
   "remote.phaseSub.channelEstablished.docker": "कंटेनर से कनेक्ट हो गया",
   "remote.phaseSub.channelEstablished": "डिवाइस से कनेक्ट हो गया",
   "remote.phaseSub.identifyExisting": "डिवाइस {device} से कनेक्ट हो गया",
-  "remote.phaseSub.identifyNew": "नया डिवाइस · ZCode Server इंस्टॉल नहीं है",
+  "remote.phaseSub.identifyNew": "नया डिवाइस · Codez Server इंस्टॉल नहीं है",
   "remote.phaseSub.deploySkipped": "रिमोट डिवाइस पर पहले से v{version} है · डिप्लॉयमेंट छोड़ दिया गया",
   "remote.phaseSub.deployWaitingConfirm": "इंस्टॉल करने की पुष्टि का इंतज़ार है…",
   "remote.phaseSub.deployUploading": "{file} अपलोड हो रही है · {sent} / {total}",
@@ -3328,7 +3328,7 @@ const hiIN: Record<string, string> = {
   "remote.kind.wsl": "WSL",
   "remote.kind.docker": "Docker",
   "remote.kind.server.note":
-    "सर्वर (चल रही ZCode सेवा से सीधा कनेक्शन) का विकल्प केवल डेवलपमेंट बिल्ड में दिखता है।",
+    "सर्वर (चल रही Codez सेवा से सीधा कनेक्शन) का विकल्प केवल डेवलपमेंट बिल्ड में दिखता है।",
   "remote.addAndConnect": "जोड़ें और कनेक्ट करें",
   "remote.connect": "कनेक्ट करें",
   "remote.connecting": "कनेक्ट हो रहा है...",
@@ -3339,16 +3339,16 @@ const hiIN: Record<string, string> = {
   "remote.connectionLog": "कनेक्शन लॉग",
   "remote.connectionLogEmpty": "कनेक्शन आउटपुट का इंतज़ार है...",
   "remote.connectingConfirmTitle": "मौजूदा कनेक्शन रोकें?",
-  "remote.sourceServerInstallTitle": "ZCode Server इंस्टॉल करना ज़रूरी है",
+  "remote.sourceServerInstallTitle": "Codez Server इंस्टॉल करना ज़रूरी है",
   "remote.sourceServerInstallDescription":
-    "ZCode संगत रिलीज़ अपलोड करेगा, उसे ~/.zcode/server में इंस्टॉल करेगा और रिमोट सेवा शुरू करेगा। रिमोट डिवाइस पर मौजूद पुराने वर्शन की फ़ाइलें बनी रहेंगी।",
+    "Codez संगत रिलीज़ अपलोड करेगा, उसे ~/.codez/server में इंस्टॉल करेगा और रिमोट सेवा शुरू करेगा। रिमोट डिवाइस पर मौजूद पुराने वर्शन की फ़ाइलें बनी रहेंगी।",
   "remote.sourceServerInstallConfirm": "इंस्टॉल करें और जारी रखें",
   "remote.installTarget": "टारगेट खाता",
   "remote.installVersion": "इंस्टॉल होने वाला वर्शन",
   "remote.installLocation": "इंस्टॉल करने का स्थान",
   "remote.sourceServerBoundaryTitle": "यह कंप्यूटर ऑफ़लाइन होने पर भी टास्क चलते रहते हैं",
   "remote.sourceServerBoundaryDescription":
-    "ZCode बंद करने या कंप्यूटर को स्लीप मोड में डालने पर भी रिमोट टास्क चलते रहते हैं।",
+    "Codez बंद करने या कंप्यूटर को स्लीप मोड में डालने पर भी रिमोट टास्क चलते रहते हैं।",
   "remote.sourceServerBoundaryEyebrow": "नया रिमोट कनेक्शन",
   "remote.sourceServerBoundaryLocalDevice": "यह कंप्यूटर",
   "remote.sourceServerBoundaryLocalStatus": "स्लीप मोड में / बंद",
@@ -3371,7 +3371,7 @@ const hiIN: Record<string, string> = {
   "settings.source.retiredEntryNote": "कनेक्शन टारगेट बदल गया है। नई पहचान की पुष्टि हो गई है।",
   "settings.source.retiredNameSuffix": " (पुराना)",
   "settings.source.reinstallRequired":
-    "रिमोट डिवाइस पर ZCode Server अनइंस्टॉल हो गया है। कनेक्शन और टास्क के रिकॉर्ड इस डिवाइस पर मौजूद हैं।",
+    "रिमोट डिवाइस पर Codez Server अनइंस्टॉल हो गया है। कनेक्शन और टास्क के रिकॉर्ड इस डिवाइस पर मौजूद हैं।",
   "settings.source.reinstallAndConnect": "दोबारा इंस्टॉल करें और कनेक्ट करें",
   "settings.source.copyDeviceId": "डिवाइस ID कॉपी करें",
   "common.justNow": "अभी-अभी",
@@ -3393,7 +3393,7 @@ const hiIN: Record<string, string> = {
     "इस कंप्यूटर वाला वर्शन इस्तेमाल होगा। प्रोजेक्ट और टास्क बने रहेंगे।",
   "settings.source.reinstallRemoteServiceTitle": "रिमोट सेवा दोबारा इंस्टॉल करें?",
   "settings.source.reinstallRemoteServiceDescription":
-    "{source} पर ZCode Server {version} दोबारा इंस्टॉल होगा। खराब प्रोग्राम फ़ाइलें बदल दी जाएँगी। प्रोजेक्ट, टास्क, सेटिंग और लॉगिन की जानकारी बनी रहेगी।",
+    "{source} पर Codez Server {version} दोबारा इंस्टॉल होगा। खराब प्रोग्राम फ़ाइलें बदल दी जाएँगी। प्रोजेक्ट, टास्क, सेटिंग और लॉगिन की जानकारी बनी रहेगी।",
   "settings.source.reinstallRemoteServiceConfirm": "दोबारा इंस्टॉल करें",
   "settings.source.stopRemoteService": "रिमोट सेवा रोकें",
   "settings.source.stopRemoteServiceTitle": "रिमोट सेवा रोकें?",
@@ -3402,9 +3402,9 @@ const hiIN: Record<string, string> = {
   "settings.source.remoteServiceRunningTasksUnavailable": "डिवाइस ने टास्क की सूची उपलब्ध नहीं कराई।",
   "settings.source.remoteServiceNoRunningTasks": "इस डिवाइस पर अभी कोई टास्क नहीं चल रहा है।",
   "settings.source.remoteServiceOtherClientsNotice":
-    "अगर किसी दूसरे कंप्यूटर पर ZCode इस डिवाइस से जुड़ा है, तो वह रिमोट सेवा फिर से शुरू कर सकता है।",
+    "अगर किसी दूसरे कंप्यूटर पर Codez इस डिवाइस से जुड़ा है, तो वह रिमोट सेवा फिर से शुरू कर सकता है।",
   "settings.source.stopRemoteServiceStartupReconnectNotice":
-    "“स्टार्टअप पर अपने आप दोबारा कनेक्ट करें” चालू है, इसलिए अगली बार ZCode खोलने पर रिमोट सेवा फिर से शुरू हो जाएगी।",
+    "“स्टार्टअप पर अपने आप दोबारा कनेक्ट करें” चालू है, इसलिए अगली बार Codez खोलने पर रिमोट सेवा फिर से शुरू हो जाएगी।",
   "settings.source.remoteServiceUpdateRequired": "रिमोट सेवा अपडेट करने के बाद उपलब्ध होगा",
   "settings.source.removeOpenProjects": "इन खुले प्रोजेक्ट का कनेक्शन टूट जाएगा:\n{projects}",
   "settings.source.noOpenProjects": "इस डिवाइस पर कोई प्रोजेक्ट खुला नहीं है।",
@@ -3413,7 +3413,7 @@ const hiIN: Record<string, string> = {
   "settings.source.connectionName": "कनेक्शन का नाम",
   "settings.source.connectionAddress": "पता",
   "settings.source.connectionNameHint":
-    "इस नाम का उपयोग केवल ZCode में इस कनेक्शन को पहचानने के लिए होता है।",
+    "इस नाम का उपयोग केवल Codez में इस कनेक्शन को पहचानने के लिए होता है।",
   "settings.source.deviceNameRequired": "डिवाइस का नाम देना ज़रूरी है।",
   "settings.source.error.connection-profile-unavailable":
     "यह कनेक्शन अब उपलब्ध नहीं है। रीफ़्रेश करें और फिर कोशिश करें।",
@@ -3459,7 +3459,7 @@ const hiIN: Record<string, string> = {
   "settings.source.updatePhase.checking": "डिवाइस और अपडेट फ़ाइलों की जाँच हो रही है",
   "settings.source.updatePhase.downloading": "अपडेट फ़ाइलें डाउनलोड हो रही हैं",
   "settings.source.updatePhase.uploading": "अपडेट फ़ाइलें अपलोड हो रही हैं",
-  "settings.source.updatePhase.installing": "ZCode Server इंस्टॉल हो रहा है",
+  "settings.source.updatePhase.installing": "Codez Server इंस्टॉल हो रहा है",
   "settings.source.updatePhase.reconnecting": "सेवा शुरू की जा रही है और कनेक्शन दोबारा स्थापित हो रहा है",
   "settings.source.updatePhase.completed": "अपडेट पूरा हुआ",
   "settings.source.updateLog": "अपडेट लॉग ({count})",
@@ -3526,13 +3526,13 @@ const hiIN: Record<string, string> = {
     "{source} पर रिमोट सेवा रीस्टार्ट हो गई और कनेक्शन दोबारा स्थापित हो गया।",
   "sourceServer.restartFailedToast": "{source} पर रिमोट सेवा रीस्टार्ट नहीं हो सकी। विवरण देखें।",
   "sourceServer.controllerUpdateAvailableToast":
-    "{source} के लिए ZCode का अपडेट उपलब्ध है\nडेस्कटॉप {current} → {available}। इस स्रोत से मेल खाने के लिए ZCode अपडेट करें।",
+    "{source} के लिए Codez का अपडेट उपलब्ध है\nडेस्कटॉप {current} → {available}। इस स्रोत से मेल खाने के लिए Codez अपडेट करें।",
   "settings.source.forceUpdate": "फ़ोर्स अपडेट करें",
   "settings.source.forceUpdateTitle": "इस डिवाइस को फ़ोर्स अपडेट करें?",
   "settings.source.forceUpdateDescription":
     "फ़ोर्स अपडेट करने से इस डिवाइस पर अभी चल रहे टास्क रुक जाएँगे। पुष्टि करें कि इन टास्क को बीच में रोका जा सकता है।",
   "settings.source.controllerUpdateRequired":
-    "पहले इस ZCode Desktop को अपडेट करें। यहाँ से Server को अपडेट नहीं किया जा सकता।",
+    "पहले इस Codez Desktop को अपडेट करें। यहाँ से Server को अपडेट नहीं किया जा सकता।",
   "settings.source.neverConnected": "कनेक्ट नहीं है",
   "settings.source.unidentifiedProfiles": "कनेक्ट नहीं है",
   "settings.source.unidentifiedProfilesDescription":
@@ -3593,7 +3593,7 @@ const hiIN: Record<string, string> = {
   "remote.log.dockerTarget": "Docker कंटेनर टारगेट: {container}",
   "remote.log.requestingSession": "होस्ट प्रोसेस से रिमोट सेशन बनाने का अनुरोध किया जा रहा है...",
   "remote.log.sessionReady": "रिमोट सेशन सफलतापूर्वक बन गया है। अब आप डायरेक्टरी चुन सकते हैं।",
-  "server.description": "पहले से चल रहे ZCode सर्वर से कनेक्ट करें।",
+  "server.description": "पहले से चल रहे Codez सर्वर से कनेक्ट करें।",
   "server.url": "सर्वर URL",
   "server.urlPlaceholder": "जैसे https://studio.example.com:3030",
   "server.name": "डिस्प्ले नाम",
@@ -3746,7 +3746,7 @@ const hiIN: Record<string, string> = {
   "chat.changeSummary.reverted": "पूर्ववत किया गया",
   "chat.changeSummary.rewindDialog.title": "फ़ाइलों के बदलाव पूर्ववत करें",
   "chat.changeSummary.rewindDialog.description":
-    "लिखने से पहले ZCode फ़ाइलों की मौजूदा सामग्री दोबारा जाँचता है। अगर किसी दूसरे प्रोसेस ने कोई फ़ाइल बदली है, तो किसी भी फ़ाइल में कुछ नहीं लिखा जाएगा।",
+    "लिखने से पहले Codez फ़ाइलों की मौजूदा सामग्री दोबारा जाँचता है। अगर किसी दूसरे प्रोसेस ने कोई फ़ाइल बदली है, तो किसी भी फ़ाइल में कुछ नहीं लिखा जाएगा।",
   "chat.changeSummary.rewindDialog.loading":
     "जाँचा जा रहा है कि किन फ़ाइलों के बदलाव पूर्ववत किए जा सकते हैं...",
   "chat.changeSummary.rewindDialog.safeTitle": "सुरक्षित रूप से पूर्ववत किए जा सकने वाले: {count}",
@@ -3795,7 +3795,7 @@ const hiIN: Record<string, string> = {
   "chat.previewCards.video": "वीडियो",
   "chat.previewCards.audio": "ऑडियो",
   "chat.previewCards.openExternal": "ब्राउज़र में खोलें",
-  "chat.message.link.openInZCode": "ZCode में खोलें",
+  "chat.message.link.openInCodez": "Codez में खोलें",
   "chat.previewCards.previewInSidePane": "प्रीव्यू",
   "chat.previewCards.openDefaultApp": "डिफ़ॉल्ट ऐप में खोलें",
   "chat.previewCards.openWith": "इसमें खोलें",
@@ -3932,7 +3932,7 @@ const hiIN: Record<string, string> = {
     "बिल्ट-इन टर्मिनल शुरू करते समय, जहाँ संभव हो, लॉगिन शेल का एनवायरनमेंट, प्रॉक्सी, Kubernetes वेरिएबल और लोकल टर्मिनल का फ़ॉन्ट अपनाएँ।",
   "settings.terminalFontFamily": "टर्मिनल फ़ॉन्ट",
   "settings.terminalFontFamilyDescription":
-    "सिस्टम टर्मिनल की सेटिंग्स अपने आप पहचानने के लिए खाली छोड़ें। ZCode टर्मिनल में अलग फ़ॉन्ट लगाने के लिए उसका नाम दर्ज करें।",
+    "सिस्टम टर्मिनल की सेटिंग्स अपने आप पहचानने के लिए खाली छोड़ें। Codez टर्मिनल में अलग फ़ॉन्ट लगाने के लिए उसका नाम दर्ज करें।",
   "settings.terminalFontFamilyPlaceholder":
     "सिस्टम सेटिंग अपनाने के लिए खाली छोड़ें, जैसे MesloLGS NF, monospace",
   "settings.integratedTerminalShell": "इंटीग्रेटेड टर्मिनल शेल",
@@ -4083,11 +4083,11 @@ const hiIN: Record<string, string> = {
     "मैसेज स्ट्रीम में मॉडल के सोचने की पूरी प्रक्रिया दिखाएँ। बंद होने पर भी हर टर्न में इस प्रक्रिया का पहला हिस्सा दिखाई देता है।",
   "settings.messageStreamShowTodos": "टू-डू सूची दिखाएँ",
   "settings.messageStreamShowTodosDescription": "मैसेज स्ट्रीम में Todo टूल के कार्ड दिखाएँ।",
-  "settings.zcodeInteractionBehavior": "इंटरैक्शन का तरीका",
-  "settings.zcodeInteractionBehaviorDescription":
-    "जब ZCode काम कर रहा हो, तो आगे की कार्रवाइयाँ कतार में जोड़ें या उन्हें अगली टूल कॉल के बाद चलाने का निर्देश दें।",
-  "settings.zcodeInteractionBehavior.option.queue": "कतार में जोड़ें",
-  "settings.zcodeInteractionBehavior.option.guide": "निर्देश दें",
+  "settings.codezInteractionBehavior": "इंटरैक्शन का तरीका",
+  "settings.codezInteractionBehaviorDescription":
+    "जब Codez काम कर रहा हो, तो आगे की कार्रवाइयाँ कतार में जोड़ें या उन्हें अगली टूल कॉल के बाद चलाने का निर्देश दें।",
+  "settings.codezInteractionBehavior.option.queue": "कतार में जोड़ें",
+  "settings.codezInteractionBehavior.option.guide": "निर्देश दें",
   "settings.pluginAutoRecommendation": "प्लगइन के ऑटोमैटिक सुझाव",
   "settings.pluginAutoRecommendationDescription":
     "एजेंट को बातचीत में प्लगइन खोजने और सुझाने दें। यह विकल्प बंद होने पर भी आप सेटिंग्स से प्लगइन इंस्टॉल कर सकते हैं। बदलाव आपके अगले मैसेज से लागू होगा। इंस्टॉल करने के लिए पुष्टि ज़रूरी है।",
@@ -4126,14 +4126,14 @@ const hiIN: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "30 दिन बाद आर्काइव करें",
   "settings.dataBaseDir": "डेटा स्टोरेज पाथ",
   "settings.dataBaseDirDescription":
-    "ऐप डेटा की रूट डायरेक्टरी (डिफ़ॉल्ट रूप से यूज़र की होम डायरेक्टरी)। मौजूदा डेटा नई जगह पर कॉपी किया जाएगा। पाथ के अंत में .zcode/v2 को बदला नहीं जा सकता।",
+    "ऐप डेटा की रूट डायरेक्टरी (डिफ़ॉल्ट रूप से यूज़र की होम डायरेक्टरी)। मौजूदा डेटा नई जगह पर कॉपी किया जाएगा। पाथ के अंत में .codez/v2 को बदला नहीं जा सकता।",
   "settings.dataBaseDirPlaceholder": "डिफ़ॉल्ट: यूज़र की होम डायरेक्टरी",
   "settings.dataBaseDirBrowse": "फ़ोल्डर चुनें",
   "settings.dataBaseDirSave": "सहेजें",
   "settings.dataBaseDirCopying": "डेटा कॉपी हो रहा है। ऐप बंद न करें...",
   "settings.dataBaseDirCopyFailed": "डेटा कॉपी नहीं हो सका। पाथ नहीं बदला गया।",
   "settings.dataBaseDirForbiddenInstallDir":
-    "Windows पर ZCode के इंस्टॉलेशन फ़ोल्डर को डेटा डायरेक्टरी के तौर पर इस्तेमाल नहीं किया जा सकता। ऐप के इंस्टॉलेशन फ़ोल्डर से बाहर कोई फ़ोल्डर चुनें।",
+    "Windows पर Codez के इंस्टॉलेशन फ़ोल्डर को डेटा डायरेक्टरी के तौर पर इस्तेमाल नहीं किया जा सकता। ऐप के इंस्टॉलेशन फ़ोल्डर से बाहर कोई फ़ोल्डर चुनें।",
   "settings.dataBaseDirRestartRequired": "डेटा सहेज लिया गया है। बदलाव लागू करने के लिए ऐप रीस्टार्ट करें।",
   "settings.locale.system": "सिस्टम डिफ़ॉल्ट",
   "settings.locale.zh-CN": "सरलीकृत चीनी",
@@ -4149,7 +4149,7 @@ const hiIN: Record<string, string> = {
   "settings.migration.title": "माइग्रेशन",
   "settings.migration.sectionTitle": "Claude हिस्ट्री का माइग्रेशन",
   "settings.migration.sectionDescription":
-    "इस कंप्यूटर पर Claude Code की मूल हिस्ट्री स्कैन करें। चाहें तो वर्कस्पेस और गतिविधि की अवधि के हिसाब से फ़िल्टर करें, फिर चुने गए सेशन उनकी संबंधित ZCode टास्क सूचियों में इम्पोर्ट करें।",
+    "इस कंप्यूटर पर Claude Code की मूल हिस्ट्री स्कैन करें। चाहें तो वर्कस्पेस और गतिविधि की अवधि के हिसाब से फ़िल्टर करें, फिर चुने गए सेशन उनकी संबंधित Codez टास्क सूचियों में इम्पोर्ट करें।",
   "settings.migration.badge.localOnly": "लोकल Claude रिकॉर्ड",
   "settings.migration.badge.manualOnly": "केवल मैन्युअल",
   "settings.migration.currentWorkspace": "मौजूदा वर्कस्पेस",
@@ -4202,14 +4202,14 @@ const hiIN: Record<string, string> = {
     "मूल सेशन नहीं मिला या वह अब मौजूदा वर्कस्पेस फ़िल्टर से मेल नहीं खाता।",
   "settings.usageTitle": "उपयोग के आँकड़े",
   "settings.usageDescription": "लोकल सेशन की गतिविधि और मॉडल उपयोग के अनुमानित कुल आँकड़े देखें।",
-  "resourceManager.storage.summaryTotal": "ZCode द्वारा इस्तेमाल की गई कुल जगह",
+  "resourceManager.storage.summaryTotal": "Codez द्वारा इस्तेमाल की गई कुल जगह",
   "resourceManager.storage.scanning": "गणना हो रही है...",
   "resourceManager.storage.lastScanned": "पिछली गणना: {time}",
   "resourceManager.storage.idle": "अभी गणना नहीं हुई",
   "resourceManager.storage.failed": "गणना विफल रही",
   "resourceManager.storage.rescan": "फिर से गणना करें",
   "resourceManager.storage.disk": "डिस्क",
-  "resourceManager.storage.diskUsage": "ZCode {used} जगह इस्तेमाल करता है",
+  "resourceManager.storage.diskUsage": "Codez {used} जगह इस्तेमाल करता है",
   "resourceManager.storage.diskFree": "कुल {total} में से {free} खाली",
   "resourceManager.storage.diskUnknown": "डिस्क की क्षमता उपलब्ध नहीं है",
   "resourceManager.storage.roots": "डेटा डायरेक्टरी",
@@ -4282,7 +4282,7 @@ const hiIN: Record<string, string> = {
   "settings.embeddedBrowserAllowInsecureCertificatesSavedHint":
     "सर्टिफ़िकेट सेटिंग सहेज ली गई। बदलाव लागू करने के लिए ऐप रीस्टार्ट करें।",
   "settings.browser.data.section": "ब्राउज़र डेटा",
-  "settings.browser.desktopOnly": "ब्राउज़र डेटा केवल ZCode डेस्कटॉप ऐप में प्रबंधित किया जा सकता है।",
+  "settings.browser.desktopOnly": "ब्राउज़र डेटा केवल Codez डेस्कटॉप ऐप में प्रबंधित किया जा सकता है।",
   "settings.browser.otherBrowser.defaultBrowser": "डिफ़ॉल्ट ब्राउज़र",
   "settings.browser.otherBrowser.defaultBrowserDescription":
     "बिल्ट-इन ब्राउज़र या Google Chrome जैसा कोई बाहरी ब्राउज़र चुनें।",
@@ -4294,7 +4294,7 @@ const hiIN: Record<string, string> = {
   "settings.browser.otherBrowser.control.edge": "मेरे Microsoft Edge को नियंत्रित करें",
   "settings.browser.otherBrowser.connected": "कनेक्टेड",
   "settings.browser.otherBrowser.notInstalled":
-    "एक्सटेंशन नहीं मिला। {browser} में ZCode Browser Bridge एक्सटेंशन इंस्टॉल करें।",
+    "एक्सटेंशन नहीं मिला। {browser} में Codez Browser Bridge एक्सटेंशन इंस्टॉल करें।",
   "settings.browser.otherBrowser.steps.chrome":
     "इंस्टॉल करने के लिए अपने ब्राउज़र में {url} खोलें। ऊपर दाईं ओर “Developer mode” चालू करें, फिर ऊपर बाईं ओर “Load unpacked” पर क्लिक करके नीचे दिया गया फ़ोल्डर चुनें।",
   "settings.browser.otherBrowser.steps.edge":
@@ -4306,7 +4306,7 @@ const hiIN: Record<string, string> = {
   "settings.browser.otherBrowser.openFolder": "एक्सटेंशन फ़ोल्डर खोलें",
   "settings.browser.otherBrowser.openFailed": "एक्सटेंशन फ़ोल्डर नहीं खुल सका।",
   "settings.browser.otherBrowser.unavailable":
-    "कनेक्शन पोर्ट इस्तेमाल में है। ZCode की अतिरिक्त विंडो या इंस्टेंस बंद करें और ZCode रीस्टार्ट करें।",
+    "कनेक्शन पोर्ट इस्तेमाल में है। Codez की अतिरिक्त विंडो या इंस्टेंस बंद करें और Codez रीस्टार्ट करें।",
   "settings.browser.import.title": "Chrome की लॉगिन स्थिति इम्पोर्ट करें",
   "settings.browser.import.description":
     "Chrome की लॉगिन स्थिति एक बार बिल्ट-इन ब्राउज़र में इम्पोर्ट करें। इससे AI उन साइटों को खोल सकेगा जिन पर आप पहले से लॉगिन हैं और आसानी से काम कर सकेगा।",
@@ -4323,12 +4323,12 @@ const hiIN: Record<string, string> = {
   "settings.browser.import.elevationCancelled":
     "Windows की एडमिन अनुमति का अनुरोध रद्द हो गया। कोई कुकी इम्पोर्ट नहीं हुई।",
   "settings.browser.import.helperVerificationFailed":
-    "ZCode अपने Windows सुरक्षित इम्पोर्ट कंपोनेंट की जाँच नहीं कर सका। कुकीज़ इम्पोर्ट करने से पहले ZCode फिर से इंस्टॉल करें या अपडेट करें।",
+    "Codez अपने Windows सुरक्षित इम्पोर्ट कंपोनेंट की जाँच नहीं कर सका। कुकीज़ इम्पोर्ट करने से पहले Codez फिर से इंस्टॉल करें या अपडेट करें।",
   "settings.browser.import.appBoundFailed":
     "Windows, Chrome की App-Bound कुकीज़ अनलॉक नहीं कर सका। कोई कुकी इम्पोर्ट नहीं हुई।",
   "settings.browser.import.adminConfirmTitle": "Chrome कुकीज़ इम्पोर्ट करने के लिए एडमिन अनुमति दें?",
   "settings.browser.import.adminConfirmDescription":
-    "Windows पर Chrome, App-Bound एन्क्रिप्शन से कुकीज़ को सुरक्षित रखता है। केवल इस इम्पोर्ट के लिए ZCode एडमिन अनुमति माँगेगा, एक अस्थायी सिस्टम सेवा शुरू करेगा और इम्पोर्ट के तुरंत बाद उसे हटा देगा। ZCode कभी भी Chrome के पासवर्ड नहीं पढ़ता या इम्पोर्ट करता।",
+    "Windows पर Chrome, App-Bound एन्क्रिप्शन से कुकीज़ को सुरक्षित रखता है। केवल इस इम्पोर्ट के लिए Codez एडमिन अनुमति माँगेगा, एक अस्थायी सिस्टम सेवा शुरू करेगा और इम्पोर्ट के तुरंत बाद उसे हटा देगा। Codez कभी भी Chrome के पासवर्ड नहीं पढ़ता या इम्पोर्ट करता।",
   "settings.browser.import.adminConsent": "केवल इस बार कुकीज़ इम्पोर्ट करने के लिए मेरी एडमिन अनुमति है",
   "settings.browser.import.adminConfirmAction": "जारी रखें और अनुमति माँगें",
   "settings.browser.import.cookieProtected":
@@ -4393,7 +4393,7 @@ const hiIN: Record<string, string> = {
   "settings.mcp.trust.trusted": "मौजूदा घोषणा पर भरोसा किया गया है",
   "settings.mcp.trust.failed":
     "घोषणा बदल गई है या भरोसा दर्ज करने की सुविधा उपलब्ध नहीं है। रीफ़्रेश करके फिर कोशिश करें।",
-  "settings.mcp.description": "ZCode Agent में इस्तेमाल होने वाले MCP सर्वर कॉन्फ़िगरेशन प्रबंधित करें।",
+  "settings.mcp.description": "Codez Agent में इस्तेमाल होने वाले MCP सर्वर कॉन्फ़िगरेशन प्रबंधित करें।",
   "settings.mcp.create.open": "MCP सर्वर जोड़ें",
   "settings.mcp.import.open": "बाहरी एजेंटों से MCP सर्वर इम्पोर्ट करें",
   "settings.mcp.import.action": "इम्पोर्ट करें",
@@ -4427,7 +4427,7 @@ const hiIN: Record<string, string> = {
     "प्लगइन के इस MCP सर्वर का कनेक्शन पूरा करने के लिए अनुमति पेज खोलें।",
   "settings.mcp.oauth.openAuthorization": "अनुमति पेज खोलें",
   "settings.mcp.statusOnlyUnsupported":
-    "यह ZCode Agent OAuth की स्थिति रीफ़्रेश नहीं कर सकता। ZCode को अपग्रेड या रीस्टार्ट करें, फिर पूरी स्थिति रीफ़्रेश करने के लिए MCP सेटिंग्स दोबारा खोलें।",
+    "यह Codez Agent OAuth की स्थिति रीफ़्रेश नहीं कर सकता। Codez को अपग्रेड या रीस्टार्ट करें, फिर पूरी स्थिति रीफ़्रेश करने के लिए MCP सेटिंग्स दोबारा खोलें।",
   "settings.mcp.refreshFailed": "MCP की स्थिति रीफ़्रेश नहीं हो सकी: {error}",
   "settings.mcp.status.toolCount": "{count} टूल",
   "settings.mcp.status.connectedReason": "कनेक्टेड है और उपलब्ध है।",
@@ -4451,7 +4451,7 @@ const hiIN: Record<string, string> = {
   "settings.mcp.failure.official_origin_untrusted":
     "MCP सर्वर का URL सुरक्षा जाँच में विफल रहा। कनेक्शन रोक दिया गया।",
   "settings.mcp.failure.not_authenticated":
-    "आपने लॉगिन नहीं किया है। इस MCP सर्वर का इस्तेमाल करने के लिए ZCode में लॉगिन करें।",
+    "आपने लॉगिन नहीं किया है। इस MCP सर्वर का इस्तेमाल करने के लिए Codez में लॉगिन करें।",
   "settings.mcp.failure.coding_plan_required":
     "इस खाते में कोई Coding Plan नहीं है। इस MCP सर्वर का इस्तेमाल करने के लिए Coding Plan खरीदें या कॉन्फ़िगर करें।",
   "settings.mcp.failure.server_not_found": "MCP सर्वर नहीं मिला। प्लगइन या सर्वर का कॉन्फ़िगरेशन जाँचें।",
@@ -4466,7 +4466,7 @@ const hiIN: Record<string, string> = {
   "settings.mcp.failureAdvice.config_invalid":
     "MCP कमांड, आर्ग्युमेंट, सर्वर पता और एनवायरनमेंट वेरिएबल जाँचें। कॉन्फ़िगरेशन ठीक करें, फिर स्थिति रीफ़्रेश करें।",
   "settings.mcp.failureAdvice.runtime_unavailable":
-    "जिस डिवाइस पर यह MCP चलता है, उस पर ज़रूरी रनटाइम इंस्टॉल या कॉन्फ़िगर करें। सुनिश्चित करें कि ZCode को स्टार्टअप कमांड मिल रही है।",
+    "जिस डिवाइस पर यह MCP चलता है, उस पर ज़रूरी रनटाइम इंस्टॉल या कॉन्फ़िगर करें। सुनिश्चित करें कि Codez को स्टार्टअप कमांड मिल रही है।",
   "settings.mcp.failureAdvice.process_start_failed":
     "जिस डिवाइस पर यह MCP चलता है, उस पर स्टार्टअप कमांड, वर्किंग डायरेक्टरी, स्क्रिप्ट पाथ और स्क्रिप्ट चलाने की अनुमतियाँ जाँचें। प्लगइन की डिपेंडेंसी फ़ाइल (जैसे requirements.txt) से Python डिपेंडेंसी इंस्टॉल करें। इसके लिए वही इंटरप्रेटर या वर्चुअल एनवायरनमेंट इस्तेमाल करें जो स्टार्टअप कमांड इस्तेमाल करती है। Node वाले MCP सर्वर के लिए Node.js और पैकेज डिपेंडेंसी जाँचें। एनवायरनमेंट ठीक करने के बाद रीफ़्रेश करें।",
   "settings.mcp.failureAdvice.network_unreachable":
@@ -4480,11 +4480,11 @@ const hiIN: Record<string, string> = {
   "settings.mcp.failureAdvice.unexpected_disconnect":
     "नीचे दी गई त्रुटि और सर्वर लॉग देखें। जाँचें कि कहीं प्रोसेस बंद तो नहीं हुआ, कोई डिपेंडेंसी गायब तो नहीं है या कनेक्शन बीच में टूटा तो नहीं। फिर स्थिति रीफ़्रेश करें।",
   "settings.mcp.failureAdvice.oauth_authorization_failed":
-    "इस MCP सर्वर का अनुमति लिंक दोबारा खोलें। ब्राउज़र में अनुमति प्रक्रिया पूरी करें, फिर ZCode पर लौटकर स्थिति रीफ़्रेश करें।",
+    "इस MCP सर्वर का अनुमति लिंक दोबारा खोलें। ब्राउज़र में अनुमति प्रक्रिया पूरी करें, फिर Codez पर लौटकर स्थिति रीफ़्रेश करें।",
   "settings.mcp.failureAdvice.official_origin_untrusted":
     "जाँचें कि प्लगइन और सर्वर का पता भरोसेमंद कॉन्फ़िगरेशन से मिले हैं। सुरक्षा जाँच बंद न करें और किसी अनजान पते पर लॉगिन क्रेडेंशियल दर्ज न करें।",
   "settings.mcp.failureAdvice.not_authenticated":
-    "ZCode में लॉगिन करें, फिर MCP की स्थिति रीफ़्रेश करें। अगर खाता अब भी लॉगिन दिखता है, तो दोबारा लॉगिन करके फिर कोशिश करें।",
+    "Codez में लॉगिन करें, फिर MCP की स्थिति रीफ़्रेश करें। अगर खाता अब भी लॉगिन दिखता है, तो दोबारा लॉगिन करके फिर कोशिश करें।",
   "settings.mcp.failureAdvice.coding_plan_required":
     "मॉडल सेटिंग्स में खाते का Coding Plan और चुनी गई टीम या प्रोजेक्ट जाँचें। पहुँच सक्रिय होने की पुष्टि करके रीफ़्रेश करें।",
   "settings.mcp.failureAdvice.server_not_found":
@@ -4562,7 +4562,7 @@ const hiIN: Record<string, string> = {
   "settings.mcpServers.import.targetLabel": "इम्पोर्ट का टारगेट",
   "settings.mcpServers.import.target.global": "ग्लोबल सेटिंग्स में इम्पोर्ट करें",
   "settings.mcpServers.import.target.project": "प्रोजेक्ट में इम्पोर्ट करें",
-  "settings.mcpServers.import.importing": "ZCode में MCP सर्वर इम्पोर्ट हो रहे हैं...",
+  "settings.mcpServers.import.importing": "Codez में MCP सर्वर इम्पोर्ट हो रहे हैं...",
   "settings.mcpServers.import.imported": "इम्पोर्ट किए गए",
   "settings.mcpServers.import.skipped": "छोड़ दिए गए",
   "settings.mcpServers.import.failed": "विफल",
@@ -4703,7 +4703,7 @@ const hiIN: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.trial.label": "ट्रायल की अवधि",
   "settings.modelProvider.startPlan.highlight.trial.value": "5 कैलेंडर दिन",
   "settings.modelProvider.startPlan.highlight.trial.description":
-    "ZCode 3.x में लॉगिन करने के बाद ट्रायल की अवधि शुरू होती है।",
+    "Codez 3.x में लॉगिन करने के बाद ट्रायल की अवधि शुरू होती है।",
   "settings.modelProvider.startPlan.highlight.quota.label": "दैनिक कोटा",
   "settings.modelProvider.startPlan.highlight.quota.value": "रोज़ 30 लाख टोकन",
   "settings.modelProvider.startPlan.highlight.quota.description":
@@ -4713,7 +4713,7 @@ const hiIN: Record<string, string> = {
   "settings.modelProvider.startPlan.highlight.metering.description":
     "उपयोग की गणना प्लैटफ़ॉर्म के GLM फ़्लैगशिप मॉडल इस्तेमाल करने के बाद ही होती है।",
   "settings.modelProvider.startPlan.compatibility":
-    "BYOK और BYOA समर्थित हैं। ZCode बेस URL, API फ़ॉर्मैट और API कुंजी अपने आप प्रबंधित करता है।",
+    "BYOK और BYOA समर्थित हैं। Codez बेस URL, API फ़ॉर्मैट और API कुंजी अपने आप प्रबंधित करता है।",
   "settings.modelProvider.codingPlan.title": "{provider} - Coding Plan",
   "settings.modelProvider.codingPlan.webview.title": "प्लान अपग्रेड करें",
   "settings.modelProvider.codingPlan.webview.authInjectFailed":
@@ -4848,7 +4848,7 @@ const hiIN: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.done": "हो गया",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle": "अपने टीम प्लान में सदस्य जोड़ें",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "BigModel के टीम प्लान प्रबंधन पेज पर खुद को या अन्य सदस्यों को जोड़ें। सदस्य जोड़ने के बाद ZCode में टीम का कोटा उपलब्ध होगा।",
+    "BigModel के टीम प्लान प्रबंधन पेज पर खुद को या अन्य सदस्यों को जोड़ें। सदस्य जोड़ने के बाद Codez में टीम का कोटा उपलब्ध होगा।",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "टीम प्लान प्रबंधित करें",
   "settings.modelProvider.codingPlan.manage": "प्रबंधित करें",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -5226,7 +5226,7 @@ const hiIN: Record<string, string> = {
   "settings.modelProvider.resetForm": "फ़ॉर्म रीसेट करें",
   "settings.modelProvider.fieldHelp": "{field} के बारे में",
   "settings.modelProvider.help.contextWindow":
-    "मॉडल एक बार में जितने टोकन का कॉन्टेक्स्ट प्रोसेस कर सकता है। ZCode इसी मान के आधार पर कॉन्टेक्स्ट प्रबंधित करता है।\nमॉडल की वास्तविक सीमा से अधिक मान न दें।",
+    "मॉडल एक बार में जितने टोकन का कॉन्टेक्स्ट प्रोसेस कर सकता है। Codez इसी मान के आधार पर कॉन्टेक्स्ट प्रबंधित करता है।\nमॉडल की वास्तविक सीमा से अधिक मान न दें।",
   "settings.modelProvider.help.maxOutputTokens":
     "एक अनुरोध के जवाब में मॉडल अधिकतम जितने टोकन जनरेट कर सकता है।\nमॉडल की वास्तविक सीमा से अधिक मान न दें।",
   "settings.modelProvider.help.inputModalities":
@@ -5242,7 +5242,7 @@ const hiIN: Record<string, string> = {
   "settings.modelProvider.help.advanced":
     "**MFJS टूल स्कीमा**: Moonshot Flavored JSON Schema के साथ संगतता सक्षम करता है। यह फ़ॉर्मैट आम तौर पर Moonshot के Kimi मॉडल API में इस्तेमाल होता है। इसे तभी सक्षम करें जब मॉडल API को इस फ़ॉर्मैट की ज़रूरत हो।",
   "settings.modelProvider.help.followRecommendedConfig":
-    "मॉडल ID, बेस URL और API फ़ॉर्मैट के आधार पर सुझाया गया कॉन्फ़िगरेशन चुनता है। ZCode सुझावों को लगातार अपडेट करता है और उन्हें आपके लिए अपने आप सिंक करता है।\nजब आप कोई सेटिंग खुद बदलते हैं, तो उसका प्रबंधन आपके हाथ में आ जाता है और आगे के सुझाव उस पर लागू नहीं होते। बाकी सेटिंग्स का प्रबंधन स्मार्ट कॉन्फ़िगरेशन करता रहता है।",
+    "मॉडल ID, बेस URL और API फ़ॉर्मैट के आधार पर सुझाया गया कॉन्फ़िगरेशन चुनता है। Codez सुझावों को लगातार अपडेट करता है और उन्हें आपके लिए अपने आप सिंक करता है।\nजब आप कोई सेटिंग खुद बदलते हैं, तो उसका प्रबंधन आपके हाथ में आ जाता है और आगे के सुझाव उस पर लागू नहीं होते। बाकी सेटिंग्स का प्रबंधन स्मार्ट कॉन्फ़िगरेशन करता रहता है।",
   "settings.modelProvider.modelDefaultsLoaded": "इस मॉडल के लिए स्मार्ट कॉन्फ़िगरेशन मिल गया",
   "settings.modelProvider.modelConfigIncomplete": "मॉडल कॉन्फ़िगरेशन अधूरा है",
   "settings.modelProvider.models": "मॉडल सूची",
@@ -5321,7 +5321,7 @@ const hiIN: Record<string, string> = {
   "settings.usage.sourceProvider": "स्रोत: {provider}",
   "settings.usage.billingBanner.title": "{provider} Coding Plan",
   "settings.usage.billingBanner.description":
-    "Coding Plan के लाभ देखने के लिए अपना {provider} खाता कनेक्ट करें। खरीदारी या सेटअप के बाद ZCode में कोडिंग जारी रखें।",
+    "Coding Plan के लाभ देखने के लिए अपना {provider} खाता कनेक्ट करें। खरीदारी या सेटअप के बाद Codez में कोडिंग जारी रखें।",
   "settings.usage.billingBanner.compactDescription":
     "उपयोग के आँकड़े सिंक करने के लिए अपना {provider} खाता कनेक्ट करें।",
   "settings.usage.billingBanner.buy": "Coding Plan खरीदें",
@@ -5388,7 +5388,7 @@ const hiIN: Record<string, string> = {
   "settings.usage.entitlementFiveHourUsage": "5 घंटे का शेष कोटा",
   "settings.usage.entitlementWeeklyUsage": "शेष साप्ताहिक कोटा",
   "settings.usage.entitlementMonthlyMcpUsage": "टूल कॉल",
-  "settings.usage.entitlementServerMcpUsage": "ZCode MCP",
+  "settings.usage.entitlementServerMcpUsage": "Codez MCP",
   "settings.usage.entitlementResetAt": "{time} पर रीसेट होगा",
   "settings.usage.entitlementUsageDetails": "टूल उपयोग का विवरण",
   "settings.usage.entitlementPromptCap": "5 घंटे का प्रॉम्प्ट कोटा",
@@ -5446,9 +5446,9 @@ const hiIN: Record<string, string> = {
   "sidebar.usage.plan.fiveHour": "5 घंटे",
   "sidebar.usage.plan.weekly": "साप्ताहिक",
   "sidebar.usage.plan.toolCalls": "टूल कॉल",
-  "sidebar.usage.plan.mcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcp": "ZCode MCP",
-  "sidebar.usage.plan.zcodeMcpDescription": "ZCode के बिल्ट-इन प्लगइन MCP का कुल दैनिक कोटा",
+  "sidebar.usage.plan.mcp": "Codez MCP",
+  "sidebar.usage.plan.codezMcp": "Codez MCP",
+  "sidebar.usage.plan.codezMcpDescription": "Codez के बिल्ट-इन प्लगइन MCP का कुल दैनिक कोटा",
   "chat.planUsage.title": "प्लान का उपयोग",
   "chat.planUsage.titleWithPlan": "{plan} प्लान का उपयोग",
   "chat.planUsage.providerFallback": "वर्तमान प्रोवाइडर",
@@ -5634,7 +5634,7 @@ const hiIN: Record<string, string> = {
   "settings.skills.delete.title": "स्किल हटाएँ",
   "settings.skills.delete.description":
     "“{name}” हटाएँ? स्किल का फ़ोल्डर डिस्क से हट जाएगा। इस कार्रवाई को वापस नहीं लिया जा सकता।",
-  "settings.skills.agent.glm": "ZCode Agent",
+  "settings.skills.agent.glm": "Codez Agent",
   "settings.skills.agent.unknown": "अज्ञात स्रोत",
   "settings.skills.create.open": "नई स्किल",
   "settings.skills.create.taskCreateFailed":
@@ -5675,10 +5675,10 @@ const hiIN: Record<string, string> = {
   "settings.skills.import.mode.copy": "कॉपी",
   "settings.skills.import.mode.symlink": "सिमलिंक",
   "settings.skills.import.mode.copy.description":
-    "स्किल की पूरी डायरेक्टरी ZCode में कॉपी करें। बाद में बाहरी एजेंट की डायरेक्टरी में किए गए बदलाव अपने आप सिंक नहीं होंगे।",
+    "स्किल की पूरी डायरेक्टरी Codez में कॉपी करें। बाद में बाहरी एजेंट की डायरेक्टरी में किए गए बदलाव अपने आप सिंक नहीं होंगे।",
   "settings.skills.import.mode.symlink.description":
-    "बाहरी एजेंट की स्किल डायरेक्टरी का लिंक बनाएँ। स्रोत में बाद में किए गए बदलाव ZCode में भी दिखेंगे। स्किल के काम करने के लिए स्रोत का पाथ उपलब्ध रहना चाहिए।",
-  "settings.skills.import.importing": "ZCode में स्किल इम्पोर्ट की जा रही हैं",
+    "बाहरी एजेंट की स्किल डायरेक्टरी का लिंक बनाएँ। स्रोत में बाद में किए गए बदलाव Codez में भी दिखेंगे। स्किल के काम करने के लिए स्रोत का पाथ उपलब्ध रहना चाहिए।",
+  "settings.skills.import.importing": "Codez में स्किल इम्पोर्ट की जा रही हैं",
   "settings.skills.import.imported": "इम्पोर्ट हुई",
   "settings.skills.import.skipped": "छोड़ी गई",
   "settings.skills.import.failed": "विफल",
@@ -5724,7 +5724,7 @@ const hiIN: Record<string, string> = {
   "settings.skills.diagnostics.code.skill_not_found": "स्किल नहीं मिली",
   "settings.subagents.title": "सबएजेंट",
   "settings.subagents.description":
-    "यूज़र स्तर की उन सबएजेंट Markdown फ़ाइलों को मैनेज करें जिन्हें ZCode Agent इस्तेमाल करता है।",
+    "यूज़र स्तर की उन सबएजेंट Markdown फ़ाइलों को मैनेज करें जिन्हें Codez Agent इस्तेमाल करता है।",
   "settings.subagents.workspaceScopeUnsupported":
     "वर्कस्पेस स्तर पर सबएजेंट बनाना या संपादित करना समर्थित नहीं है",
   "settings.subagents.searchPlaceholder": "सबएजेंट खोजें...",
@@ -5906,12 +5906,12 @@ const hiIN: Record<string, string> = {
   "settings.plugins.store.viewMoreFew": "{names} देखें",
   "settings.plugins.store.showLess": "कम दिखाएँ",
   "settings.plugins.store.install": "इंस्टॉल करें",
-  "settings.plugins.store.extension.requiresUpdate": "ZCode का नया वर्शन चाहिए",
+  "settings.plugins.store.extension.requiresUpdate": "Codez का नया वर्शन चाहिए",
   "settings.plugins.store.extension.incompatibleHint":
-    "इस प्लगइन के लिए ZCode का नया वर्शन चाहिए। ZCode अपडेट करें, फिर प्लगइन इंस्टॉल करें।",
+    "इस प्लगइन के लिए Codez का नया वर्शन चाहिए। Codez अपडेट करें, फिर प्लगइन इंस्टॉल करें।",
   "settings.plugins.store.extension.title": "लगातार चलने वाला कोड शामिल है",
   "settings.plugins.store.extension.description":
-    "प्लगइन चालू होने पर उसका एक्सटेंशन कोड ZCode के अंदर चलता रहता है।",
+    "प्लगइन चालू होने पर उसका एक्सटेंशन कोड Codez के अंदर चलता रहता है।",
   "settings.plugins.store.extension.grantsTitle": "माँगी गई अनुमतियाँ",
   "settings.plugins.store.extension.noGrants": "कोई अनुमति नहीं माँगी गई",
   "settings.plugins.store.extension.consentNote":
@@ -6120,10 +6120,10 @@ const hiIN: Record<string, string> = {
   "settings.plugins.import.mode.copy": "कॉपी",
   "settings.plugins.import.mode.symlink": "सिमलिंक",
   "settings.plugins.import.mode.copy.description":
-    "प्लगइन की पूरी डायरेक्टरी ZCode में कॉपी करें और उसे plugins.dirs में रजिस्टर करें। बाहरी एजेंट की डायरेक्टरी में बाद में किए गए बदलाव अपने आप सिंक नहीं होंगे।",
+    "प्लगइन की पूरी डायरेक्टरी Codez में कॉपी करें और उसे plugins.dirs में रजिस्टर करें। बाहरी एजेंट की डायरेक्टरी में बाद में किए गए बदलाव अपने आप सिंक नहीं होंगे।",
   "settings.plugins.import.mode.symlink.description":
-    "बाहरी एजेंट की प्लगइन डायरेक्टरी का लिंक बनाएँ और उसे plugins.dirs में रजिस्टर करें। स्रोत में बाद में किए गए बदलाव ZCode में भी दिखेंगे, लेकिन प्लगइन के काम करने के लिए स्रोत का पाथ उपलब्ध रहना ज़रूरी है।",
-  "settings.plugins.import.importing": "ZCode में प्लगइन इम्पोर्ट हो रहे हैं...",
+    "बाहरी एजेंट की प्लगइन डायरेक्टरी का लिंक बनाएँ और उसे plugins.dirs में रजिस्टर करें। स्रोत में बाद में किए गए बदलाव Codez में भी दिखेंगे, लेकिन प्लगइन के काम करने के लिए स्रोत का पाथ उपलब्ध रहना ज़रूरी है।",
+  "settings.plugins.import.importing": "Codez में प्लगइन इम्पोर्ट हो रहे हैं...",
   "settings.plugins.import.imported": "इम्पोर्ट किया गया",
   "settings.plugins.import.skipped": "छोड़ा गया",
   "settings.plugins.import.failed": "विफल",
@@ -6132,9 +6132,9 @@ const hiIN: Record<string, string> = {
   "settings.plugins.import.finish": "हो गया",
   "settings.commands.title": "कमांड",
   "settings.commands.description":
-    "ZCode Agent की .md कमांड फ़ाइलें प्रबंधित करें। चैट में /command-name से कमांड चला सकते हैं।",
+    "Codez Agent की .md कमांड फ़ाइलें प्रबंधित करें। चैट में /command-name से कमांड चला सकते हैं।",
   "settings.commands.sourceFilterLabel": "स्रोत के अनुसार फ़िल्टर",
-  "settings.commands.source.zcodeAgent": "ZCode Agent",
+  "settings.commands.source.codezAgent": "Codez Agent",
   "settings.commands.add": "नया",
   "settings.commands.addNew": "नया कमांड",
   "settings.commands.addDescription": "कमांड का नाम और प्रॉम्प्ट दर्ज करें, फिर सूची पर लौटने के लिए सहेजें।",
@@ -6192,10 +6192,10 @@ const hiIN: Record<string, string> = {
   "settings.commands.import.mode.copy": "कॉपी",
   "settings.commands.import.mode.symlink": "सिमलिंक",
   "settings.commands.import.mode.copy.description":
-    "कमांड फ़ाइल को ZCode में कॉपी करें। बाहरी एजेंट की फ़ाइल में बाद में किए गए बदलाव अपने आप सिंक नहीं होंगे।",
+    "कमांड फ़ाइल को Codez में कॉपी करें। बाहरी एजेंट की फ़ाइल में बाद में किए गए बदलाव अपने आप सिंक नहीं होंगे।",
   "settings.commands.import.mode.symlink.description":
-    "बाहरी एजेंट की कमांड फ़ाइल का लिंक बनाएँ। स्रोत फ़ाइल में बाद में किए गए बदलाव ZCode में भी दिखेंगे, लेकिन कमांड के काम करने के लिए स्रोत पाथ उपलब्ध रहना चाहिए।",
-  "settings.commands.import.importing": "ZCode में कमांड इम्पोर्ट किए जा रहे हैं",
+    "बाहरी एजेंट की कमांड फ़ाइल का लिंक बनाएँ। स्रोत फ़ाइल में बाद में किए गए बदलाव Codez में भी दिखेंगे, लेकिन कमांड के काम करने के लिए स्रोत पाथ उपलब्ध रहना चाहिए।",
+  "settings.commands.import.importing": "Codez में कमांड इम्पोर्ट किए जा रहे हैं",
   "settings.commands.import.imported": "इम्पोर्ट हुआ",
   "settings.commands.import.skipped": "छोड़ दिया गया",
   "settings.commands.import.failed": "विफल",
@@ -6227,9 +6227,9 @@ const hiIN: Record<string, string> = {
   "settings.hooks.title": "हुक",
   "settings.workspaceFileSearch.title": "वर्कस्पेस में खोज का दायरा",
   "settings.workspaceFileSearch.description":
-    "वर्कस्पेस में फ़ाइल खोज का दायरा तय करने के लिए .zcodeignore के नियम संपादित करें (gitignore सिंटैक्स)। सहेजने के बाद नियम अगली खोज से लागू होंगे।",
+    "वर्कस्पेस में फ़ाइल खोज का दायरा तय करने के लिए .codezignore के नियम संपादित करें (gitignore सिंटैक्स)। सहेजने के बाद नियम अगली खोज से लागू होंगे।",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore अभी मौजूद नहीं है। नीचे शुरुआती सामग्री का प्रीव्यू है (.gitignore की कॉपी और डिफ़ॉल्ट रूप से बाहर रखने के नियम)। यह सामग्री सहेजने पर ही वर्कस्पेस में लिखी जाएगी।",
+    ".codezignore अभी मौजूद नहीं है। नीचे शुरुआती सामग्री का प्रीव्यू है (.gitignore की कॉपी और डिफ़ॉल्ट रूप से बाहर रखने के नियम)। यह सामग्री सहेजने पर ही वर्कस्पेस में लिखी जाएगी।",
   "settings.workspaceFileSearch.editorLabel": "वर्कस्पेस खोज से फ़ाइलें बाहर रखने के नियमों का एडिटर",
   "settings.workspaceFileSearch.save": "सहेजें",
   "settings.workspaceFileSearch.saved": "नियम सहेज लिए गए। अगली खोज से लागू होंगे",
@@ -6239,7 +6239,7 @@ const hiIN: Record<string, string> = {
   "settings.workspaceFileSearch.restoreDefaults": "डिफ़ॉल्ट नियम बहाल करें",
   "settings.workspaceFileSearch.transformFailed": "सेक्शन पर कार्रवाई लागू नहीं हो सकी। लॉग जाँचें",
   "settings.workspaceFileSearch.reveal": "फ़ाइल का स्थान दिखाएँ",
-  "settings.workspaceFileSearch.revealHint": "पहले सहेजें। .zcodeignore वर्कस्पेस के रूट फ़ोल्डर में मिलेगी",
+  "settings.workspaceFileSearch.revealHint": "पहले सहेजें। .codezignore वर्कस्पेस के रूट फ़ोल्डर में मिलेगी",
   "settings.workspaceFileSearch.unsaved": "बदलाव सहेजे नहीं गए हैं",
   "settings.workspaceFileSearch.noWorkspace":
     "कोई वर्कस्पेस खुला नहीं है, इसलिए खोज से फ़ाइलें बाहर रखने के नियम सेट नहीं किए जा सकते।",
@@ -6286,7 +6286,7 @@ const hiIN: Record<string, string> = {
   "settings.hooks.customJson": "कस्टम फ़ील्ड का JSON",
   "settings.hooks.customJsonObjectError": "कस्टम फ़ील्ड एक JSON ऑब्जेक्ट के रूप में होने चाहिए।",
   "settings.hooks.customJsonParseError": "कस्टम फ़ील्ड का JSON पार्स नहीं हो सका।",
-  "settings.plugins.zcodeOnly": "केवल ZCode Agent",
+  "settings.plugins.codezOnly": "केवल Codez Agent",
   "settingsSync.dialog.title": "सेटिंग्स इम्पोर्ट करें",
   "settingsSync.dialog.description":
     "केवल वे आइटम इम्पोर्ट होंगे जो पहले से मौजूद नहीं हैं। मौजूदा सेटिंग्स अपने आप छोड़ दी जाएँगी।",
@@ -6295,8 +6295,8 @@ const hiIN: Record<string, string> = {
   "settingsSync.action.rescanning": "स्कैन हो रहा है...",
   "settingsSync.action.importSelected": "चुने गए आइटम इम्पोर्ट करें",
   "settingsSync.action.importing": "इम्पोर्ट हो रहा है...",
-  "settingsSync.action.finish": "ZCode इस्तेमाल करना शुरू करें",
-  "settingsSync.agent.zcode": "ZCode Agent",
+  "settingsSync.action.finish": "Codez इस्तेमाल करना शुरू करें",
+  "settingsSync.agent.codez": "Codez Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6344,7 +6344,7 @@ const hiIN: Record<string, string> = {
   "settingsSync.discovery.title": "इम्पोर्ट की जा सकने वाली सेटिंग्स मिलीं",
   "settingsSync.discovery.description": "इम्पोर्ट की जा सकने वाली एजेंट सेटिंग्स अब अपने आप स्कैन नहीं होतीं।",
   "settingsSync.discovery.helper":
-    "सिर्फ़ वे आइटम इम्पोर्ट होंगे जो अभी मौजूद नहीं हैं। आपकी मौजूदा ZCode सेटिंग्स ओवरराइट नहीं होंगी।",
+    "सिर्फ़ वे आइटम इम्पोर्ट होंगे जो अभी मौजूद नहीं हैं। आपकी मौजूदा Codez सेटिंग्स ओवरराइट नहीं होंगी।",
   "settingsSync.discovery.agentCount": "मिले एजेंट: {count}",
   "settingsSync.discovery.categoryCount": "मिली श्रेणियाँ: {count}",
   "settingsSync.discovery.error": "स्कैन विफल रहा: {error}",
@@ -6369,7 +6369,7 @@ const hiIN: Record<string, string> = {
     "अंतिम माइग्रेशन से पहले बाहरी एजेंटों से चुने हुए कमांड इम्पोर्ट करें।",
   "onboarding.stepDescription.agentSettings": "चुनें कि किन एजेंटों के मॉडल प्रोवाइडर इम्पोर्ट करने हैं।",
   "onboarding.stepDescription.migration":
-    "माइग्रेशन शुरू करें और ZCode के चुने हुए आइटम इम्पोर्ट करने तक इंतज़ार करें।",
+    "माइग्रेशन शुरू करें और Codez के चुने हुए आइटम इम्पोर्ट करने तक इंतज़ार करें।",
   "onboarding.sessions.empty":
     "अभी कोई वर्कस्पेस नहीं है। लोकल इतिहास स्कैन करें, फिर माइग्रेट करने के लिए वर्कस्पेस चुनें।",
   "onboarding.sessions.count": "{count} सेशन",
@@ -6388,7 +6388,7 @@ const hiIN: Record<string, string> = {
   "onboarding.agentsFile.error": "AGENTS.md के माइग्रेशन की स्थिति जाँची नहीं जा सकी: {error}",
   "onboarding.agentsFile.confirmTitle": "डिफ़ॉल्ट AGENTS.md को ओवरराइट करें?",
   "onboarding.agentsFile.confirmDescription":
-    "ZCode {source} को {target} में कॉपी करेगा।\nअगर टारगेट फ़ाइल पहले से मौजूद है, तो ZCode का डिफ़ॉल्ट AGENTS कॉन्फ़िगरेशन ओवरराइट हो जाएगा।",
+    "Codez {source} को {target} में कॉपी करेगा।\nअगर टारगेट फ़ाइल पहले से मौजूद है, तो Codez का डिफ़ॉल्ट AGENTS कॉन्फ़िगरेशन ओवरराइट हो जाएगा।",
   "onboarding.agentsFile.confirmAction": "ओवरराइट करके माइग्रेट करें",
   "onboarding.finish.summary.label.imported": "इम्पोर्ट हुए",
   "onboarding.finish.summary.label.skipped": "छोड़े गए",
@@ -6475,8 +6475,8 @@ const hiIN: Record<string, string> = {
   "chat.emptyResult.description":
     "यह टास्क बिना किसी चैट सामग्री के समाप्त हुआ। हो सकता है कि मॉडल का जवाब आने से पहले ही टास्क रोक दिया गया हो।",
   "chat.placeholder.newTask":
-    "ZCode से कुछ भी पूछें। कॉन्टेक्स्ट जोड़ने के लिए @ और कमांड या क्षमताएँ चुनने के लिए / इस्तेमाल करें",
-  "chat.placeholder.newTaskMobile": "ZCode से कुछ भी पूछें…",
+    "Codez से कुछ भी पूछें। कॉन्टेक्स्ट जोड़ने के लिए @ और कमांड या क्षमताएँ चुनने के लिए / इस्तेमाल करें",
+  "chat.placeholder.newTaskMobile": "Codez से कुछ भी पूछें…",
   "chat.placeholder.followUpAsk": "बताएँ कि आगे क्या बदलना है",
   "chat.placeholder.followUpQueue": "आगे के बदलाव कतार में जोड़ने के लिए लिखते रहें",
   "chat.placeholder.loading": "टास्क शुरू हो रहा है...",
@@ -6765,7 +6765,7 @@ const hiIN: Record<string, string> = {
   "chat.compact.duplicateBlocked": "कॉन्टेक्स्ट कंप्रेशन पहले से चल रहा है या कतार में है।",
   "chat.modelSwitch.contextWindowGuard.title": "मॉडल बदलने से पहले कॉन्टेक्स्ट कंप्रेस करें",
   "chat.modelSwitch.contextWindowGuard.description":
-    "इस बातचीत में {used} टोकन इस्तेमाल हुए हैं। अधिकतम आउटपुट के लिए जगह रखने के बाद {modelName} के कॉन्टेक्स्ट में {target} टोकन की जगह उपलब्ध है, जो इस बातचीत के लिए कम है।\nपहले मौजूदा मॉडल से इस बातचीत को कंप्रेस करें। अगर कंप्रेस किया गया कॉन्टेक्स्ट उपलब्ध जगह में समा जाता है, तो ZCode मॉडल बदलने की प्रक्रिया जारी रखेगा।",
+    "इस बातचीत में {used} टोकन इस्तेमाल हुए हैं। अधिकतम आउटपुट के लिए जगह रखने के बाद {modelName} के कॉन्टेक्स्ट में {target} टोकन की जगह उपलब्ध है, जो इस बातचीत के लिए कम है।\nपहले मौजूदा मॉडल से इस बातचीत को कंप्रेस करें। अगर कंप्रेस किया गया कॉन्टेक्स्ट उपलब्ध जगह में समा जाता है, तो Codez मॉडल बदलने की प्रक्रिया जारी रखेगा।",
   "chat.modelSwitch.contextWindowGuard.compress": "कंप्रेस करें",
   "chat.modelSwitch.contextWindowGuard.runningBlocked":
     "अधिकतम आउटपुट के लिए जगह रखने के बाद नए मॉडल में जितना कॉन्टेक्स्ट उपलब्ध है, यह बातचीत उससे ज़्यादा इस्तेमाल कर चुकी है। मॉडल बदलने से पहले बातचीत को कंप्रेस करना ज़रूरी है। मौजूदा टास्क चल रहा है, इसलिए अभी कंप्रेशन शुरू नहीं हो सकता। टास्क पूरा होने तक प्रतीक्षा करें, फिर मॉडल बदलने की कोशिश करें।",
@@ -6777,11 +6777,11 @@ const hiIN: Record<string, string> = {
     "Computer Use अभी निष्क्रिय है। पहली बार इस्तेमाल करने पर यह अपने आप शुरू होगा",
   "chat.toolbar.computerUse.tooltip.starting": "Computer Use प्लगइन चालू हो रहा है...",
   "chat.toolbar.computerUse.tooltip.ready":
-    "Computer Use तैयार है। बस बताएँ कि आप ZCode से क्या करवाना चाहते हैं",
+    "Computer Use तैयार है। बस बताएँ कि आप Codez से क्या करवाना चाहते हैं",
   "chat.toolbar.computerUse.tooltip.permissionRequired":
     "macOS की ज़रूरी अनुमतियाँ नहीं मिली हैं। अनुमति देने के लिए क्लिक करें",
   "chat.toolbar.computerUse.tooltip.error":
-    "Computer Use चालू नहीं हो सका। ZCode ऐप फिर से शुरू करके दोबारा कोशिश करें, या ZCode से लॉग की जाँच करने को कहें",
+    "Computer Use चालू नहीं हो सका। Codez ऐप फिर से शुरू करके दोबारा कोशिश करें, या Codez से लॉग की जाँच करने को कहें",
   "chat.toolbar.computerUse.tooltip.sessionBusy":
     "बातचीत चल रही है। अभी Computer Use चालू या बंद नहीं किया जा सकता। बातचीत पूरी होने के बाद फिर कोशिश करें।",
   "chat.toolbar.mode.description":
@@ -7153,7 +7153,7 @@ const hiIN: Record<string, string> = {
   "workflows.hub.global.noLocalRuntime": "लोकल एजेंट से कनेक्ट नहीं हो सका। ग्लोबल वर्कफ़्लो उपलब्ध नहीं हैं।",
   "workflows.hub.empty.title": "आपके खुले प्रोजेक्ट में अभी कोई वर्कफ़्लो सहेजा नहीं गया है",
   "workflows.hub.empty.hint":
-    "चैट में ZCode के साथ वर्कफ़्लो डिज़ाइन करें। जब वह ठीक से चलने लगे, तो ZCode से उसे किसी प्रोजेक्ट में सहेजने को कहें। यहाँ सिर्फ़ खुले प्रोजेक्ट दिखते हैं।",
+    "चैट में Codez के साथ वर्कफ़्लो डिज़ाइन करें। जब वह ठीक से चलने लगे, तो Codez से उसे किसी प्रोजेक्ट में सहेजने को कहें। यहाँ सिर्फ़ खुले प्रोजेक्ट दिखते हैं।",
   "workflows.hub.noWorkspace": "वर्कस्पेस के वर्कफ़्लो देखने के लिए उसे खोलें।",
   "workflows.hub.loadError": "वर्कफ़्लो पढ़े नहीं जा सके: {error}",
   "workflows.hub.invalid": "{count} फ़ाइलें पढ़ी नहीं जा सकीं",
@@ -7214,7 +7214,7 @@ const hiIN: Record<string, string> = {
   "workflows.hub.detail.description": "विवरण",
   "workflows.hub.detail.whenToUse": "कब इस्तेमाल करें",
   "workflows.hub.detail.whenToUse.help":
-    "ZCode के लिए संकेत कि किन परिस्थितियों में यह वर्कफ़्लो चुनना चाहिए।",
+    "Codez के लिए संकेत कि किन परिस्थितियों में यह वर्कफ़्लो चुनना चाहिए।",
   "workflows.hub.detail.args": "आर्ग्युमेंट",
   "workflows.hub.detail.args.name": "नाम",
   "workflows.hub.detail.args.type": "प्रकार",
@@ -7235,7 +7235,7 @@ const hiIN: Record<string, string> = {
   "workflows.hub.detail.meta.descriptionRequired": "विवरण ज़रूरी है",
   "workflows.hub.detail.script": "स्क्रिप्ट",
   "workflows.hub.detail.script.note":
-    "स्क्रिप्ट यहाँ सिर्फ़ पढ़ी जा सकती है। इसे बदलने के लिए चैट में ZCode के साथ संशोधित करें और नया वर्शन सहेजें।",
+    "स्क्रिप्ट यहाँ सिर्फ़ पढ़ी जा सकती है। इसे बदलने के लिए चैट में Codez के साथ संशोधित करें और नया वर्शन सहेजें।",
   "workflows.hub.detail.script.copy": "स्क्रिप्ट कॉपी करें",
   "workflows.hub.detail.loadError": "यह वर्कफ़्लो पढ़ा नहीं जा सका: {reason}",
   "workflows.hub.detail.notFound": "यह वर्कफ़्लो अब प्रोजेक्ट में नहीं है।",
@@ -7419,10 +7419,10 @@ const hiIN: Record<string, string> = {
   "chat.toolCall.workflow.saveRun.announce.project": "प्रोजेक्ट में सहेजा गया",
   "chat.toolCall.workflow.saveRun.announce.global": "ग्लोबल वर्कफ़्लो के रूप में सहेजा गया",
   "chat.toolCall.workflow.saveRun.title": "वर्कफ़्लो सहेजें",
-  "chat.toolCall.workflow.saveRun.lead": "ZCode को इसे बेहतर बनाकर सहेजने दें",
+  "chat.toolCall.workflow.saveRun.lead": "Codez को इसे बेहतर बनाकर सहेजने दें",
   "chat.toolCall.workflow.saveRun.lead.hint":
-    "ZCode इससे आपके लिए दोबारा इस्तेमाल करने लायक वर्कफ़्लो तैयार करता है, फिर आपसे पुष्टि माँगता है।",
-  "chat.toolCall.workflow.saveRun.lead.sending": "ZCode को सौंप दिया गया...",
+    "Codez इससे आपके लिए दोबारा इस्तेमाल करने लायक वर्कफ़्लो तैयार करता है, फिर आपसे पुष्टि माँगता है।",
+  "chat.toolCall.workflow.saveRun.lead.sending": "Codez को सौंप दिया गया...",
   "chat.toolCall.workflow.saveRun.lead.unsupported": "यह एजेंट सीधे सहेज नहीं सकता।",
   "chat.toolCall.workflow.saveRun.or": "या इसे ज्यों का त्यों सहेजें",
   "chat.toolCall.workflow.saveRun.name": "नाम",
@@ -7787,11 +7787,11 @@ const hiIN: Record<string, string> = {
   "chat.slash.skills.empty": "कोई मेल खाती स्किल नहीं मिली",
   "chat.slash.subagents.title": "एजेंट",
   "chat.slash.subagents.empty": "कोई मेल खाता एजेंट नहीं मिला",
-  "chat.slash.emptyUnavailable": "मौजूदा ZCode Agent सेशन के लिए कोई स्लैश कमांड उपलब्ध नहीं कराई गई है",
+  "chat.slash.emptyUnavailable": "मौजूदा Codez Agent सेशन के लिए कोई स्लैश कमांड उपलब्ध नहीं कराई गई है",
   "chat.slash.emptyResults": "कोई मेल खाती स्लैश कमांड नहीं मिली",
   "chat.error.connectionLost": "एजेंट से कनेक्शन टूट गया",
   "chat.error.runtimeRecycledReconnectFailed":
-    "ZCode एजेंट रनटाइम बंद कर दिया गया और दोबारा कनेक्ट नहीं हो सका",
+    "Codez एजेंट रनटाइम बंद कर दिया गया और दोबारा कनेक्ट नहीं हो सका",
   "chat.error.processExited": "एजेंट की प्रोसेस अचानक बंद हो गई",
   "chat.error.dismiss": "त्रुटि संदेश बंद करें",
   "chat.error.retry": "फिर कोशिश करें",
@@ -7830,9 +7830,9 @@ const hiIN: Record<string, string> = {
   "chat.quota.startPlan.concurrentLimit.switchModel":
     "मौजूदा मॉडल के लिए एक साथ अनुरोध भेजने की सीमा पूरी हो गई है। अपना मौजूदा टास्क जारी रखने के लिए मॉडल बदलें।",
   "chat.quota.mcp.quotaExhausted":
-    'ZCode MCP "{server}" का आज का कोटा इस्तेमाल हो गया है। यह कल रीसेट होगा।',
+    'Codez MCP "{server}" का आज का कोटा इस्तेमाल हो गया है। यह कल रीसेट होगा।',
   "chat.quota.mcp.codingPlanRequired":
-    'ZCode MCP "{server}" के लिए कोई कोटा उपलब्ध नहीं है। इसका इस्तेमाल करने के लिए लॉगिन करें या Coding Plan लें।',
+    'Codez MCP "{server}" के लिए कोई कोटा उपलब्ध नहीं है। इसका इस्तेमाल करने के लिए लॉगिन करें या Coding Plan लें।',
   "chat.quota.providerLimited":
     "मौजूदा खाते का कोटा या प्लान की सीमा पूरी हो गई है। जारी रखने के लिए प्लान अपग्रेड करें या उसमें बदलाव करें।",
   "chat.quota.action.upgrade": "अपग्रेड करें",
@@ -8010,47 +8010,47 @@ const hiIN: Record<string, string> = {
   "planTool.panel.syncing": "प्लान सिंक हो रहा है...",
   "planTool.guidance.enterMode": "प्लान मोड चालू हो गया",
   "chat.permission.switchMode.placeholder": "इम्प्लीमेंटेशन प्लान",
-  "zcode.unavailable": "AI एजेंट उपलब्ध नहीं है",
-  "zcode.initFailed": "AI एजेंट शुरू नहीं हो सका",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST": "यह टास्क पहले से किसी दूसरे जुड़े हुए व्यू में चल रहा है।",
-  "zcode.error.STALE_TASK_OWNER_COMMAND": "यह कार्रवाई पिछले रन से जुड़ी थी, इसलिए इसे अनदेखा किया गया।",
-  "zcode.error.NO_ACTIVE_TASK_OWNER": "इस कार्रवाई के लिए कोई सक्रिय टास्क स्वामी उपलब्ध नहीं है।",
-  "zcode.error.OWNER_COMMAND_FAILED": "टास्क स्वामी यह कार्रवाई पूरी नहीं कर सका।",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  "codez.unavailable": "AI एजेंट उपलब्ध नहीं है",
+  "codez.initFailed": "AI एजेंट शुरू नहीं हो सका",
+  "codez.error.TASK_OWNED_BY_OTHER_HOST": "यह टास्क पहले से किसी दूसरे जुड़े हुए व्यू में चल रहा है।",
+  "codez.error.STALE_TASK_OWNER_COMMAND": "यह कार्रवाई पिछले रन से जुड़ी थी, इसलिए इसे अनदेखा किया गया।",
+  "codez.error.NO_ACTIVE_TASK_OWNER": "इस कार्रवाई के लिए कोई सक्रिय टास्क स्वामी उपलब्ध नहीं है।",
+  "codez.error.OWNER_COMMAND_FAILED": "टास्क स्वामी यह कार्रवाई पूरी नहीं कर सका।",
+  "codez.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "मौजूदा अटैचमेंट का कुल आकार एक अनुरोध के लिए बहुत बड़ा है। कुछ अटैचमेंट हटाएँ या कंप्रेस करें और फिर कोशिश करें।",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "codez.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "अटैच की गई इमेज का आकार बहुत बड़ा है। कुछ इमेज हटाएँ या कंप्रेस करें और फिर कोशिश करें।",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "codez.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "अटैच किए गए वीडियो का आकार बहुत बड़ा है। कुछ वीडियो हटाएँ या कंप्रेस करें और फिर कोशिश करें।",
-  "zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE":
+  "codez.error.CODEZ_RUNTIME_MODEL_UNAVAILABLE":
     "मौजूदा मॉडल अब उपलब्ध नहीं है। जारी रखने के लिए मौजूदा मॉडल सूची से कोई उपलब्ध मॉडल चुनें।",
-  "zcode.error.ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "codez.error.CODEZ_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "मौजूदा मॉडल उपलब्ध नहीं है। जाँचें कि मौजूदा खाता प्रोजेक्ट की सदस्य सूची में जोड़ा गया है या नहीं।",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "codez.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code ने {command} को नहीं पहचाना। कमांड का नाम जाँचें या ऐसा एजेंट या स्किल चुनें जो इस कमांड का समर्थन करता हो, फिर कोशिश करें।",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "codez.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code ने {command} को नहीं पहचाना (आर्ग्युमेंट: {args})। कमांड का नाम जाँचें या ऐसा एजेंट या स्किल चुनें जो इस कमांड का समर्थन करता हो, फिर कोशिश करें।",
-  "zcode.error.providerBusiness.1006": "आपके लॉगिन सेशन की अवधि समाप्त हो गई है। दोबारा लॉगिन करें।",
-  "zcode.error.providerBusiness.1005":
+  "codez.error.providerBusiness.1006": "आपके लॉगिन सेशन की अवधि समाप्त हो गई है। दोबारा लॉगिन करें।",
+  "codez.error.providerBusiness.1005":
     "फ़्री प्लान का आज का कोटा खत्म हो गया है। Coding Plan सब्सक्रिप्शन या कोई दूसरा मॉडल चुनें, या कोटा रीसेट होने तक इंतज़ार करें।",
-  "zcode.error.providerBusiness.3006":
+  "codez.error.providerBusiness.3006":
     "मौजूदा मॉडल इस प्लान में शामिल नहीं है। इस प्लान में उपलब्ध कोई मॉडल चुनें और फिर कोशिश करें।",
-  "zcode.error.providerBusiness.3002": "आप बहुत तेज़ी से अनुरोध भेज रहे हैं। थोड़ी देर बाद फिर कोशिश करें।",
-  "zcode.error.providerBusiness.3001": "अनुरोध के पैरामीटर अमान्य हैं। इनपुट जाँचें और फिर कोशिश करें।",
-  "zcode.error.providerBusiness.3008":
+  "codez.error.providerBusiness.3002": "आप बहुत तेज़ी से अनुरोध भेज रहे हैं। थोड़ी देर बाद फिर कोशिश करें।",
+  "codez.error.providerBusiness.3001": "अनुरोध के पैरामीटर अमान्य हैं। इनपुट जाँचें और फिर कोशिश करें।",
+  "codez.error.providerBusiness.3008":
     "सिस्टम व्यस्त है। मॉडल बदलें, Coding Plan सब्सक्रिप्शन चुनें या थोड़ी देर बाद फिर कोशिश करें।",
-  "zcode.error.providerBusiness.3009":
+  "codez.error.providerBusiness.3009":
     "सिस्टम व्यस्त है। मॉडल बदलें, Coding Plan सब्सक्रिप्शन चुनें या थोड़ी देर बाद फिर कोशिश करें।",
-  "zcode.error.providerBusiness.3010":
+  "codez.error.providerBusiness.3010":
     "सिस्टम व्यस्त है। मॉडल बदलें, Coding Plan सब्सक्रिप्शन चुनें या थोड़ी देर बाद फिर कोशिश करें।",
-  "zcode.error.providerBusiness.3102":
+  "codez.error.providerBusiness.3102":
     "कतार में इस टास्क की बारी आने पर आपका डिवाइस ऑफ़लाइन था। कोटा वापस कर दिया गया है। डिवाइस ऑनलाइन रखें और खाली समय में चलने वाला नया टास्क बनाएँ।",
-  "zcode.error.providerBusiness.3106":
+  "codez.error.providerBusiness.3106":
     "यह रन एक रन की अधिकतम समय सीमा से अधिक चला। जारी रखने के लिए खाली समय में चलने वाला नया टास्क बनाएँ।",
-  "zcode.error.offPeakTicketExpired":
+  "codez.error.offPeakTicketExpired":
     "खाली समय में चलने वाला यह टास्क अब जारी नहीं रह सकता। खाली समय में चलने वाला नया टास्क बनाएँ।",
-  "zcode.error.providerBusiness.2007": "अपस्ट्रीम सेवा फ़िलहाल उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करें।",
-  "zcode.error.providerBusiness.429": "आप बहुत तेज़ी से अनुरोध भेज रहे हैं। थोड़ी देर बाद फिर कोशिश करें।",
+  "codez.error.providerBusiness.2007": "अपस्ट्रीम सेवा फ़िलहाल उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करें।",
+  "codez.error.providerBusiness.429": "आप बहुत तेज़ी से अनुरोध भेज रहे हैं। थोड़ी देर बाद फिर कोशिश करें।",
   "debugInfo.taskId": "टास्क ID",
   "debugInfo.traceId": "ट्रेस ID",
   "debugInfo.sessionId": "सेशन ID",
@@ -8077,7 +8077,7 @@ const hiIN: Record<string, string> = {
   "resourceManager.network.empty": "नए नेटवर्क अनुरोधों का इंतज़ार है...",
   "resourceManager.network.noMatches": "कोई मेल खाता अनुरोध नहीं मिला",
   "resourceManager.storage": "स्टोरेज",
-  "resourceManager.appUsage": "ZCode",
+  "resourceManager.appUsage": "Codez",
   "resourceManager.systemUsage": "सिस्टम",
   "resourceManager.category.base": "बुनियादी सेवाएँ",
   "resourceManager.category.task": "टास्क प्रोसेस",
@@ -8314,7 +8314,7 @@ const hiIN: Record<string, string> = {
   "feedback.submit.template.section.errorSummaryLine": "त्रुटि का सारांश: {message}",
   "feedback.submit.template.section.errorDetail": "त्रुटि का विवरण",
   "feedback.submit.template.section.errorTraceId": "TraceID: {traceId}",
-  "feedback.submit.template.section.copyErrorHeading": "ZCode की त्रुटि की जानकारी",
+  "feedback.submit.template.section.copyErrorHeading": "Codez की त्रुटि की जानकारी",
   "feedback.submit.template.section.notProvided": "जानकारी नहीं दी गई",
   "feedback.submit.template.section.remoteLogEmpty": "कोई कनेक्शन लॉग रिकॉर्ड नहीं हुआ",
   "feedback.submit.template.section.taskFeedbackTitle": "टास्क पर फ़ीडबैक: {title}",
@@ -8468,7 +8468,7 @@ const hiIN: Record<string, string> = {
   "automations.statusFilter.completed": "पूरे हुए",
   "automations.statusFilter.failed": "विफल",
   "automations.statusFilter.empty": "इस फ़िल्टर से मेल खाने वाला कोई टास्क नहीं है",
-  "offPeak.keepAwakeBanner": "जब ZCode में चैट चल रही हो, तो कंप्यूटर को स्लीप मोड में जाने से रोकें।",
+  "offPeak.keepAwakeBanner": "जब Codez में चैट चल रही हो, तो कंप्यूटर को स्लीप मोड में जाने से रोकें।",
   "offPeak.sectionTitle": "खाली समय के टास्क",
   "offPeak.createButton": "खाली समय का टास्क बनाएँ",
   "offPeak.templates.sectionTitle": "खाली समय के टास्क का टेम्पलेट",
@@ -8519,7 +8519,7 @@ const hiIN: Record<string, string> = {
   "offPeak.form.titlePlaceholder": "जैसे, हर रात कोड रीफ़ैक्टर करना",
   "offPeak.form.instructionsLabel": "निर्देश",
   "offPeak.form.instructionsPlaceholder":
-    "बताएँ कि ZCode बैकग्राउंड में कौन-सा टास्क करे, अपेक्षित परिणाम क्या है और किन सीमाओं का ध्यान रखना है…",
+    "बताएँ कि Codez बैकग्राउंड में कौन-सा टास्क करे, अपेक्षित परिणाम क्या है और किन सीमाओं का ध्यान रखना है…",
   "offPeak.form.permissionWarning":
     "खाली समय के टास्क बिना निगरानी के चलते हैं। किसी कार्रवाई के लिए पुष्टि चाहिए तो टास्क आपके जवाब तक रुका रहेगा।",
   "offPeak.form.modelLabel": "मॉडल",
@@ -8709,9 +8709,9 @@ const hiIN: Record<string, string> = {
   "automations.runs.prevPage": "पिछला",
   "automations.runs.nextPage": "अगला",
   "chat.cuaReadiness.toolsNotLoaded":
-    "ZCode Computer Use अभी तैयार हो रहा है। इसके सभी टूल अभी लोड नहीं हुए हैं (लोड हुए: {count})। नीचे दी गई अनुमतियाँ दें। हेल्पर तैयार होते ही टूल दिखाई देंगे।",
+    "Codez Computer Use अभी तैयार हो रहा है। इसके सभी टूल अभी लोड नहीं हुए हैं (लोड हुए: {count})। नीचे दी गई अनुमतियाँ दें। हेल्पर तैयार होते ही टूल दिखाई देंगे।",
   "chat.cuaReadiness.toolsPreparing":
-    "ZCode Computer Use अभी तैयार हो रहा है। इसके टूल अभी लोड नहीं हुए हैं। नीचे दी गई अनुमतियाँ दें। हेल्पर तैयार होते ही टूल दिखाई देंगे।",
+    "Codez Computer Use अभी तैयार हो रहा है। इसके टूल अभी लोड नहीं हुए हैं। नीचे दी गई अनुमतियाँ दें। हेल्पर तैयार होते ही टूल दिखाई देंगे।",
   "chat.toolCall.cua.requestAccess": "Computer Use की अनुमतियाँ जाँचें",
   "chat.toolCall.cua.appName": "Computer Use",
   "chat.toolCall.cua.listApps": "चल रहे ऐप्स की सूची दिखाएँ",
@@ -8833,9 +8833,9 @@ const hiIN: Record<string, string> = {
   "cuaPermission.modal.restartButton": "Helper रीस्टार्ट करें",
   "cuaPermission.modal.restarting": "Helper रीस्टार्ट हो रहा है...",
   "cuaPermission.modal.restartFailed": "Helper रीस्टार्ट नहीं हो सका: {error}",
-  "cuaPermission.modal.relaunchAppButton": "ZCode रीस्टार्ट करें",
+  "cuaPermission.modal.relaunchAppButton": "Codez रीस्टार्ट करें",
   "cuaPermission.modal.relaunchAppHint":
-    "Helper रीस्टार्ट करने के बाद भी काम नहीं कर रहा? Helper की प्रोसेस पूरी तरह से रीलोड करने के लिए ZCode रीस्टार्ट करें।",
+    "Helper रीस्टार्ट करने के बाद भी काम नहीं कर रहा? Helper की प्रोसेस पूरी तरह से रीलोड करने के लिए Codez रीस्टार्ट करें।",
   "cuaPermission.status.granted": "अनुमति मिली",
   "cuaPermission.status.missing": "अनुमति नहीं मिली",
   "cuaPermission.status.unknown": "अज्ञात",
@@ -8849,7 +8849,7 @@ const hiIN: Record<string, string> = {
   "cuaPermission.tools.agentUpdateRequired":
     "कनेक्टेड एजेंट का वर्शन इतना पुराना है कि सुरक्षित रूप से जाँचा नहीं जा सकता कि टूल तैयार हैं या नहीं। एजेंट को अपडेट या रीस्टार्ट करें, फिर दोबारा जाँचें।",
   "cuaPermission.tools.untrustedRuntime":
-    "Computer Use के टूल मिले, लेकिन वे सत्यापित ZCode प्लगइन से नहीं आए हैं। प्लगइन का इंस्टॉलेशन जाँचें, फिर दोबारा जाँच करें।",
+    "Computer Use के टूल मिले, लेकिन वे सत्यापित Codez प्लगइन से नहीं आए हैं। प्लगइन का इंस्टॉलेशन जाँचें, फिर दोबारा जाँच करें।",
   "cuaPermission.perm.accessibility": "सुलभता (Accessibility)",
   "cuaPermission.perm.accessibility.purpose":
     "UI एलिमेंट पढ़ना और नियंत्रित करना, साथ ही कीबोर्ड और माउस इनपुट उत्पन्न करना",
@@ -8861,7 +8861,7 @@ const hiIN: Record<string, string> = {
     "Computer Use इस्तेमाल करने से पहले macOS अपग्रेड करें। पुराने वर्शन पर अनुमतियों का सेटअप पूरा नहीं किया जा सकता।",
   "cuaPermission.ready": "अनुमतियाँ तैयार हैं",
   "cuaPermission.ready.sessionValidationHint":
-    "आपका पहला सेशन शुरू होने पर ZCode उसी सेशन के लिए Computer Use के टूल सत्यापित करेगा।",
+    "आपका पहला सेशन शुरू होने पर Codez उसी सेशन के लिए Computer Use के टूल सत्यापित करेगा।",
   "settings.computerUse.title": "Computer Use",
   "settings.computerUse.toggleLabel": "Computer Use चालू करें",
   "settings.computerUse.toggleDescription":
@@ -8912,13 +8912,13 @@ const hiIN: Record<string, string> = {
   "globalNotice.highspeed.textCopied": "शेयर करने का टेक्स्ट कॉपी हो गया",
   "globalNotice.highspeed.textCopyFailed": "शेयर करने का टेक्स्ट कॉपी नहीं हो सका। फिर कोशिश करें।",
   "globalNotice.highspeed.copyImage": "इमेज कॉपी करें",
-  "globalNotice.highspeed.badge": "ZCode और Coding Plan के विशेष लाभ",
+  "globalNotice.highspeed.badge": "Codez और Coding Plan के विशेष लाभ",
   "globalNotice.highspeed.standardTaskSpeed": "जनरेशन की मानक गति",
   "globalNotice.highspeed.relativeTaskDuration": "जनरेशन का सापेक्ष समय",
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "{percent}% कम प्रतीक्षा",
   "globalNotice.highspeed.copySummary":
-    "मैंने ZCode Highspeed कार्ड इस्तेमाल करके {duration} सेकंड बचाए। आप भी आज़माएँ। ZCode डाउनलोड करें: https://zcode.z.ai",
+    "मैंने Codez Highspeed कार्ड इस्तेमाल करके {duration} सेकंड बचाए। आप भी आज़माएँ। Codez डाउनलोड करें: https://zcode.z.ai",
   "globalNotice.highspeed.imageSummary": "{tokens} टोकन · {duration} सेकंड की बचत",
   "globalNotice.highspeed.close": "Highspeed शेयर कार्ड बंद करें",
   "remoteSync.title": "डेटा सिंक",
@@ -8929,7 +8929,7 @@ const hiIN: Record<string, string> = {
   "remoteSync.device.status.online": "कनेक्टेड",
   "remoteSync.empty.title": "कोई डिवाइस कनेक्टेड नहीं है",
   "remoteSync.empty.description":
-    "इस डिवाइस का कॉन्फ़िगरेशन किसी SSH, WSL या Docker डिवाइस की ~/.zcode डायरेक्टरी में भेजने के लिए उस डिवाइस को कनेक्ट करें।",
+    "इस डिवाइस का कॉन्फ़िगरेशन किसी SSH, WSL या Docker डिवाइस की ~/.codez डायरेक्टरी में भेजने के लिए उस डिवाइस को कनेक्ट करें।",
   "remoteSync.empty.connect": "रिमोट डिवाइस कनेक्ट करें",
   "remoteSync.device.neverSynced": "अभी तक सिंक नहीं हुआ",
   "remoteSync.device.lastSynced.today": "आज {time} पर सिंक हुआ",
@@ -8995,7 +8995,7 @@ const hiIN: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "रिमोट आइटम ~/.agents कम्पैटिबिलिटी डायरेक्टरी में है, इसलिए इसे ओवरराइट नहीं किया जा सकता",
   "remoteSync.blocked.externalDirectory":
-    "इसी नाम का रिमोट प्लगइन ~/.zcode/plugins के बाहर है (जैसे किसी डेवलपमेंट चेकआउट में), इसलिए इसे अपडेट नहीं किया जा सकता",
+    "इसी नाम का रिमोट प्लगइन ~/.codez/plugins के बाहर है (जैसे किसी डेवलपमेंट चेकआउट में), इसलिए इसे अपडेट नहीं किया जा सकता",
   "remoteSync.blocked.targetCompatConfig":
     "रिमोट डिवाइस ~/.agents कम्पैटिबिलिटी कॉन्फ़िगरेशन इस्तेमाल करता है। पुश करने से यह निष्क्रिय हो जाएगा",
   "remoteSync.blocked.sourceRemoved": "स्रोत हटा दिया गया है, इसलिए इसे सिंक नहीं किया जा सकता",
@@ -9055,12 +9055,12 @@ const hiIN: Record<string, string> = {
   "voiceInput.action.openSoundSettings": "साउंड सेटिंग्स खोलें",
   "voiceInput.permission.title": "माइक्रोफ़ोन इस्तेमाल करने की अनुमति चाहिए",
   "voiceInput.permission.description.mac":
-    '"फिर से अनुरोध करें" पर क्लिक करें, फिर सिस्टम डायलॉग में "अनुमति दें" चुनें। आप सिस्टम सेटिंग्स › गोपनीयता और सुरक्षा › माइक्रोफ़ोन में ZCode का स्विच भी चालू कर सकते हैं।',
+    '"फिर से अनुरोध करें" पर क्लिक करें, फिर सिस्टम डायलॉग में "अनुमति दें" चुनें। आप सिस्टम सेटिंग्स › गोपनीयता और सुरक्षा › माइक्रोफ़ोन में Codez का स्विच भी चालू कर सकते हैं।',
   "voiceInput.permission.reauthorize": "फिर से अनुरोध करें",
-  "voiceInput.permission.restartTitle": "ZCode रीस्टार्ट करें",
+  "voiceInput.permission.restartTitle": "Codez रीस्टार्ट करें",
   "voiceInput.permission.restartDescription":
-    'माइक्रोफ़ोन की अनुमति रीसेट हो गई है। ZCode रीस्टार्ट करें, माइक्रोफ़ोन पर क्लिक करें, फिर सिस्टम डायलॉग में "अनुमति दें" चुनें।',
-  "voiceInput.permission.relaunch": "ZCode रीस्टार्ट करें",
+    'माइक्रोफ़ोन की अनुमति रीसेट हो गई है। Codez रीस्टार्ट करें, माइक्रोफ़ोन पर क्लिक करें, फिर सिस्टम डायलॉग में "अनुमति दें" चुनें।',
+  "voiceInput.permission.relaunch": "Codez रीस्टार्ट करें",
   "voiceInput.permission.granted":
     "माइक्रोफ़ोन इस्तेमाल करने की अनुमति मिल गई है। वॉइस इनपुट शुरू करने के लिए माइक्रोफ़ोन पर क्लिक करें।",
   "voiceInput.permission.description.windows":

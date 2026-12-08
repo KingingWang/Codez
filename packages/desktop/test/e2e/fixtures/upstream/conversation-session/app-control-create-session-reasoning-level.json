@@ -67,7 +67,7 @@
           "name": "ListProjects",
           "id": "toolu_sct09_projects",
           "input": {
-            "query": "ZCodeProject"
+            "query": "CodezProject"
           }
         }
       }

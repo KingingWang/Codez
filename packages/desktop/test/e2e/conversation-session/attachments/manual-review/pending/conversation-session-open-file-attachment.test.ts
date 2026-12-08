@@ -1,4 +1,4 @@
-// OFA01–OFA05：系统「用 ZCode 打开」文件（docs/desktop/open-file-with-zcode.md）。
+// OFA01–OFA05：系统「用 Codez 打开」文件（docs/desktop/open-file-with-codez.md）。
 // 系统的文件关联最终落到三条入口：Windows/Linux 运行中走 second-instance 的 argv、macOS 走 open-file、
 // 冷启动走 process.argv。这里在 Main 进程直接 emit 前两个事件，保留真实的 Main → preload → 聚焦输入框链路。
 // 冷启动不在这里测：chromedriver 会给不带 -- 的启动参数补上 --（实测 `--/Users/.../x.pdf`），
@@ -6,12 +6,12 @@
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PlatformChannels } from "@zcode/shared";
-import { TID_ATTACHMENT_PREVIEW_PANE } from "@zcode/shared/test-ids";
+import { PlatformChannels } from "@codez/shared";
+import { TID_ATTACHMENT_PREVIEW_PANE } from "@codez/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
-const CASE_ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", "conversation-session-open-file");
+const CASE_ROOT = join(DEFAULT_WORKSPACE, ".codez-e2e", "conversation-session-open-file");
 const PDF = join(CASE_ROOT, "E2E 打开 文件.pdf");
 const PNG = join(CASE_ROOT, "e2e-open-file.png");
 const MD = join(CASE_ROOT, "e2e-open-file.md");
@@ -24,7 +24,7 @@ const SAMPLE_DIR = fileURLToPath(
   ),
 );
 type Renderer = "image" | "text" | "pdf" | "video" | "docx" | "excel" | "pptx";
-// 登记的每种格式各一份真实样例（docs/desktop/open-file-with-zcode.md「登记的类型」）。
+// 登记的每种格式各一份真实样例（docs/desktop/open-file-with-codez.md「登记的类型」）。
 const SAMPLE_FORMATS: ReadonlyArray<readonly [ext: string, renderer: Renderer]> = [
   ["pdf", "pdf"],
   ...(["png", "jpg", "gif", "webp", "svg"] as const).map((ext) => [ext, "image"] as const),
@@ -83,7 +83,7 @@ async function waitForCards(count: number): Promise<Card[]> {
 
 async function emitSecondInstance(paths: string[]): Promise<void> {
   await browser.electron.execute((electron, args) => {
-    electron.app.emit("second-instance", {}, ["ZCode.exe", ...args], "", {});
+    electron.app.emit("second-instance", {}, ["Codez.exe", ...args], "", {});
   }, paths);
 }
 
@@ -138,7 +138,7 @@ function readPreviewReady(paneTestId: string, renderer: string) {
   } else if (renderer === "excel") {
     ready = Boolean(body?.querySelector('[data-office-preview-kind="excel"] canvas'));
   } else if (renderer === "pptx") {
-    ready = Boolean(body?.querySelector("[data-zcode-pptx-render-surface]"));
+    ready = Boolean(body?.querySelector("[data-codez-pptx-render-surface]"));
   }
   return {
     filename: pane.getAttribute("data-attachment-preview-filename") ?? "",
@@ -155,7 +155,7 @@ async function clickComposerCard(): Promise<void> {
 }
 
 async function saveFormatScreenshot(ext: string): Promise<void> {
-  await browser.saveScreenshot(join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `OFA04-${ext}.png`));
+  await browser.saveScreenshot(join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `OFA04-${ext}.png`));
 }
 
 describe("OFA：系统打开文件放进当前会话输入框", () => {
@@ -184,7 +184,7 @@ describe("OFA：系统打开文件放进当前会话输入框", () => {
     expect(await readCards()).toHaveLength(3);
     expect(await countUserRows()).toBe(userRowsBefore);
     await browser.saveScreenshot(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "OFA01-second-instance.png"),
+      join(process.env.CODEZ_E2E_ARTIFACT_DIR!, "OFA01-second-instance.png"),
     );
   });
 
@@ -309,9 +309,9 @@ describe("OFA：系统打开文件放进当前会话输入框", () => {
             original(channel, ...rest);
           };
         }
-        electron.app.emit("second-instance", {}, ["ZCode.exe", ...args], "", {});
+        electron.app.emit("second-instance", {}, ["Codez.exe", ...args], "", {});
       },
-      [PDF, "zcode://payment/callback?status=e2e-ofa05"],
+      [PDF, "codez://payment/callback?status=e2e-ofa05"],
     );
     const cards = await waitForCards(1);
     expect(cards[0]?.kind).toBe("pdf");

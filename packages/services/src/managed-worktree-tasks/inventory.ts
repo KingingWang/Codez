@@ -1,14 +1,14 @@
 // 设备级 worktree 管理（docs/git/worktree.md §3.10、§3.11、§8.3）：列表、占用空间、异步删除与删除记录。
 // 删除记录只在本服务内存中，是后台删除"删除中 / 删除失败"的唯一数据源；renderer 收到变化事件后重新读取。
 import { realpath } from "node:fs/promises";
-import { Emitter } from "@zcode/rpc";
+import { Emitter } from "@codez/rpc";
 import type {
   ManagedWorktreeInfo,
   ManagedWorktreeInventoryEntry,
   ManagedWorktreeRemoval,
   RemoveManagedWorktreeResult,
-} from "@zcode/shared";
-import { isPathInside, isSamePath } from "@zcode/shared/managed-worktree";
+} from "@codez/shared";
+import { isPathInside, isSamePath } from "@codez/shared/managed-worktree";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type { ManagedWorktreeServicePorts } from "#src/managed-worktree-tasks/ports.js";
 import {

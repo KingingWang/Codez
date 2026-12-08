@@ -1,6 +1,6 @@
 import { CodingPlanEntryButton } from "@/settings/CodingPlanEntryButton.js";
 import { useEffect, useRef, useState } from "react";
-import type { CodingPlanBillingDiscountConfig } from "@zcode/shared";
+import type { CodingPlanBillingDiscountConfig } from "@codez/shared";
 import { InfoIcon, RocketIcon, XIcon } from "lucide-react";
 import {
   CodingPlanBillingDiscountBadgePill,
@@ -11,7 +11,7 @@ import { normalizeCodingPlanProviderId } from "@/settings/model-provider-section
 import { Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import type { CreditsPurchaseEligibility } from "@/hooks/useUsageEntitlement.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import type {
   SessionQuotaBannerKind,
   SessionQuotaBannerState,
@@ -90,7 +90,7 @@ export function ConversationQuotaBanner({
   creditsPurchaseEligibility?: CreditsPurchaseEligibility;
   onCreditsRefresh?: () => Promise<void>;
 }) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useCodezIntl();
   const [page, setPage] = useState<{
     tab: "purchase" | "history";
     scope: string | undefined;

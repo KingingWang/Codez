@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { PROTOCOL_V4_LIMITS } from "@zcode/shared/zcode-protocol-v4";
-import { TID_ATTACHMENT_PREVIEW_PANE } from "@zcode/shared/test-ids";
+import { PROTOCOL_V4_LIMITS } from "@codez/shared/codez-protocol-v4";
+import { TID_ATTACHMENT_PREVIEW_PANE } from "@codez/shared/test-ids";
 import {
   createAttachmentByteReadSource,
   createBlobAttachmentReader,
@@ -11,7 +11,7 @@ import {
 } from "@/attachment-preview/attachmentReadSource.js";
 import type { AttachmentPreviewSidePaneProps } from "@/attachment-preview/contract.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { resolveAttachmentPreviewKind } from "@/lib/chatAttachmentMetadata.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import type { AttachmentPreviewSidePaneTab } from "@/lib/workspaceSidePane.js";
@@ -40,7 +40,7 @@ function useAttachmentReadSource(
   tab: AttachmentPreviewSidePaneTab,
   create: (context: ReadSourceContext) => PreviewPaneReadSource,
 ): PreviewPaneReadSource | null {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const unavailableMessage = intl.formatMessage({
     id: "chat.attachments.preview.attachmentUnavailable",
   });

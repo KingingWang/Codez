@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { basename, join } from "node:path";
 import { ZodError } from "zod";
-import { atomicWritePrivateTextFile, backupCorruptFile, withFileLock } from "@zcode/shared/node";
+import { atomicWritePrivateTextFile, backupCorruptFile, withFileLock } from "@codez/shared/node";
 import type { BotStorageIssue } from "#src/bots/bots.js";
 import {
   botsConfigFileSchema,
@@ -10,7 +10,7 @@ import {
   type BotsConfigFile,
   type BotsStateFile,
   type BotContextState,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { getAppConfigDir } from "#src/paths.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import {

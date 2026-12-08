@@ -26,7 +26,7 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import {
   clearAppData,
   clickTestIdByDom,
@@ -54,13 +54,13 @@ const APP_CANARY_CONTENT = "CDD01_APP_DATA_CANARY\n";
 const PROJECT_CANARY_CONTENT = "CDD01_PROJECT_DATA_CANARY\n";
 const paths = getE2EAppDataPaths();
 const customDataBaseDir = join(paths.homeDir, "cdd01-custom-data-root");
-const customAppDataDir = join(customDataBaseDir, ".zcode", "v2");
+const customAppDataDir = join(customDataBaseDir, ".codez", "v2");
 const oldTasksIndex = join(paths.appDataDir, "tasks-index.sqlite");
 const customTasksIndex = join(customAppDataDir, "tasks-index.sqlite");
 const bootstrapSettingsFile = join(paths.appDataDir, "setting.json");
-const cliDatabase = join(paths.homeDir, ".zcode", "cli", "db", "db.sqlite");
-const customCliRoot = join(customDataBaseDir, ".zcode", "cli");
-const projectCanary = join(paths.workspace, ".zcode", "e2e-cdd01-project-canary.txt");
+const cliDatabase = join(paths.homeDir, ".codez", "cli", "db", "db.sqlite");
+const customCliRoot = join(customDataBaseDir, ".codez", "cli");
+const projectCanary = join(paths.workspace, ".codez", "e2e-cdd01-project-canary.txt");
 
 describe("CDD06：迁移前校验目标任务库且不覆盖、不重复复制", () => {
   afterEach(async function () {
@@ -349,7 +349,7 @@ describe("CDD01：修改数据存储路径后原任务仍可继续", () => {
     await mkdir(customDataBaseDir, { recursive: true });
     expect(await readdir(customDataBaseDir)).toEqual([]);
     await writeFile(join(paths.appDataDir, APP_CANARY_NAME), APP_CANARY_CONTENT, "utf8");
-    const providerLock = join("runtime", "provider", "fixture", "zcode-builtin.json.lock");
+    const providerLock = join("runtime", "provider", "fixture", "codez-builtin.json.lock");
     await mkdir(join(paths.appDataDir, providerLock), { recursive: true });
     await writeFile(join(paths.appDataDir, providerLock, "owner-fixture.json"), "fixture");
     await mkdir(dirname(projectCanary), { recursive: true });
@@ -419,7 +419,7 @@ async function verifyProjectMemoryAfterDataDirectoryChange(): Promise<void> {
   const homeFile = "cdd01-home-memory.md";
   const appFile = "cdd01-app-memory.md";
   for (const [cliRoot, file] of [
-    [join(paths.homeDir, ".zcode", "cli"), homeFile],
+    [join(paths.homeDir, ".codez", "cli"), homeFile],
     [customCliRoot, appFile],
   ] as const) {
     const directory = join(cliRoot, memoryDirectory);
@@ -602,7 +602,7 @@ async function waitForDataBaseDirResult(): Promise<string | null> {
 async function createMigrationTarget(prefix: string) {
   // 按 E2E 冷重启约定放在隔离 HOME 内，交给 runner 在进程退出后清理。
   const targetRoot = await mkdtemp(join(paths.homeDir, prefix));
-  const targetAppDataDir = join(targetRoot, ".zcode", "v2");
+  const targetAppDataDir = join(targetRoot, ".codez", "v2");
   await mkdir(targetAppDataDir, { recursive: true });
   return {
     targetRoot,

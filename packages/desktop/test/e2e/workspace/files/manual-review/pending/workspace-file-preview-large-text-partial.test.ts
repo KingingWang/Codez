@@ -8,7 +8,7 @@ import {
   TID_WORKSPACE_FILE_TREE_PANEL,
   TID_WORKSPACE_FILE_TREE_ROW,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,
@@ -22,9 +22,9 @@ import { openProjectFileTree } from "#e2e/helpers/project-sidebar";
  * 内容最后面有警告横条，横条「打开」与顶栏「打开」执行同一个动作。
  * spec：docs/ui/preview-pane.md「通用渲染规则」。
  *
- * 对照截图（可选）：设置 ZCODE_E2E_PREVIEW_SHOT_DIR 后，800 KB 用例按 2 倍清晰度、深浅主题各截顶部和
+ * 对照截图（可选）：设置 CODEZ_E2E_PREVIEW_SHOT_DIR 后，800 KB 用例按 2 倍清晰度、深浅主题各截顶部和
  * 滚到底部两张，文件名为 <前缀>-top-<主题>.png / <前缀>-bottom-<主题>.png，前缀取
- * ZCODE_E2E_PREVIEW_SHOT_PREFIX（默认 after）。
+ * CODEZ_E2E_PREVIEW_SHOT_PREFIX（默认 after）。
  */
 const PREVIEW_LIMIT_BYTES = 512 * 1024;
 const LAST_LINE_MARKER = "E2E_PREVIEW_LAST_LINE";
@@ -40,8 +40,8 @@ const SCREENSHOT_WIDTH = 1440;
 const SCREENSHOT_HEIGHT = 900;
 // 窄面板时顶栏行的宽度：放得下「打开」和文件名，放不下完整提示。
 const NARROW_HEADER_WIDTH = 420;
-const SHOT_DIR = process.env.ZCODE_E2E_PREVIEW_SHOT_DIR?.trim() || null;
-const SHOT_PREFIX = process.env.ZCODE_E2E_PREVIEW_SHOT_PREFIX?.trim() || "after";
+const SHOT_DIR = process.env.CODEZ_E2E_PREVIEW_SHOT_DIR?.trim() || null;
+const SHOT_PREFIX = process.env.CODEZ_E2E_PREVIEW_SHOT_PREFIX?.trim() || "after";
 
 interface CodeLinesSnapshot {
   ready: boolean;
@@ -547,7 +547,7 @@ async function setViewportOverride(
     const window = electron.BrowserWindow.getAllWindows().find(
       (candidate) => candidate.isVisible() && candidate.webContents.getURL().startsWith("file://"),
     );
-    if (!window) throw new Error("没有找到可见的 ZCode 窗口");
+    if (!window) throw new Error("没有找到可见的 Codez 窗口");
     const debuggerApi = window.webContents.debugger;
     if (!debuggerApi.isAttached()) debuggerApi.attach("1.3");
     if (nextSize) {
@@ -661,14 +661,14 @@ async function assertBannerOpenMatchesHeaderOpen(expectedPath: string) {
     async (path) =>
       (
         window as unknown as Window & {
-          zcode: {
+          codez: {
             getFileApplications(target: {
               path: string;
               pathKind: "file";
             }): Promise<Array<{ id: string; isDefault?: boolean }>>;
           };
         }
-      ).zcode.getFileApplications({ path, pathKind: "file" }),
+      ).codez.getFileApplications({ path, pathKind: "file" }),
     expectedPath,
   );
   if (applications.some((application) => application.isDefault)) {

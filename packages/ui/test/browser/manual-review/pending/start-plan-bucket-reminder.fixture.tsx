@@ -4,9 +4,9 @@ import type {
   IProviderSettingsService,
   IUsageStatsService,
   ProviderSettingsView,
-} from "@zcode/services";
-import { BUILTIN_MODEL_PROVIDER_IDS, type UsageEntitlementSnapshot } from "@zcode/shared";
-import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
+} from "@codez/services";
+import { BUILTIN_MODEL_PROVIDER_IDS, type UsageEntitlementSnapshot } from "@codez/shared";
+import { CodezIntlProvider } from "@/i18n/IntlProvider.js";
 import { useUsageEntitlementWithService } from "@/hooks/useUsageEntitlement.js";
 import { connectProviderSettingsSnapshot } from "@/lib/providerSettingsSnapshot.js";
 import { buildStartPlanEntitlementOptions } from "@/lib/startPlanEntitlementOptions.js";
@@ -158,7 +158,7 @@ function Fixture() {
     setRevision((v) => v + 1);
   }
   return (
-    <ZCodeIntlProvider initialLocale={query.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
+    <CodezIntlProvider initialLocale={query.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
       <main className="min-h-screen bg-background p-4 text-ui-base text-foreground">
         {(["event", "daily", "other"] as const).map((key) => (
           <label key={key}>
@@ -191,7 +191,7 @@ function Fixture() {
         <output data-testid="session">{session}</output>
         {mounted ? <Pane service={service} session={session} /> : null}
       </main>
-    </ZCodeIntlProvider>
+    </CodezIntlProvider>
   );
 }
 function ConcurrentQuotaFixture({ provider }: { provider: string }) {
@@ -219,7 +219,7 @@ function ConcurrentQuotaFixture({ provider }: { provider: string }) {
   });
   const showModelError = !modelErrorDismissed && !banner.takesOverError;
   return (
-    <ZCodeIntlProvider initialLocale={query.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
+    <CodezIntlProvider initialLocale={query.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
       <main className="min-h-screen bg-background p-4 text-ui-base text-foreground">
         <output data-testid="kind">{banner.state.kind ?? "none"}</output>
         {showModelError && (
@@ -233,7 +233,7 @@ function ConcurrentQuotaFixture({ provider }: { provider: string }) {
           onDismiss={banner.dismiss}
         />
       </main>
-    </ZCodeIntlProvider>
+    </CodezIntlProvider>
   );
 }
 createRoot(document.getElementById("root")!).render(

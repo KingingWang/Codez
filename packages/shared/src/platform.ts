@@ -1,7 +1,7 @@
 import type {
   PreinstalledToolsState,
   PreinstalledToolsCommand,
-} from "@zcode/shared/preinstalled-tools";
+} from "@codez/shared/preinstalled-tools";
 /* eslint-disable max-lines -- 跨端 platform contract 集中声明 renderer 能力；OAuth 与 browser lifecycle 必须保持 desktop/web 类型合同，本 MR 不拆分平台边界。 */
 import type {
   DockerConnectOptions,
@@ -106,7 +106,7 @@ export type BrowserTabResidencyState =
   | "restoring";
 
 /** 仅用于创建尚未提交首个 navigation entry 的 residency restore guest。 */
-export const BROWSER_VIEW_RESTORE_BOOTSTRAP_URL = "zcode-browser-restore://pending";
+export const BROWSER_VIEW_RESTORE_BOOTSTRAP_URL = "codez-browser-restore://pending";
 
 /** Renderer 上报 tab shell 的展示事实；windowId 必须由 main 绑定可信 IPC sender。 */
 export interface BrowserViewResidencyReportPayload {
@@ -153,8 +153,8 @@ export interface BrowserViewPromoteDraftTabsRequest {
   sessionId: string;
 }
 
-export const LOCAL_MEDIA_PREVIEW_SCHEME = "zcode-media";
-export const BROWSER_LOCAL_PREVIEW_SCHEME = "zcode-html";
+export const LOCAL_MEDIA_PREVIEW_SCHEME = "codez-media";
+export const BROWSER_LOCAL_PREVIEW_SCHEME = "codez-html";
 
 /** 仅还原展示地址，不验签；外部打开、设计写回等特权动作改用 main 验签的 resolveBrowserPreviewSource。 */
 export function browserPreviewSourceUrl(input: string): string {
@@ -393,7 +393,7 @@ export type MicrophoneAccessResult = "granted" | "denied" | "unsupported";
  * macOS「重新授权」结果（docs/chat/composer-voice-input.md「权限引导浮层」）。
  * - granted：已获得权限
  * - denied：重置后系统弹框中用户仍选择拒绝
- * - restart-required：重置后当前进程仍读到 denied，重启 ZCode 后才会弹框
+ * - restart-required：重置后当前进程仍读到 denied，重启 Codez 后才会弹框
  * - failed：不能重置（非 macOS、MDM 限制、tccutil 失败），改由系统设置页开启
  */
 export type MicrophoneAccessResetResult = "granted" | "denied" | "restart-required" | "failed";
@@ -482,7 +482,7 @@ export interface SSHConfigAliasOption {
   source?: string;
 }
 
-export interface ZCodeStdioTapDevState {
+export interface CodezStdioTapDevState {
   enabled: boolean;
   visible: boolean;
   logDir: string;
@@ -524,7 +524,7 @@ export interface ChromeBrowserDataImportOptions {
 export interface ChromeExtensionBridgeStatus {
   /** 本机桥接端口是否在监听；候选端口全部被占用时为 false。 */
   listening: boolean;
-  /** 用户在浏览器扩展页加载未打包扩展时选择的目录（ZCode 数据目录下的稳定副本）。 */
+  /** 用户在浏览器扩展页加载未打包扩展时选择的目录（Codez 数据目录下的稳定副本）。 */
   extensionDirectory: string;
   /** 已完成握手的 Chrome 实例（一个 Chrome 用户资料对应一个）。 */
   browsers: Array<{ name: string; browserVersion?: string; extensionVersion: string }>;
@@ -809,11 +809,11 @@ export const DesktopCommandIds = {
   PullMobileLogs: "pullMobileLogs",
   ToggleDevTools: "toggleDevTools",
   OpenResourceManager: "openResourceManager",
-  ToggleZCodeStdioTapDevProxy: "toggleZCodeStdioTapDevProxy",
-  SetZCodeEndpointProduction: "setZCodeEndpointProduction",
-  SetZCodeEndpointTest: "setZCodeEndpointTest",
-  SetZCodeEndpointCustom: "setZCodeEndpointCustom",
-  ResetZCodeEndpoint: "resetZCodeEndpoint",
+  ToggleCodezStdioTapDevProxy: "toggleCodezStdioTapDevProxy",
+  SetCodezEndpointProduction: "setCodezEndpointProduction",
+  SetCodezEndpointTest: "setCodezEndpointTest",
+  SetCodezEndpointCustom: "setCodezEndpointCustom",
+  ResetCodezEndpoint: "resetCodezEndpoint",
   ClearAllData: "clearAllData",
   ClearCodingPlanWebviewStorage: "clearCodingPlanWebviewStorage",
   GetCuaOsSupport: "getCuaOsSupport",
@@ -835,7 +835,7 @@ export type CuaOsSupport =
   | { kind: "not-applicable" };
 
 /**
- * 平台操作接口 —— 替代直接访问 window.zcode
+ * 平台操作接口 —— 替代直接访问 window.codez
  *
  * 定义需要宿主环境（Electron main / Web server）参与的操作。
  * Desktop 和 Web 各自提供不同的实现，UI 层通过此接口统一消费。
@@ -890,7 +890,7 @@ export interface IPlatformService {
    */
   microphone?: {
     ensureAccess(): Promise<MicrophoneAccessResult>;
-    /** macOS：重置 ZCode 自己的麦克风授权记录并重新请求；其他系统返回 failed */
+    /** macOS：重置 Codez 自己的麦克风授权记录并重新请求；其他系统返回 failed */
     resetAccess(): Promise<MicrophoneAccessResetResult>;
     openSettings(target: MicrophoneSettingsTarget): Promise<boolean>;
   };
@@ -913,7 +913,7 @@ export interface IPlatformService {
   createLocalMediaPreviewUrl?(path: string): string;
 
   /**
-   * 在宿主 ~/.zcode 临时目录创建文本附件文件。
+   * 在宿主 ~/.codez 临时目录创建文本附件文件。
    * 手机远控必须通过 shared-host/platform proxy 写到桌面宿主，避免大文本进入 prompt payload。
    */
   createTempTextAttachment?(
@@ -1051,7 +1051,7 @@ export interface IPlatformService {
   /** 使用系统默认应用打开本地文件；普通 Web 平台返回 unsupported。 */
   openExternalFile?(path: string): Promise<{ success: boolean; error?: string }>;
 
-  /** 打开 ZCode Computer Use 的完整权限引导。Desktop only。 */
+  /** 打开 Codez Computer Use 的完整权限引导。Desktop only。 */
   openCuaPermissionOnboarding?(
     options?: OpenCuaPermissionOnboardingOptions,
   ): Promise<CuaAccessibilitySettingsResult>;
@@ -1081,7 +1081,7 @@ export interface IPlatformService {
    */
   onPaymentCallback(callback: (url: string) => void): () => void;
 
-  /** 注册 `zcode://share/import?code=...` 导入意图。 */
+  /** 注册 `codez://share/import?code=...` 导入意图。 */
   onShareImport?(callback: (payload: { shareCode: string }) => void): () => void;
 
   /** 通知 main process renderer 已就绪，触发缓存的冷启动 deep link 转发 */
@@ -1263,7 +1263,7 @@ export interface IPlatformService {
   onOpenWorkspacePath?(handler: (path: string) => void): () => void;
 
   /**
-   * 注册系统「用 ZCode 打开」文件的回调（仅桌面端），返回 disposer。
+   * 注册系统「用 Codez 打开」文件的回调（仅桌面端），返回 disposer。
    * 没有订阅者时 preload 先缓存，第一个订阅者注册时回放，冷启动不丢文件。
    */
   onOpenAttachmentPaths?(handler: (paths: string[]) => void): () => void;
@@ -1299,7 +1299,7 @@ export interface IPlatformService {
   /** 显式 App 导航能力：只在桌面导航 owner 挂载时注册，返回真实导航提交结果。 */
   onAppControlNavigation?(handler: AppNavigationHandler): () => void;
 
-  /** 导出日志：打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
+  /** 导出日志：打包 ~/.codez/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
   exportLogs(): Promise<{ success: boolean; path?: string; error?: string }>;
 
   /** 截取当前窗口，用于错误反馈携带现场画面；Web fallback 可返回 null */
@@ -1417,7 +1417,7 @@ export interface IPlatformService {
   }>;
 
   /** 开发环境 stdio tap proxy 开关状态；非桌面平台可不实现 */
-  getZCodeStdioTapDevState?(): Promise<ZCodeStdioTapDevState>;
+  getCodezStdioTapDevState?(): Promise<CodezStdioTapDevState>;
 
   /** 是否为本地开发运行形态；桌面端用 !app.isPackaged 注入，Web 端可省略。 */
   isLocalDevelopmentRuntime?: boolean;

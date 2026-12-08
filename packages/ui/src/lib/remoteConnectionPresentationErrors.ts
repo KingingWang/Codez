@@ -1,5 +1,5 @@
 import {
-  isPublicZCodeErrorCode,
+  isPublicCodezErrorCode,
   REMOTE_BIND_CANCELED_ERROR_CODE,
   REMOTE_RECOVERY_BUDGET_EXHAUSTED_ERROR_CODE,
   REMOTE_WORKSPACE_BIND_SESSION_MISSING_ERROR_CODE,
@@ -20,10 +20,10 @@ import {
   WORKSPACE_MIGRATION_PLAN_DIVERGED_ERROR_CODE,
   WORKSPACE_SESSION_GENERATION_CHANGED_ERROR_CODE,
   WORKSPACE_TASK_IDENTITY_CONFLICT_ERROR_CODE,
-  type PublicZCodeErrorCode,
-} from "@zcode/shared";
+  type PublicCodezErrorCode,
+} from "@codez/shared";
 
-import type { RemoteTarget } from "@zcode/shared";
+import type { RemoteTarget } from "@codez/shared";
 import type { RemoteConnectionAction } from "@/lib/remoteConnectionPresentationTypes.js";
 import { getErrorMessage } from "@/lib/errorMessage.js";
 
@@ -37,7 +37,7 @@ export interface RemoteConnectionErrorPresentation {
   allowRemoteDownload: boolean;
 }
 
-const messageIdByCode: Record<PublicZCodeErrorCode, string> = {
+const messageIdByCode: Record<PublicCodezErrorCode, string> = {
   "remote-authentication-failed": "remote.error.authentication",
   "remote-authentication-unsupported": "remote.error.authenticationUnsupported",
   "remote-host-unreachable": "remote.error.hostUnreachable",
@@ -92,15 +92,15 @@ export function classifyRemoteConnectionError(input: {
   recoveryLimit?: number;
 }): RemoteConnectionErrorPresentation {
   const code = input.errorCode ?? "";
-  let titleId = isPublicZCodeErrorCode(code) ? messageIdByCode[code] : "remote.error.unknown";
-  let category = isPublicZCodeErrorCode(code) ? code : "unrecognized";
+  let titleId = isPublicCodezErrorCode(code) ? messageIdByCode[code] : "remote.error.unknown";
+  let category = isPublicCodezErrorCode(code) ? code : "unrecognized";
   let primaryAction: RemoteConnectionAction = "retry";
   switch (code) {
     case "remote-authentication-failed":
       category = "authentication";
       primaryAction = "edit-auth";
       break;
-    case "ZCODE_REMOTE_WORKSPACE_DISCONNECTED":
+    case "CODEZ_REMOTE_WORKSPACE_DISCONNECTED":
       category = "disconnected";
       titleId = "remote.conversation.sendUnavailable";
       primaryAction = "connect";
@@ -225,7 +225,7 @@ export function formatRemoteWorkspaceActionError(
       : undefined;
   // remote-connection-unknown 是兜底码：翻成「连接失败」会丢掉 message 里唯一有用的原因
   // （如 spawn wsl.exe ENOENT），这些出口又没有「详情」可看，所以保留原文。
-  if (!code || !isPublicZCodeErrorCode(code) || code === "remote-connection-unknown") {
+  if (!code || !isPublicCodezErrorCode(code) || code === "remote-connection-unknown") {
     return fallback;
   }
   // 不拼 retryableHint：这些码的文案本身已经说明怎么处理（如「请重新连接后再试」），再拼一句会重复。

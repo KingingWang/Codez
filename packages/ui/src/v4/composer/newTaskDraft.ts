@@ -1,7 +1,7 @@
-import type { ComposerInitialConfig } from "@/store/zcodeSessionStoreTypes.js";
-import type { ModelSelection } from "@zcode/shared/model-selection";
-import type { ModelSelectionView } from "@zcode/services";
-import { completeNewModelSelection } from "@zcode/provider";
+import type { ComposerInitialConfig } from "@/store/codezSessionStoreTypes.js";
+import type { ModelSelection } from "@codez/shared/model-selection";
+import type { ModelSelectionView } from "@codez/services";
+import { completeNewModelSelection } from "@codez/provider";
 import {
   isSelectionInView,
   readComposerRecent,

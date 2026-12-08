@@ -1,4 +1,4 @@
-import type { Locale, RemoteTarget, UserInfo } from "@zcode/shared";
+import type { Locale, RemoteTarget, UserInfo } from "@codez/shared";
 import type { LucideIcon } from "lucide-react";
 import type {
   AppProps,
@@ -9,8 +9,8 @@ import type { Theme } from "@/useTheme.js";
 export {
   LEGACY_SINGLE_ROOT_PROJECT_PREFIX,
   isArchivedTaskDeletionBatchUnsupported,
-} from "@zcode/services";
-export type { WebRemoteControlMobileTaskView, WebRemoteControlStatus } from "@zcode/shared";
+} from "@codez/services";
+export type { WebRemoteControlMobileTaskView, WebRemoteControlStatus } from "@codez/shared";
 export interface ProjectDevice {
   id: string;
   label: string;
@@ -34,11 +34,11 @@ export {
   buildRemoteWorkspaceIdentity,
   buildServerRemoteWorkspaceIdentity,
   remoteHostIdFromWorkspaceIdentity,
-} from "@zcode/shared";
+} from "@codez/shared";
 export type {
   WindowHostTaskAddress,
   WindowHostControllerTaskActivity,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@codez/shared/codez-protocol-v4";
 export type {
   TaskGroup,
   TaskGroupColor,
@@ -53,7 +53,7 @@ export type {
   SaveProjectInput,
   IProjectService,
   IWindowControllerService,
-  IZCodeTaskService,
+  ICodezTaskService,
   WindowHostControllerMutation,
   WindowHostControllerFrame,
   WindowHostTaskUnreadSignal,
@@ -61,7 +61,7 @@ export type {
   RemoteProjectDirectory,
   RemoteProjectEntry,
   RemoteProjectHost,
-} from "@zcode/services";
+} from "@codez/services";
 export interface ProjectAvailability {
   entryId?: string;
   /** 仅首次升级入口用于替换旧排序键，不改变项目身份。 */
@@ -73,13 +73,13 @@ export type { Locale, Theme };
 export type ProjectSidebarView = "projects" | "grouped" | "timeline" | "unread";
 /** 一次性展示意图，不是导航命令或任务事实。 */
 export interface TaskRevealRequest {
-  target: import("@zcode/services").ProjectTaskRef;
+  target: import("@codez/services").ProjectTaskRef;
   view: ProjectSidebarView;
   expectedGroupId?: string | null;
 }
 /** 定位只需要路由身份和显示归属，不订阅会话活动或标题。 */
-export type TaskRevealTarget = import("@zcode/services").ProjectTaskRef &
-  Pick<import("@zcode/services").ProjectTask, "hostId" | "projectId" | "pinned">;
+export type TaskRevealTarget = import("@codez/services").ProjectTaskRef &
+  Pick<import("@codez/services").ProjectTask, "hostId" | "projectId" | "pinned">;
 export interface SidebarFileTreeTarget {
   workspacePath: string;
   workspaceName: string;
@@ -92,7 +92,7 @@ export interface SidebarFileTreeOpenRequest {
   id: number;
   target: SidebarFileTreeTarget;
 }
-export type { AppNavigationTarget, AppNavigationHandler } from "@zcode/shared";
+export type { AppNavigationTarget, AppNavigationHandler } from "@codez/shared";
 
 export type ProjectTaskNavigationResult =
   | { status: "opened" }

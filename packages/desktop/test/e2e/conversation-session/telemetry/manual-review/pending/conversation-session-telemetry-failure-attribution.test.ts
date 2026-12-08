@@ -1,7 +1,7 @@
 // 失败轮归因 pending：provider 首 token 前返回带业务 code 的 HTTP 400 时，最终 /event/report 的
 // message_completion 带 error_reason / error_status_code / error_provider_code（docs/monitoring/
 // conversation-telemetry-v4.md「失败轮归因」）。默认用捕获 helper（net.fetch 记为 204，不出网）；
-// ZCODE_E2E_TELEMETRY_REAL_SEND=1 时改为放行真实发送并记录响应，供 Hologres 查回验收。
+// CODEZ_E2E_TELEMETRY_REAL_SEND=1 时改为放行真实发送并记录响应，供 Hologres 查回验收。
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { clearAppData } from "#e2e/helpers/desktop-app";
@@ -20,7 +20,7 @@ import {
 } from "#e2e/helpers/conversation-telemetry-parity-capture";
 
 const FAIL_MARKER = "E2E_TELEMETRY_FAILURE_ATTRIBUTION";
-const REAL_SEND = process.env.ZCODE_E2E_TELEMETRY_REAL_SEND?.trim() === "1";
+const REAL_SEND = process.env.CODEZ_E2E_TELEMETRY_REAL_SEND?.trim() === "1";
 const EVENT_REPORT_PATH = "/api/v1/event/report";
 // 由 fixture 的 HTTP 400 + body.error.code 独立推导：业务码未映射，按 400 归为 invalid_model_request，
 // reason=invalid_request；ErrorPayload 的 code 优先取 providerCode，所以 error_type 是业务码本身。
@@ -126,15 +126,15 @@ async function installRealSendRecorder(): Promise<ReportSource> {
   await browser.electron.execute((electron, reportPath) => {
     type Recorded = { url: string; body: string; status: number };
     type PassThroughFetch = ((input: unknown, init?: { body?: unknown }) => Promise<unknown>) & {
-      __zcodeRealSendRecorder?: true;
+      __codezRealSendRecorder?: true;
     };
     const host = globalThis as typeof globalThis & {
-      __zcodeTelemetryRealSendE2E?: { calls: Recorded[] };
+      __codezTelemetryRealSendE2E?: { calls: Recorded[] };
     };
-    const recorder = (host.__zcodeTelemetryRealSendE2E ??= { calls: [] });
+    const recorder = (host.__codezTelemetryRealSendE2E ??= { calls: [] });
     recorder.calls.length = 0;
     const net = electron.net as unknown as { fetch: PassThroughFetch };
-    if (net.fetch.__zcodeRealSendRecorder) return;
+    if (net.fetch.__codezRealSendRecorder) return;
     const original = net.fetch.bind(electron.net);
     const passThrough: PassThroughFetch = async (input, init) => {
       const response = (await original(input, init)) as { status: number };
@@ -143,7 +143,7 @@ async function installRealSendRecorder(): Promise<ReportSource> {
         recorder.calls.push({ url, body: init.body, status: response.status });
       return response;
     };
-    passThrough.__zcodeRealSendRecorder = true;
+    passThrough.__codezRealSendRecorder = true;
     net.fetch = passThrough;
   }, EVENT_REPORT_PATH);
   const calls = () =>
@@ -151,11 +151,11 @@ async function installRealSendRecorder(): Promise<ReportSource> {
       () =>
         (
           globalThis as typeof globalThis & {
-            __zcodeTelemetryRealSendE2E?: {
+            __codezTelemetryRealSendE2E?: {
               calls: Array<{ url: string; body: string; status: number }>;
             };
           }
-        ).__zcodeTelemetryRealSendE2E?.calls ?? [],
+        ).__codezTelemetryRealSendE2E?.calls ?? [],
     );
   return {
     async read() {
@@ -178,7 +178,7 @@ async function installRealSendRecorder(): Promise<ReportSource> {
 
 /** 设备身份取实际 Electron 实例目录下的 telemetry-state.json，不用查询进程的 HOME。 */
 async function readActualDeviceMid(): Promise<string> {
-  const statePath = join(resolveE2EHomeDir(), ".zcode", "v2", "telemetry-state.json");
+  const statePath = join(resolveE2EHomeDir(), ".codez", "v2", "telemetry-state.json");
   const state = JSON.parse(await readFile(statePath, "utf8")) as { deviceMid?: unknown };
   if (typeof state.deviceMid !== "string" || !state.deviceMid.trim()) {
     throw new Error("实际应用状态文件缺少有效 deviceMid");
@@ -188,7 +188,7 @@ async function readActualDeviceMid(): Promise<string> {
 
 /** 只写最小 run 元数据（设备、事件关联、时间、字段值），供本机或集中端 Hologres 查回。 */
 async function writeRunEvidence(evidence: Record<string, unknown>): Promise<void> {
-  const dir = process.env.ZCODE_E2E_ARTIFACT_DIR?.trim();
+  const dir = process.env.CODEZ_E2E_ARTIFACT_DIR?.trim();
   if (!dir) return;
   await writeFile(
     join(dir, "telemetry-failure-attribution-run.json"),

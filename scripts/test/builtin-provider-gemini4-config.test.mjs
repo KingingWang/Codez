@@ -7,8 +7,8 @@ import test from "node:test";
 import { tsImport } from "tsx/esm/api";
 
 const root = resolve(import.meta.dirname, "../..");
-const { decodeZCodeBuiltinRelease } = await tsImport(
-  pathToFileURL(resolve(root, "packages/provider-node/src/zcode-builtin-release.ts")).href,
+const { decodeCodezBuiltinRelease } = await tsImport(
+  pathToFileURL(resolve(root, "packages/provider-node/src/codez-builtin-release.ts")).href,
   import.meta.url,
 );
 const { compileModelOptionMaps } = await tsImport(
@@ -59,9 +59,9 @@ const finalBody = (config, reasoningLevel) =>
     ),
   );
 
-for (const filename of ["zcode-builtin.json", "zcode-builtin.test.json"]) {
+for (const filename of ["codez-builtin.json", "codez-builtin.test.json"]) {
   const data = await readRelease(filename);
-  const rules = decodeZCodeBuiltinRelease(data).config.modelConfigRules;
+  const rules = decodeCodezBuiltinRelease(data).config.modelConfigRules;
   const templates = data.config.providerConfigRules.templateRules;
   const templateIds = templates.map((t) => t.templateId);
 

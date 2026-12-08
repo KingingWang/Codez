@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { XIcon } from "lucide-react";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { Button } from "@/components/ui/button.js";
 import { SidePaneLauncherRow } from "@/plugin-ui/index.js";
 import {
@@ -13,7 +13,7 @@ import { NewTabSearch } from "@/new-tab-launcher/NewTabSearch.js";
 import { RecentVisitPreview } from "@/new-tab-launcher/RecentVisitPreview.js";
 
 export function NewTabLauncher(props: NewTabLauncherProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const message = (name: string) => intl.formatMessage({ id: `newTab.${name}` });
   const [expanded, setExpanded] = useState(false);
   const scopeKey = props.supportsBrowser

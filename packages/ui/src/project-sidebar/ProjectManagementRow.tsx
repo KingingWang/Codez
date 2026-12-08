@@ -12,7 +12,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.js";
 import { cn } from "@/components/lib/utils.js";
 import { REMOTE_KIND_PRESENTATION } from "@/remote-connection/RemoteConnectionTags.js";
-import { useRelativeTime, useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useRelativeTime, useCodezIntl } from "@/i18n/IntlProvider.js";
 import {
   formatCountMessage,
   type ProjectManagementRow,
@@ -26,7 +26,7 @@ const TAG =
   "inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-ui-xs";
 
 export function DeviceTag({ host, label }: { host?: RemoteProjectHost; label?: string }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   if (!host)
     return (
       <span className="truncate text-ui-sm text-foreground-subtle">
@@ -56,7 +56,7 @@ export function DeviceTag({ host, label }: { host?: RemoteProjectHost; label?: s
 }
 
 function ReasonTag({ row }: { row: ProjectManagementRow }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   if (!row.reason) return null;
   const text = intl.formatMessage(
     { id: `projectManagement.reason.${row.reason}` },
@@ -82,7 +82,7 @@ function ReasonTag({ row }: { row: ProjectManagementRow }) {
 
 /** 多 root 项目在主目录后跟「+N」；提示列出其余目录。点按也能打开，触屏没有悬停。 */
 function MoreRootsTag({ roots }: { roots: VirtualProject["roots"] }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const [open, setOpen] = useState(false);
   if (!roots.length) return null;
   return (
@@ -133,7 +133,7 @@ export function ProjectManagementListRow({
   onEdit?(): void;
   onRemove(): void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const relative = useRelativeTime();
   const msg = (id: string, values?: Record<string, string | number>) =>
     intl.formatMessage({ id: `projectManagement.${id}` }, values);

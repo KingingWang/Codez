@@ -1,5 +1,5 @@
 Unicode true
-Name "ZCode standalone uninstall smoke"
+Name "Codez standalone uninstall smoke"
 OutFile "${OUTPUT_FILE}"
 RequestExecutionLevel user
 SilentInstall silent
@@ -13,7 +13,7 @@ SilentUnInstall silent
 !include "${NSIS_UPDATED_FLAG_INCLUDE}"
 
 !define APP_EXECUTABLE_FILENAME "fixture.exe"
-!include "${ZCODE_INSTALLER_NSH}"
+!include "${CODEZ_INSTALLER_NSH}"
 ; 与 electron-builder 保持相同的常量定义顺序。
 !define UNINSTALL_FILENAME "uninstaller.exe"
 

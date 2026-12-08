@@ -1,8 +1,8 @@
 // 经设备的 source-settings attachment 调用 Window Host 暴露的频道（设置页远端设备 Scope 使用的同一种连接，
 // docs/git/worktree.md §6.1）。Direct URL 设备不在设置页的设备选择中（设备来自远程设备管理快照），
 // 用例经平台入口申请 attachment，再复用它的端口按 RPC 编码直接调用。
-import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@zcode/rpc";
-import { InternalChannels } from "@zcode/shared";
+import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@codez/rpc";
+import { InternalChannels } from "@codez/shared";
 
 interface SourceSettingsRpcProbe {
   sourceServerId: string;
@@ -54,9 +54,9 @@ export async function attachSourceSettingsRpcProbe(sourceServerId: string): Prom
       window.__sourceSettingsRpcProbe = probe;
       const platform = (
         window as unknown as {
-          zcode?: { requestSourceSettingsAttachment?(sourceServerId: string): Promise<unknown> };
+          codez?: { requestSourceSettingsAttachment?(sourceServerId: string): Promise<unknown> };
         }
-      ).zcode;
+      ).codez;
       if (!platform?.requestSourceSettingsAttachment)
         throw new Error("requestSourceSettingsAttachment unavailable");
       void platform.requestSourceSettingsAttachment(id);

@@ -25,7 +25,7 @@ import { getGitCommandEnv, getGitNullDevicePath } from "../../packages/services/
 // 这里用真实 git 与临时仓库确认产品只读 Git 入口不会启动它们，同时保留用户显式写操作的 filter 语义。
 
 const execFileAsync = promisify(execFile);
-const GIT_IDENTITY = ["-c", "user.name=zcode-test", "-c", "user.email=zcode-test@example.com"];
+const GIT_IDENTITY = ["-c", "user.name=codez-test", "-c", "user.email=codez-test@example.com"];
 
 let root: string;
 let repo: string;
@@ -54,7 +54,7 @@ async function clearMarkers(): Promise<void> {
 
 describe("产品 Git 子进程不执行仓库配置的外部命令", () => {
   before(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-git-invocation-"));
+    root = await mkdtemp(join(tmpdir(), "codez-git-invocation-"));
     repo = join(root, "repo");
     markerPath = join(root, "markers.log");
     globalConfigPath = join(root, "global.gitconfig");
@@ -416,7 +416,7 @@ describe("产品 Git 子进程不执行仓库配置的外部命令", () => {
   });
 
   it("当 git config 探测失败（损坏的配置文件）时 fail-closed，不启动目标命令", async () => {
-    const brokenRoot = await mkdtemp(join(tmpdir(), "zcode-git-broken-cfg-"));
+    const brokenRoot = await mkdtemp(join(tmpdir(), "codez-git-broken-cfg-"));
     try {
       await execFileAsync("git", ["init", "-q"], { cwd: brokenRoot });
       await writeFile(join(brokenRoot, ".git", "config"), "[broken\n");

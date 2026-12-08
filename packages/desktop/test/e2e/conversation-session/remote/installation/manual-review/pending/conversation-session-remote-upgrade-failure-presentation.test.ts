@@ -1,13 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@zcode/rpc";
+import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@codez/rpc";
 import {
   PlatformChannels,
   ServiceChannels,
   sourceServerManagementSnapshotSchema,
   type RemoteTarget,
-} from "@zcode/shared";
-import { TID_TASK_SETTINGS_BUTTON, TID_SETTINGS_SECTION_NAV, testId } from "@zcode/shared/test-ids";
+} from "@codez/shared";
+import { TID_TASK_SETTINGS_BUTTON, TID_SETTINGS_SECTION_NAV, testId } from "@codez/shared/test-ids";
 import {
   clickTestIdByDom,
   clearAppData,
@@ -357,7 +357,7 @@ async function connectFixtureDevice(pump: () => Promise<void>) {
 }
 
 async function saveArtifact(name: string, facts: unknown) {
-  const artifacts = resolve(process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ruf");
+  const artifacts = resolve(process.env.CODEZ_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ruf");
   await mkdir(artifacts, { recursive: true });
   await browser.saveScreenshot(resolve(artifacts, `${name}.png`));
   await writeFile(resolve(artifacts, `${name}.json`), JSON.stringify(facts, null, 2));

@@ -17,12 +17,12 @@ import { nanoid } from "nanoid";
 import { Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
 import { cn } from "@/components/lib/utils.js";
-import type { FileBinaryPreview, FileMediaPreview, FileTextSlice } from "@zcode/shared";
-import type { IFileService, IMediaPreviewService } from "@zcode/services";
-import { TID_PREVIEW_PANE, TID_PREVIEW_PANE_PARTIAL_HINT } from "@zcode/shared/test-ids";
+import type { FileBinaryPreview, FileMediaPreview, FileTextSlice } from "@codez/shared";
+import type { IFileService, IMediaPreviewService } from "@codez/services";
+import { TID_PREVIEW_PANE, TID_PREVIEW_PANE_PARTIAL_HINT } from "@codez/shared/test-ids";
 import { useWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { usePptxFileWatch } from "@/hooks/usePptxFileWatch.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { usePdfViewerLabels, usePptxViewerLabels } from "@/hooks/usePreviewViewerLabels.js";
 import {
   FILE_VIEWER_MAX_TEXT_BYTES,
@@ -41,7 +41,7 @@ import { getPathLeaf, isAbsoluteFilePath } from "@/lib/path.js";
 import { decodeBase64ToArrayBuffer, getOfficeFilePreviewKind } from "@/lib/officeFilePreview.js";
 import { OpenSplitButton } from "@/OpenSplitButton.js";
 import { logger } from "@/logger.js";
-import { useZCodeStore } from "@/store/StoreProvider.js";
+import { useCodezStore } from "@/store/StoreProvider.js";
 import { useCodeCommentPreviewStore } from "@/store/codeCommentPreviewStore.js";
 import { resolveTheme } from "@/useTheme.js";
 import {
@@ -558,9 +558,9 @@ export function PreviewPane({
   /** Markdown 打开时的默认视图；附件预览传 code（先看原文），工作区文件保持 preview。 */
   defaultMarkdownViewMode?: "preview" | "code";
 }) {
-  const { intl } = useZCodeIntl();
-  const theme = useZCodeStore((state) => state.theme);
-  const codePreviewSettings = useZCodeStore((state) => state.codePreviewSettings);
+  const { intl } = useCodezIntl();
+  const theme = useCodezStore((state) => state.theme);
+  const codePreviewSettings = useCodezStore((state) => state.codePreviewSettings);
   const source = useMemo(
     () => (rawSource ? normalizeCodeViewerSource(rawSource) : null),
     [rawSource],

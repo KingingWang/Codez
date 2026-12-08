@@ -1,6 +1,6 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { TID_CHAT_ERROR_BANNER } from "@zcode/shared/test-ids";
+import { TID_CHAT_ERROR_BANNER } from "@codez/shared/test-ids";
 import { releaseControlledReplay, waitForControlledReplay } from "#e2e/helpers/controlled-replay";
 import { getUpstreamRequestEvidence } from "#e2e/helpers/conversation-session-network";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";

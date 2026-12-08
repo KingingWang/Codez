@@ -15,11 +15,11 @@ Status: needs-triage
 
 ## 证据
 
-- CLI 位置把 `input.model` 原样交给 `createRootApp({ model })`：`apps/zcode-cli/packages/bootstrap/src/cli-session-control/module.ts` 的 `createSession`。
-- 字符串入口只按第一个 `/` 切分：`apps/zcode-cli/packages/bootstrap/src/app/provider-registry-selection.ts` 的 `parseProviderQualifiedModelSelection`。
-- `setModel` 失败后关闭应用并抛错，调用方回 `creation: "unknown"` 和 `ref(sessionId)`：`apps/zcode-cli/packages/bootstrap/src/app/create-app.ts`、`apps/zcode-cli/packages/bootstrap/src/cli-session-control/module.ts`。
-- 字符串入口的 `setModel` 不保留 options：`apps/zcode-cli/packages/bootstrap/src/app/session-facade.ts`。
-- `ListModels` 的说明：`apps/zcode-cli/packages/core/src/tool/handlers/list-models.ts`。它读 CLI 的 Provider Registry，`disabledReason` 恒不出现：`apps/zcode-cli/packages/bootstrap/src/app/model-catalog-port.ts`。
+- CLI 位置把 `input.model` 原样交给 `createRootApp({ model })`：`apps/codez-cli/packages/bootstrap/src/cli-session-control/module.ts` 的 `createSession`。
+- 字符串入口只按第一个 `/` 切分：`apps/codez-cli/packages/bootstrap/src/app/provider-registry-selection.ts` 的 `parseProviderQualifiedModelSelection`。
+- `setModel` 失败后关闭应用并抛错，调用方回 `creation: "unknown"` 和 `ref(sessionId)`：`apps/codez-cli/packages/bootstrap/src/app/create-app.ts`、`apps/codez-cli/packages/bootstrap/src/cli-session-control/module.ts`。
+- 字符串入口的 `setModel` 不保留 options：`apps/codez-cli/packages/bootstrap/src/app/session-facade.ts`。
+- `ListModels` 的说明：`apps/codez-cli/packages/core/src/tool/handlers/list-models.ts`。它读 CLI 的 Provider Registry，`disabledReason` 恒不出现：`apps/codez-cli/packages/bootstrap/src/app/model-catalog-port.ts`。
 - App 的模型视图过滤隐藏 Provider：`packages/provider/src/facades.ts` 的 `ModelSelectionView` 构造。
 
 ## 影响

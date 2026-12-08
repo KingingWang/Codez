@@ -8,7 +8,7 @@
   ],
   "fileFixtures": [
     {
-      "path": ".zcode-e2e/conversation-session-attachment-side-pane/*.{docx,xlsx,pptx,md,html}",
+      "path": ".codez-e2e/conversation-session-attachment-side-pane/*.{docx,xlsx,pptx,md,html}",
       "source": "created-by-spec",
       "description": "spec 从 case-local Office fixture 复制 docx/xlsx/pptx，并写入磁盘 md/html，经文件选择器加入输入框，验证本机路径附件在右侧文件预览里显示真实内容与路径。"
     }

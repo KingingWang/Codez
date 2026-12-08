@@ -8,8 +8,8 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { EXTENSION_SESSION_CONSENT_REVISION } from "@zcode/shared/extension-host";
-import { TID_V4_MODEL_CONFIG } from "@zcode/shared/test-ids";
+import { EXTENSION_SESSION_CONSENT_REVISION } from "@codez/shared/extension-host";
+import { TID_V4_MODEL_CONFIG } from "@codez/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import { resolveE2EStorageRoot } from "#e2e/helpers/e2e-runtime-paths";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
@@ -58,7 +58,7 @@ const RESIDENT_PROMPT = "E2E_EXTL_RESIDENT: reply with the resident marker.";
 const RESIDENT_REPLY = "E2E_EXTL_RESIDENT_DONE";
 // 这条输入不该存在，所以不带 E2E_ 标记：夹具校验会要求每个标记都有应答。
 const BAD_PROMPT = "EXTL_BAD_LEVEL must never run.";
-const artifacts = process.env.ZCODE_E2E_ARTIFACT_DIR ?? process.cwd();
+const artifacts = process.env.CODEZ_E2E_ARTIFACT_DIR ?? process.cwd();
 
 interface SessionRef {
   kind: "app";
@@ -308,7 +308,7 @@ describe("PLM-EXT-H10L 扩展 sendToSession 的 model 带档位后缀", () => {
     );
 
     const [projects] = await runStep("projects", [
-      { name: "listProjects", input: { query: "ZCodeProject" } },
+      { name: "listProjects", input: { query: "CodezProject" } },
     ]);
     const project = (
       projects!.ok as { projects: Array<{ project: NonNullable<SessionRef["project"]> }> }

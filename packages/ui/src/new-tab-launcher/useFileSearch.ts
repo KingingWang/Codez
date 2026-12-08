@@ -1,6 +1,6 @@
 import { logger } from "@/logger.js";
 import { useEffect, useRef, useState } from "react";
-import type { WorkspaceFileEntry } from "@zcode/shared";
+import type { WorkspaceFileEntry } from "@codez/shared";
 import { useServices } from "@/hooks/useServices.js";
 
 interface SearchState {

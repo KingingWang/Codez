@@ -8,10 +8,10 @@ const { createServer } = await import(require.resolve("vite"));
 const { default: react } = await import(require.resolve("@vitejs/plugin-react"));
 const { default: tailwind } = await import(require.resolve("@tailwindcss/vite"));
 const { chromium } = require("playwright-core");
-const fixture = `import React from 'react';import {createRoot} from 'react-dom/client';import {NewTabLauncher} from '@/new-tab-launcher/NewTabLauncher.js';import {ZCodeIntlProvider} from '@/i18n/IntlProvider.js';import {ServiceProvider} from '@/hooks/useServices.js';import {recordBrowserVisit,getBrowserVisitScopeKey} from '@/store/browserRecentVisitsStore.js';import * as history from '@/store/browserRecentVisitsStore.js';import {captureBrowserVisitPreview,captureBrowserElementScreenshot} from '@/browser-use/browserElementScreenshot.js';import {exportBrowserPage} from '@/browser-use/browserPageExport.js';import '@/styles.css';window.previewApi={...history,captureBrowserVisitPreview,captureBrowserElementScreenshot,exportBrowserPage};
+const fixture = `import React from 'react';import {createRoot} from 'react-dom/client';import {NewTabLauncher} from '@/new-tab-launcher/NewTabLauncher.js';import {CodezIntlProvider} from '@/i18n/IntlProvider.js';import {ServiceProvider} from '@/hooks/useServices.js';import {recordBrowserVisit,getBrowserVisitScopeKey} from '@/store/browserRecentVisitsStore.js';import * as history from '@/store/browserRecentVisitsStore.js';import {captureBrowserVisitPreview,captureBrowserElementScreenshot} from '@/browser-use/browserElementScreenshot.js';import {exportBrowserPage} from '@/browser-use/browserPageExport.js';import '@/styles.css';window.previewApi={...history,captureBrowserVisitPreview,captureBrowserElementScreenshot,exportBrowserPage};
 const q=new URLSearchParams(location.search);document.documentElement.className=q.get('theme')+' theme-zai-'+q.get('theme');
 const key=getBrowserVisitScopeKey({workspaceKey:'visual'});for(let i=0;i<Number(q.get('count'));i++)recordBrowserVisit(key,{url:'https://example.com/'+i+'/long-url-for-responsive-layout',title:'长标题 Responsive website '+i+' '.repeat(1)+'long title '.repeat(8),faviconUrl:null,lastVisitedAt:i});
-createRoot(document.getElementById('root')).render(<ZCodeIntlProvider initialLocale={q.get('locale')}><ServiceProvider services={{fileService:{}}}><main style={{containerType:'inline-size',containerName:'launcher',width:q.get('width')+'px',maxWidth:'100%',padding:'28px',boxSizing:'border-box',background:'var(--color-background)',color:'var(--color-foreground)'}}><NewTabLauncher tools={[]} workspacePath='/example' workspaceKey='visual' ownerTaskId='visual' supportsBrowser onOpenBrowserUrl={()=>{}} onOpenFile={()=>{}}/></main></ServiceProvider></ZCodeIntlProvider>);`;
+createRoot(document.getElementById('root')).render(<CodezIntlProvider initialLocale={q.get('locale')}><ServiceProvider services={{fileService:{}}}><main style={{containerType:'inline-size',containerName:'launcher',width:q.get('width')+'px',maxWidth:'100%',padding:'28px',boxSizing:'border-box',background:'var(--color-background)',color:'var(--color-foreground)'}}><NewTabLauncher tools={[]} workspacePath='/example' workspaceKey='visual' ownerTaskId='visual' supportsBrowser onOpenBrowserUrl={()=>{}} onOpenFile={()=>{}}/></main></ServiceProvider></CodezIntlProvider>);`;
 const entry = root + "/recent-visual-fixture.tsx";
 const server = await createServer({
   root,
@@ -52,7 +52,7 @@ try {
   for (const partial of [false, true]) {
     const page = await browser.newPage();
     await page.addInitScript((partial) => {
-      const prefix = "zcode-browser-recent-visits:";
+      const prefix = "codez-browser-recent-visits:";
       if (!sessionStorage.getItem("quota-seeded")) {
         const row = (url) => ({ url, title: url, faviconUrl: null, lastVisitedAt: 1 });
         localStorage.setItem(
@@ -118,7 +118,7 @@ try {
       page.evaluate(
         () =>
           new Promise((resolve, reject) => {
-            const r = indexedDB.open("zcode-browser-visit-previews", 1);
+            const r = indexedDB.open("codez-browser-visit-previews", 1);
             r.onerror = () => reject(r.error);
             r.onsuccess = () => {
               const db = r.result,
@@ -134,7 +134,7 @@ try {
     await page.waitForFunction(
       async () =>
         new Promise((resolve) => {
-          const r = indexedDB.open("zcode-browser-visit-previews", 1);
+          const r = indexedDB.open("codez-browser-visit-previews", 1);
           r.onsuccess = () => {
             const db = r.result,
               q = db.transaction("previews").objectStore("previews").count();
@@ -176,7 +176,7 @@ try {
       await stalePeer.evaluate(
         () =>
           new Promise((resolve) => {
-            const r = indexedDB.open("zcode-browser-visit-previews", 1);
+            const r = indexedDB.open("codez-browser-visit-previews", 1);
             r.onsuccess = () => {
               const db = r.result,
                 tx = db.transaction("previews", "readwrite");
@@ -193,7 +193,7 @@ try {
     await page.waitForFunction(
       async () =>
         new Promise((resolve) => {
-          const r = indexedDB.open("zcode-browser-visit-previews", 1);
+          const r = indexedDB.open("codez-browser-visit-previews", 1);
           r.onsuccess = () => {
             const db = r.result,
               q = db.transaction("previews").objectStore("previews").count();
@@ -245,7 +245,7 @@ try {
         [["visual", "remote-a", "task-a"], [row("https://example.com/remote", 5)]],
       ])
         localStorage.setItem(
-          "zcode-browser-recent-visits:" + JSON.stringify(scope),
+          "codez-browser-recent-visits:" + JSON.stringify(scope),
           JSON.stringify(rows),
         );
     });
@@ -416,8 +416,8 @@ try {
           api.getBrowserVisitScopeKey({ workspaceKey: "visual", remoteSessionId: "remote-a" }),
         ).length,
         legacy: Object.keys(localStorage)
-          .filter((k) => k.startsWith("zcode-browser-recent-visits:"))
-          .some((k) => JSON.parse(k.slice("zcode-browser-recent-visits:".length)).length === 3),
+          .filter((k) => k.startsWith("codez-browser-recent-visits:"))
+          .some((k) => JSON.parse(k.slice("codez-browser-recent-visits:".length)).length === 3),
       };
     });
     assert.deepEqual(result, {
@@ -459,7 +459,7 @@ try {
       page.evaluate(
         () =>
           new Promise((resolve) => {
-            const open = indexedDB.open("zcode-browser-visit-previews", 1);
+            const open = indexedDB.open("codez-browser-visit-previews", 1);
             open.onsuccess = () => {
               const db = open.result;
               const req = db.transaction("previews").objectStore("previews").getAll();
@@ -473,7 +473,7 @@ try {
     await page.waitForFunction(
       async () =>
         new Promise((resolve) => {
-          const r = indexedDB.open("zcode-browser-visit-previews", 1);
+          const r = indexedDB.open("codez-browser-visit-previews", 1);
           r.onsuccess = () => {
             const db = r.result;
             const q = db.transaction("previews").objectStore("previews").count();
@@ -524,7 +524,7 @@ try {
     await page.waitForFunction(
       async () =>
         new Promise((resolve) => {
-          const r = indexedDB.open("zcode-browser-visit-previews", 1);
+          const r = indexedDB.open("codez-browser-visit-previews", 1);
           r.onsuccess = () => {
             const db = r.result;
             const q = db.transaction("previews").objectStore("previews").count();

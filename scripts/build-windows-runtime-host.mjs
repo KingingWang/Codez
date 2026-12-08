@@ -7,17 +7,17 @@ import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
 const source = join(root, "scripts/windows-runtime-host");
-export const windowsUpdateSignatureFilename = "zcode-update-signature.exe";
+export const windowsUpdateSignatureFilename = "codez-update-signature.exe";
 const binaryDigests = {
-  "zcode-runtime-host.exe": "binary",
-  "zcode-installer-process-helper.exe": "installerProcessHelper",
+  "codez-runtime-host.exe": "binary",
+  "codez-installer-process-helper.exe": "installerProcessHelper",
 };
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 export function resolveRuntimeHostBuild(
   arch,
   hostPlatform = process.platform,
-  compiler = process.env.ZCODE_WINDOWS_CXX,
+  compiler = process.env.CODEZ_WINDOWS_CXX,
 ) {
   if (arch !== "x64" && arch !== "arm64")
     throw new Error(`Unsupported runtime host architecture: ${arch}`);
@@ -100,7 +100,7 @@ export async function buildRuntimeHost({ arch, outputDir, withUpdateSignature = 
   const plan = resolveRuntimeHostBuild(arch);
   const binaries = runtimeHostBinaries(withUpdateSignature);
   const manifest = await buildSourceDigests(withUpdateSignature);
-  const work = await mkdtemp(join(tmpdir(), "zcode-runtime-host-"));
+  const work = await mkdtemp(join(tmpdir(), "codez-runtime-host-"));
   try {
     await run(["-S", source, "-B", work, ...plan.configureArgs, "-DCMAKE_BUILD_TYPE=Release"]);
     await run([
@@ -132,7 +132,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const args = process.argv.slice(2);
   const arch =
     args.find((arg) => arg.startsWith("--arch="))?.slice(7) ||
-    process.env.ZCODE_TARGET_ARCH ||
+    process.env.CODEZ_TARGET_ARCH ||
     process.arch;
   const outputDir =
     args.find((arg) => arg.startsWith("--output-dir="))?.slice(13) ||

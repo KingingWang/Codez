@@ -13,7 +13,7 @@ import {
   prepareV4ConversationE2E,
 } from "#e2e/helpers/v4-conversation";
 
-const CASE_ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", "conversation-session-ts-attachment");
+const CASE_ROOT = join(DEFAULT_WORKSPACE, ".codez-e2e", "conversation-session-ts-attachment");
 const DROP_FILENAME = "e2e-ts-dropped.ts";
 const PASTE_FILENAME = "e2e-ts-pasted.ts";
 const PICK_FILENAME = "e2e-ts-picked.ts";

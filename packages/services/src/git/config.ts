@@ -61,7 +61,7 @@ const FIXED_GIT_COMMAND_ENV = {
 const FIXED_GIT_COMMAND_ENV_KEYS = new Set(Object.keys(FIXED_GIT_COMMAND_ENV));
 
 export function getGitBinaryCandidates(): string[] {
-  const candidates = [process.env.ZCODE_GIT_BINARY?.trim(), "git"];
+  const candidates = [process.env.CODEZ_GIT_BINARY?.trim(), "git"];
   if (process.platform === "win32") {
     candidates.push(...WINDOWS_GIT_BINARY_CANDIDATES);
   }
@@ -74,7 +74,7 @@ export function getGitCommandEnv(baseEnv: NodeJS.ProcessEnv = process.env): Node
 
   // pre-push hook 或宿主环境会向子进程注入 GIT_DIR/GIT_WORK_TREE/GIT_CONFIG_* 等变量。
   // 如果原样透传，Git 服务命令会“串仓”或与产品注入的 GIT_CONFIG_COUNT 覆写冲突。
-  // 这里按大小写无关规则清理（兼容 Windows 环境变量大小写不敏感），再叠加 ZCode 约束变量。
+  // 这里按大小写无关规则清理（兼容 Windows 环境变量大小写不敏感），再叠加 Codez 约束变量。
   for (const [key, value] of Object.entries(baseEnv)) {
     const upper = key.toUpperCase();
     if (

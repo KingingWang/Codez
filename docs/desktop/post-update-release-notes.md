@@ -14,7 +14,7 @@ pending 只证明「曾经下载完成」，安装所需的更新器上下文（
 
 本进程内真实下载完成（非恢复）的待安装状态不因远端回滚清除：包完整可装，仍按既有规则等待显式安装。
 
-回滚场景的运行时验证：`pnpm --filter @zcode/desktop test:auto-update-rollback-pending-smoke`。它打包真实 `autoUpdater.ts` 与 `AppImageUpdater`，用本机 HTTP 服务作为更新源，分两个进程模拟「下载完成后重启」，安装走 renderer 使用的同一 IPC 入口。四个场景 = {远端仍提供, 远端已回滚} × {启动检查收口后点安装, 检查在途时点安装}，并断言重启后不会重新下载安装包。它不等于真实 Linux AppImage 文件替换验收。
+回滚场景的运行时验证：`pnpm --filter @codez/desktop test:auto-update-rollback-pending-smoke`。它打包真实 `autoUpdater.ts` 与 `AppImageUpdater`，用本机 HTTP 服务作为更新源，分两个进程模拟「下载完成后重启」，安装走 renderer 使用的同一 IPC 入口。四个场景 = {远端仍提供, 远端已回滚} × {启动检查收口后点安装, 检查在途时点安装}，并断言重启后不会重新下载安装包。它不等于真实 Linux AppImage 文件替换验收。
 
 若用户未通过本次自动更新链路安装（例如官网安装包跳级升级），磁盘里可能仍残留**更低版本**的待展示说明；启动时若 semver 判定该版本低于当前 `app.getVersion()`，会丢弃该 pending，避免弹出旧版更新日志。「低于当前版本」与「远端已回滚」是两种不同的失效：前者只看本地版本号，后者必须由 manifest 确认。
 

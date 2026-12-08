@@ -13,7 +13,7 @@ import {
   TID_TASK_SETTINGS_BUTTON,
   TID_V4_ATTACHMENT,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import {
   clearAppData,
   clickTestIdByDom,
@@ -36,7 +36,7 @@ const CASE_TIMEOUT_MS = 480_000;
 const HAN = /[㐀-鿿]/u;
 const paths = getE2EAppDataPaths();
 const artifactDir =
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? join(paths.homeDir, "i18n-hardcoded-error-copy");
+  process.env.CODEZ_E2E_ARTIFACT_DIR ?? join(paths.homeDir, "i18n-hardcoded-error-copy");
 
 const MCP_EXPECTED: Record<Locale, string> = {
   "en-US": "JSON mode can only edit one MCP server at a time",

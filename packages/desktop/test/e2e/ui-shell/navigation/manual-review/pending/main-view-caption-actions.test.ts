@@ -4,7 +4,7 @@ import {
   TID_AUTOMATIONS_OPEN,
   TID_WORKSPACE_HEADER,
   TID_WORKSPACE_HELP_MENU_TRIGGER,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
 /**
@@ -284,7 +284,7 @@ describe("自动化与插件市场主视图顶栏按钮", () => {
       for (const theme of ["zai-light", "zai-dark"]) {
         await setTheme(theme);
         await browser.saveScreenshot(
-          join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `${view.id}-${theme}.png`),
+          join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `${view.id}-${theme}.png`),
         );
       }
     });
@@ -314,7 +314,7 @@ describe("自动化与插件市场主视图顶栏按钮", () => {
       for (const theme of ["zai-light", "zai-dark"]) {
         await setTheme(theme);
         await browser.saveScreenshot(
-          join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `MVCA03-${state}-${theme}.png`),
+          join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `MVCA03-${state}-${theme}.png`),
         );
       }
       expect(layout.title).not.toBeNull();
@@ -345,7 +345,7 @@ describe("自动化与插件市场主视图顶栏按钮", () => {
     for (const theme of ["zai-light", "zai-dark"]) {
       await setTheme(theme);
       await browser.saveScreenshot(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `MVCA04-sidebar-collapsed-${theme}.png`),
+        join(process.env.CODEZ_E2E_ARTIFACT_DIR!, `MVCA04-sidebar-collapsed-${theme}.png`),
       );
     }
     expect(layout.regionContentLeft).toBeGreaterThanOrEqual(layout.overlayActions.right);

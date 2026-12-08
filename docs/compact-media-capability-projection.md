@@ -43,7 +43,7 @@ Compact ModelRequest 事件与 provider 请求
   请求不做路径投影，文字里的路径取 `source.path`，没有时写附件文件名。Read 只按 `.pdf` 后缀进 PDF
   分支，所以 `source.path` 存在而不以 `.pdf` 结尾时不替换，PDF 数据保留。没有 `source.path` 时（artifact
   形态、冷恢复后）文字里只有附件文件名，Read 读不回；摘要提示词要求只回文本，不另做处理。规则见
-  [消息附件与多模态输入](../apps/zcode-cli/docs/design/v2/message-attachments.md)。
+  [消息附件与多模态输入](../apps/codez-cli/docs/design/v2/message-attachments.md)。
 - 现有 `media_too_large` 重试语义保持不变：能力为 `true` 时首次保留媒体，
   provider 明确报告媒体过大后才使用 compact 专用短占位符重试。
 - Compact 继续使用独立的 stream/non-stream fallback、summary output cap、tool surface、

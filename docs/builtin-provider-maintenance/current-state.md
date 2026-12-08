@@ -21,13 +21,13 @@
 ## 基线与口径
 
 - 检查日期：2026-12-04。维护基线为线上 revision 50 合入 staging 的提交 `c6e25504f3`；下文为本轮工作分支配置，不表示该版本已发布。
-- 正式/测试均为 schemaVersion 1、revision 53；测试文件由正式文件生成。revision 48 即线上 `zcode-builtin-production-4135.json`；revision 49（线上 `zcode-builtin-production-3213123.json`）在其上新增 GLM-5.4 上下文规则，并恢复两个按量 API 模板的 GLM-5.4 成员与默认启用；revision 50（线上 `zcode-builtin-production-r50-glm53-500k.json`）新增 GLM-5.3 上下文规则，并把 OpenCode Go、SiliconFlow 两处 GLM-5.3 站点/模板上下文同改为 500,000。revision 51 曾在 staging 中承载 Google，未投放。revision 52（提交 `e00073c3e1`，动态下发）在 50 之上新增 MiniMax M4、收口 MiniMax 默认启用，TokenHub 两站加入第三方主力型号并移除 `hy4-preview`，不含 Google。revision 53 在 52 之上新增 3 个 Google 协议模板与 OpenRouter 4 个 Gemini 4 成员，见 [Gemini 4 维护规格](./gemini-4.md)；该内容依赖新协议 Adapter，随客户端发版，不动态下发给旧客户端。
+- 正式/测试均为 schemaVersion 1、revision 53；测试文件由正式文件生成。revision 48 即线上 `codez-builtin-production-4135.json`；revision 49（线上 `codez-builtin-production-3213123.json`）在其上新增 GLM-5.4 上下文规则，并恢复两个按量 API 模板的 GLM-5.4 成员与默认启用；revision 50（线上 `codez-builtin-production-r50-glm53-500k.json`）新增 GLM-5.3 上下文规则，并把 OpenCode Go、SiliconFlow 两处 GLM-5.3 站点/模板上下文同改为 500,000。revision 51 曾在 staging 中承载 Google，未投放。revision 52（提交 `e00073c3e1`，动态下发）在 50 之上新增 MiniMax M4、收口 MiniMax 默认启用，TokenHub 两站加入第三方主力型号并移除 `hy4-preview`，不含 Google。revision 53 在 52 之上新增 3 个 Google 协议模板与 OpenRouter 4 个 Gemini 4 成员，见 [Gemini 4 维护规格](./gemini-4.md)；该内容依赖新协议 Adapter，随客户端发版，不动态下发给旧客户端。
 - 37 个普通 API/套餐模板，10 个固定账号 Provider；模板成员共 362 条，其中默认启用 171 条，包含跨模板重复型号。相对最初 revision 33 累计新增 13 个模板、76 条成员（其中 Preview 已转一般维护）；累计 22 条默认关闭变更，删除 3 条原厂已下线成员。
 - Model 规则 88、Model+API 规则 78、正式 Site 规则 59、测试 Site 规则 71、模板精确规则 351、固定 Provider 精确规则 36。
 - 正式文件 SHA-256：`a62f7b29069bf9911eff5c326ccbe603c1679f0be9358cb5cf9ad7cc8448326b`。
 - 测试文件 SHA-256：`00da7999e689367735815681cad544a7e030eed246679020b0682c7b7ca9b2bc`。hash 针对 Git 内容（LF）；本地 CRLF checkout 需要按仓库换行归一后比较。
 
-清单直接从[正式 JSON](../../config/provider/zcode-builtin.json)提取。下面的启停是模板精确规则，不包含用户覆盖或实际 Key/权益；存在于列表不等于该入口在本轮已真实验证。
+清单直接从[正式 JSON](../../config/provider/codez-builtin.json)提取。下面的启停是模板精确规则，不包含用户覆盖或实际 Key/权益；存在于列表不等于该入口在本轮已真实验证。
 
 ## 模板摘要
 
@@ -333,7 +333,7 @@ revision 38 的测试与验证结果见[M3.1 Flash 规格](./minimax-m31-flash.m
 ```bash
 node --input-type=module - <<'JS'
 import { readFile } from 'node:fs/promises';
-const release = JSON.parse(await readFile('config/provider/zcode-builtin.json', 'utf8'));
+const release = JSON.parse(await readFile('config/provider/codez-builtin.json', 'utf8'));
 const rules = release.config.modelConfigRules.templateModelRules;
 for (const template of release.config.providerConfigRules.templateRules) {
   console.log(template.templateId, template.config.api);

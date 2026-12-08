@@ -1,5 +1,5 @@
-import { ServiceChannels } from "@zcode/shared";
-import { BufferReader, deserialize, VSBuffer } from "@zcode/rpc";
+import { ServiceChannels } from "@codez/shared";
+import { BufferReader, deserialize, VSBuffer } from "@codez/rpc";
 import {
   callHandoffHost,
   installHandoffRpcProbe,
@@ -21,7 +21,7 @@ let origin: string;
 const active = '[role="tabpanel"][data-state="active"]';
 const inputSelector = `${active} [data-testid="new-tab-search"]`;
 
-import { TID_SIDE_PANE_TOGGLE, TID_WORKSPACE_HEADER } from "@zcode/shared/test-ids";
+import { TID_SIDE_PANE_TOGGLE, TID_WORKSPACE_HEADER } from "@codez/shared/test-ids";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
 
@@ -40,11 +40,11 @@ async function setOwner(taskId: string) {
     (workspacePath, id) => {
       const store = (
         window as Window & {
-          __zcodeSessionStoreE2E?: {
+          __codezSessionStoreE2E?: {
             getState(): { setActiveTaskId(path: string, id: string): void };
           };
         }
-      ).__zcodeSessionStoreE2E;
+      ).__codezSessionStoreE2E;
       if (!store) throw new Error("Missing session bridge");
       store.getState().setActiveTaskId(workspacePath, id);
     },
@@ -137,7 +137,7 @@ describe("New tab launcher", () => {
     // 旧版本偏好不能继续隐藏、排序或限制原有入口。
     await browser.execute(() =>
       localStorage.setItem(
-        "zcode-new-tab-tools-v1",
+        "codez-new-tab-tools-v1",
         JSON.stringify({ hidden: ["terminal"], order: ["review"] }),
       ),
     );
@@ -279,7 +279,7 @@ describe("New tab launcher", () => {
     await installHandoffRpcProbe();
     const createHistory = async (title: string) => {
       const result = await callHandoffHost<{ session: { sessionId: string } }>(
-        ServiceChannels.ZCodeAgent,
+        ServiceChannels.CodezAgent,
         "createSession",
         [
           {
@@ -332,7 +332,7 @@ describe("New tab launcher", () => {
       () =>
         browser.execute(async (url) => {
           return await new Promise<boolean>((resolve) => {
-            const open = indexedDB.open("zcode-browser-visit-previews", 1);
+            const open = indexedDB.open("codez-browser-visit-previews", 1);
             open.onerror = () => resolve(false);
             open.onsuccess = () => {
               const db = open.result;
@@ -383,7 +383,7 @@ describe("New tab launcher", () => {
     expect(pixel[2]).toBeGreaterThan(130);
     expect(pixel[0]).toBeLessThan(65);
     await browser.saveScreenshot(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR || process.cwd(), "new-tab-recent.png"),
+      join(process.env.CODEZ_E2E_ARTIFACT_DIR || process.cwd(), "new-tab-recent.png"),
     );
     await setOwner(otherId);
     await browser.waitUntil(async () => !(await $(inputSelector).isDisplayed()));
@@ -453,7 +453,7 @@ describe("New tab launcher", () => {
         ).toBe(true);
         await browser.saveScreenshot(
           join(
-            process.env.ZCODE_E2E_ARTIFACT_DIR || process.cwd(),
+            process.env.CODEZ_E2E_ARTIFACT_DIR || process.cwd(),
             `new-tab-${theme}-${width}.png`,
           ),
         );
@@ -485,7 +485,7 @@ describe("New tab launcher", () => {
         expect(widths.right).toBeLessThanOrEqual(widths.viewport);
         await browser.saveScreenshot(
           join(
-            process.env.ZCODE_E2E_ARTIFACT_DIR || process.cwd(),
+            process.env.CODEZ_E2E_ARTIFACT_DIR || process.cwd(),
             `new-tab-search-${theme}-${width}.png`,
           ),
         );

@@ -8,7 +8,7 @@ import {
   TID_OAUTH_COPY_LOGIN_LINK,
   TID_OAUTH_ERROR,
   TID_OAUTH_LOGIN_BUTTON,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { clearAppData, clickTestIdByDom, waitForTestIdByDom } from "#e2e/helpers/desktop-app";
 import {
   expectNoFurtherLoginResults,
@@ -26,7 +26,7 @@ describe("登录结局：app_login_result", () => {
 
   it("polling 路径的取消、各失败原因与成功各报一次结局，原因码与路径正确", async function () {
     this.timeout(240_000);
-    const baseUrl = process.env.ZCODE_E2E_OAUTH_RACE_URL;
+    const baseUrl = process.env.CODEZ_E2E_OAUTH_RACE_URL;
     if (!baseUrl) throw new Error("缺少合成 OAuth 控制面 fixture");
     const control = (path: string) => fetch(`${baseUrl}${path}`, { method: "POST" });
     const openExternal = await browser.electron.mock("shell", "openExternal");
@@ -114,7 +114,7 @@ describe("登录结局：app_login_result", () => {
     expect(results[8]).toMatchObject({ result: "success", reason: "", flow: "polling" });
     expect(results[8]!.login_provider).not.toBe("");
     // 已登录后迟到的 deep link 不再补报第二条结局。
-    await sendOAuthDeepLink("zcode://oauth/callback?code=cn-late-code&state=e2e-race");
+    await sendOAuthDeepLink("codez://oauth/callback?code=cn-late-code&state=e2e-race");
     await expectNoFurtherLoginResults(9);
     // 结局里不带任何错误原文或授权地址。
     expect(JSON.stringify(results)).not.toMatch(/OAuth flow|e2e controlled|example\.com|state=/u);

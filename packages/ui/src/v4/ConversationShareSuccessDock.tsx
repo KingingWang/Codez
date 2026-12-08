@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input.js";
 import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover.js";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import type { ConversationShareDisplayWarnings } from "@/store/conversationShareSelectionStore.js";
 import { ConversationShareWarningGroups } from "@/conversation-share-interaction/ConversationShareWarningGroups.js";
 
@@ -34,7 +34,7 @@ export function ConversationShareSuccessDock({
   }, [copied]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [detailsTooltipOpen, setDetailsTooltipOpen] = useState(false);
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const detailsLabel = intl.formatMessage({ id: "conversationShare.warning.details" });
 
   return (

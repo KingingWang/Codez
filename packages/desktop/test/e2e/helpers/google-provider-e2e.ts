@@ -1,6 +1,6 @@
 // Google 两种协议 E2E（P0-21 / P0-22）共用的建 provider、选模型与抓包读取。
 // 规格见 docs/testing/desktop-local-model-provider-p0-e2e-cases.md P0-21、P0-22。
-import { TID_SETTINGS_BACK_BUTTON } from "@zcode/shared/test-ids";
+import { TID_SETTINGS_BACK_BUTTON } from "@codez/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clickTestIdByDom,

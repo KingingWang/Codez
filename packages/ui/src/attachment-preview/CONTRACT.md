@@ -17,4 +17,4 @@ Office/PPTX）在这里显示。行为见 [spec](../../../../docs/ui/chat-file-a
 
 与其它模块的交集：tab 的打开、去重、关闭在 `packages/ui/src/lib/workspaceSidePane.ts`；渲染分派在
 `app-shell/AnimatedSidePanePanel.tsx`；是否可点由消息行与输入框按 `resolveAttachmentPreviewKind`
-（即 `@zcode/shared` 的 `resolveAttachmentSidePanePreviewKind`）决定。
+（即 `@codez/shared` 的 `resolveAttachmentSidePanePreviewKind`）决定。

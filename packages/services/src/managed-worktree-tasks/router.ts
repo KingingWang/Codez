@@ -1,12 +1,12 @@
 // 本机 Window Host 的 worktree router（docs/git/worktree.md §6.1、§8.4）：按 workspaceIdentity 把请求转发到
 // worktree 所在设备的 Host，合并各设备的创建记录。router 只转发与合并，创建记录的唯一数据源仍是所在设备
 // Host 的内存。设备离线时冻结它最后一份记录；重新上线后用它的当前列表整体替换；设备被移除时删除记录。
-import { Emitter, type IDisposable } from "@zcode/rpc";
+import { Emitter, type IDisposable } from "@codez/rpc";
 import {
   parseRemoteWorkspaceIdentity,
   type ManagedWorktreeCreation,
   type ManagedWorktreeCreationSettlement,
-} from "@zcode/shared";
+} from "@codez/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type {
   IManagedWorktreeService,

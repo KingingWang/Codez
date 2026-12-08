@@ -1,7 +1,7 @@
 import { FileDisplayIcon, resolveFileDisplayDescriptor } from "@/lib/fileDisplay.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { SearchIcon } from "lucide-react";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useCodezIntl } from "@/i18n/IntlProvider.js";
 import { Input } from "@/components/ui/input.js";
 import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover.js";
@@ -15,7 +15,7 @@ type Props = Pick<
   "workspacePath" | "workspaceIdentity" | "supportsBrowser" | "onOpenBrowserUrl" | "onOpenFile"
 > & { visits: BrowserVisitRecord[] };
 export function NewTabSearch(props: Props) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useCodezIntl();
   const message = (name: string) => intl.formatMessage({ id: `newTab.${name}` });
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);

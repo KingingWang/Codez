@@ -7,7 +7,7 @@ import type {
   BrowserCommand,
   BrowserCommandResult,
   ChromeExtensionBridgeStatus,
-} from "@zcode/shared";
+} from "@codez/shared";
 
 export interface ChromeExtensionBridgeLogger {
   info(message: string): void;

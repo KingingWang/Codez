@@ -13,7 +13,7 @@ import {
 } from "../build-windows-runtime-host.mjs";
 
 const run = promisify(execFile);
-const verifierName = "zcode-update-signature.exe";
+const verifierName = "codez-update-signature.exe";
 const options = { encoding: "buffer", windowsHide: true, timeout: 30_000 };
 const decodeUtf8 = (bytes) => new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 
@@ -27,7 +27,7 @@ async function verify(helper, fixture) {
 async function previousVerification(fixture) {
   // PowerShell 只用于测试对照，不参与更新运行时。
   const script = [
-    "$s=Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $zcodeArg0;",
+    "$s=Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $codezArg0;",
     "[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false);",
     "@{status=$s.Status.ToString();type=$s.SignatureType.ToString();subject=$s.SignerCertificate.Subject}|ConvertTo-Json -Compress;",
   ].join("");
@@ -67,7 +67,7 @@ test(
     timeout: 240_000,
   },
   async (t) => {
-    const outputDir = await mkdtemp(join(tmpdir(), "zcode-update-signature-test-"));
+    const outputDir = await mkdtemp(join(tmpdir(), "codez-update-signature-test-"));
     t.after(() => rm(outputDir, { recursive: true, force: true, maxRetries: 3 }));
     const arch = process.arch;
     const helper = join(outputDir, verifierName);
@@ -89,13 +89,13 @@ test(
       },
     );
 
-    const embeddedFixture = process.env.ZCODE_UPDATE_SIGNATURE_SIGNED_FIXTURE;
+    const embeddedFixture = process.env.CODEZ_UPDATE_SIGNATURE_SIGNED_FIXTURE;
     await t.test(
       "valid and tampered embedded signatures with a literal Unicode path",
       {
         skip:
           !embeddedFixture &&
-          "set ZCODE_UPDATE_SIGNATURE_SIGNED_FIXTURE to a trusted embedded-signed EXE",
+          "set CODEZ_UPDATE_SIGNATURE_SIGNED_FIXTURE to a trusted embedded-signed EXE",
       },
       async () => {
         const special = join(outputDir, "验签 [literal] & apostrophe's");
@@ -114,13 +114,13 @@ test(
       },
     );
 
-    const catalogFixture = process.env.ZCODE_UPDATE_SIGNATURE_CATALOG_FIXTURE;
+    const catalogFixture = process.env.CODEZ_UPDATE_SIGNATURE_CATALOG_FIXTURE;
     await t.test(
       "installed Windows catalog signature retains previous trust result",
       {
         skip:
           !catalogFixture &&
-          "set ZCODE_UPDATE_SIGNATURE_CATALOG_FIXTURE to a trusted catalog-signed EXE",
+          "set CODEZ_UPDATE_SIGNATURE_CATALOG_FIXTURE to a trusted catalog-signed EXE",
       },
       async () => {
         const fixture = resolve(catalogFixture);

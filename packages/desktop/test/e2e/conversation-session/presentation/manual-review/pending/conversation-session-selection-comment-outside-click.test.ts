@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { TID_V4_SESSION_PANE, TID_V4_TIMELINE, testId } from "@zcode/shared/test-ids";
+import { TID_V4_SESSION_PANE, TID_V4_TIMELINE, testId } from "@codez/shared/test-ids";
 import { clearAppData, pinE2ELocale } from "#e2e/helpers/desktop-app";
 import {
   clickSelectionAction,
@@ -13,7 +13,7 @@ import {
   waitForV4ConversationState,
 } from "#e2e/helpers/v4-conversation";
 
-const artifacts = () => process.env.ZCODE_E2E_ARTIFACT_DIR!;
+const artifacts = () => process.env.CODEZ_E2E_ARTIFACT_DIR!;
 const ANSWER_ONE = "E2E_SCM_ANSWER_ONE";
 /** 第一轮回答里表格之前的正文，作为“浮层外的对话正文”点击目标。 */
 const OUTSIDE_TEXT = "下面是结果";

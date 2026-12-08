@@ -2,7 +2,7 @@ import {
   isTextLikeAttachmentFile,
   resolveAttachmentSidePanePreviewKind,
   type AttachmentSidePanePreviewKind,
-} from "@zcode/shared";
+} from "@codez/shared";
 
 const SPREADSHEET_CLIPBOARD_HTML_PATTERN =
   /(?:<table\b|urn:schemas-microsoft-com:office:excel|\bExcel\.Sheet\b|\bMicrosoft\s+Excel\b|\bmso-(?:number-format|displayed-decimal-separator)\b)/iu;
@@ -87,7 +87,7 @@ export type AttachmentPreviewKind = AttachmentSidePanePreviewKind;
 /**
  * 附件预览落点（docs/ui/chat-file-attachments.md「附件预览落点」）：右侧文件预览能显示的格式
  * 返回对应类型；图片走大图预览，其它文件（zip 等）不可预览，均返回 null。
- * 判定与 Agent `attachment/read` 授权共用 @zcode/shared 的同一份规则。
+ * 判定与 Agent `attachment/read` 授权共用 @codez/shared 的同一份规则。
  */
 export function resolveAttachmentPreviewKind(attachment: {
   filename: string;

@@ -9,8 +9,8 @@ import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
-import type { ManagedWorktreeInventoryEntry, ManagedWorktreeUsage } from "@zcode/shared";
-import { ServiceChannels } from "@zcode/shared";
+import type { ManagedWorktreeInventoryEntry, ManagedWorktreeUsage } from "@codez/shared";
+import { ServiceChannels } from "@codez/shared";
 import {
   TID_TASK_ITEM,
   TID_TASK_ROW_WORKTREE_ICON,
@@ -22,7 +22,7 @@ import {
   TID_WORKTREE_CREATED_MARKER,
   TID_WORKTREE_TOGGLE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@codez/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import { E2E_REPLY_TOKEN } from "#e2e/helpers/conversation-session";
 import {
@@ -129,9 +129,9 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
   let firstTaskId = "";
   let forkTaskId = "";
 
-  const managedRoot = () => join(serverHome, ".zcode", "worktrees");
+  const managedRoot = () => join(serverHome, ".codez", "worktrees");
   const projectRow = () => $(`[data-project-name="${PROJECT_NAME}"]`);
-  const artifact = (name: string) => join(process.env.ZCODE_E2E_ARTIFACT_DIR!, name);
+  const artifact = (name: string) => join(process.env.CODEZ_E2E_ARTIFACT_DIR!, name);
 
   /** 远端受管根目录下检出完成的 worktree（`.git` 文件在 `git worktree add` 结束后才出现）。 */
   async function listRemoteWorktrees(): Promise<string[]> {
@@ -159,7 +159,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
 
   /** 远端 Core 的 tasks-index（任务事实属于远端设备）。 */
   function readRemoteTasks(): RemoteTaskRow[] {
-    const db = new DatabaseSync(join(serverHome, ".zcode", "v2", "tasks-index.sqlite"), {
+    const db = new DatabaseSync(join(serverHome, ".codez", "v2", "tasks-index.sqlite"), {
       readOnly: true,
     });
     try {
@@ -174,7 +174,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
   }
 
   function readCliSessionDirectory(taskId: string): string | undefined {
-    const db = new DatabaseSync(join(serverHome, ".zcode", "cli", "db", "db.sqlite"), {
+    const db = new DatabaseSync(join(serverHome, ".codez", "cli", "db", "db.sqlite"), {
       readOnly: true,
     });
     try {
@@ -251,16 +251,16 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
     this.timeout(TEST_TIMEOUT_MS);
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
     await prepareV4ConversationE2E();
-    const testHome = process.env.ZCODE_E2E_HOME_DIR;
+    const testHome = process.env.CODEZ_E2E_HOME_DIR;
     if (
       !testHome ||
-      ![".e2e-home-", "zcode-virtual-project-e2e-"].some((prefix) =>
+      ![".e2e-home-", "codez-virtual-project-e2e-"].some((prefix) =>
         basename(testHome).startsWith(prefix),
       )
     )
       throw new Error("isolated E2E HOME required");
     serverHome = join(testHome, "worktree-core");
-    await mkdir(join(serverHome, ".zcode", "v2"), { recursive: true });
+    await mkdir(join(serverHome, ".codez", "v2"), { recursive: true });
     const core = spawn(
       process.execPath,
       ["--import", "tsx", "test/e2e/fixtures/managed-worktree/remote-core.ts"],
@@ -270,8 +270,8 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
           ...process.env,
           HOME: serverHome,
           USERPROFILE: serverHome,
-          ZCODE_DATA_BASE_DIR: serverHome,
-          ZCODE_DESKTOP_HOME_DIR: serverHome,
+          CODEZ_DATA_BASE_DIR: serverHome,
+          CODEZ_DESKTOP_HOME_DIR: serverHome,
         },
         stdio: ["pipe", "pipe", "pipe"],
       },
@@ -304,7 +304,7 @@ describe("受管 worktree 远程项目 manual-review E2E", () => {
     });
 
     // 本机只登记设备入口；项目与任务的事实都在远端 Core。
-    const db = new DatabaseSync(join(testHome, ".zcode", "v2", "tasks-index.sqlite"));
+    const db = new DatabaseSync(join(testHome, ".codez", "v2", "tasks-index.sqlite"));
     try {
       db.prepare("INSERT INTO hosts(host_id,kind,target_json,membership_id) VALUES(?,?,?,?)").run(
         ready.hostId,

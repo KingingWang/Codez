@@ -3,7 +3,7 @@ import {
   createUuid,
   type BrowserTabResidencyState,
   type BrowserViewRestoredTabShell,
-} from "@zcode/shared";
+} from "@codez/shared";
 import type { PluginUiSidePaneTab } from "@/plugin-ui/contract.js";
 import type {
   ExtensionLogsSidePaneTab,
@@ -595,7 +595,7 @@ export type AttachmentPreviewSource =
       attachmentIndex?: number;
     }
   | { kind: "composer"; attachmentId: string; blob: Blob }
-  /** 编辑态 session-owned 的 Desktop 本地视频：已授权的 zcode-media URL，不是 Blob，不会被输入框 revoke。 */
+  /** 编辑态 session-owned 的 Desktop 本地视频：已授权的 codez-media URL，不是 Blob，不会被输入框 revoke。 */
   | { kind: "composer"; attachmentId: string; url: string }
   /** 只有本机路径的输入框附件（桌面文件选择器）：经本机 host 的文件服务读取。 */
   | { kind: "composer"; attachmentId: string; localPath: string };

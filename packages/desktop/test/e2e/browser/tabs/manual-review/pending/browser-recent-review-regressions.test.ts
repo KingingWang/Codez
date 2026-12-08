@@ -2,8 +2,8 @@ import type { Server } from "node:http";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PlatformChannels } from "@zcode/shared";
-import { TID_BROWSER_MORE_BUTTON, TID_BROWSER_EXPORT_PNG_ITEM } from "@zcode/shared/test-ids";
+import { PlatformChannels } from "@codez/shared";
+import { TID_BROWSER_MORE_BUTTON, TID_BROWSER_EXPORT_PNG_ITEM } from "@codez/shared/test-ids";
 import { clearAppData, clickTestIdByWebDriver } from "#e2e/helpers/desktop-app";
 import {
   openFirstBrowserTab,
@@ -265,7 +265,7 @@ describe("Recent preview review regressions (pending)", () => {
       browser.execute(
         (url) =>
           Object.keys(localStorage)
-            .filter((key) => key.startsWith("zcode-browser-recent-visits:"))
+            .filter((key) => key.startsWith("codez-browser-recent-visits:"))
             .flatMap((key) => JSON.parse(localStorage.getItem(key) ?? "[]"))
             .find((row: { url: string }) => row.url === url),
         `${origin}/same`,
@@ -305,7 +305,7 @@ async function readPreview(url: string): Promise<string> {
   return browser.execute(
     async (target) =>
       new Promise<string>((resolve, reject) => {
-        const open = indexedDB.open("zcode-browser-visit-previews", 1);
+        const open = indexedDB.open("codez-browser-visit-previews", 1);
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const db = open.result;

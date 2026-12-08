@@ -1,7 +1,7 @@
-import type { BrowserBackendDescriptor, BrowserCommand } from "@zcode/shared";
+import type { BrowserBackendDescriptor, BrowserCommand } from "@codez/shared";
 import type { ChromeExtensionHello } from "./chromeExtensionProtocol.js";
 
-const CHROME_EXTENSION_PROVIDER = "zcode-chrome-extension";
+const CHROME_EXTENSION_PROVIDER = "codez-chrome-extension";
 
 /**
  * 取消、超时或断线时，已下发的这些命令可能已经改变页面；结果按 sideEffect "uncertain" 上报，
@@ -49,7 +49,7 @@ export function chromeExtensionDescriptor(
     id: browserId,
     generation,
     type: "extension",
-    name: hello.browserName ? `${hello.browserName} (ZCode extension)` : "Chrome (ZCode extension)",
+    name: hello.browserName ? `${hello.browserName} (Codez extension)` : "Chrome (Codez extension)",
     capabilities: { browser: [], tab: [] },
     // 只宣称真实实现的成员；未实现的能力按 manifest 合同隐藏，不暴露后再报 NotImplemented。
     apiSupportOverrides: {
