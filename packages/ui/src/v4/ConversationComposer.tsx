@@ -291,7 +291,6 @@ export type ConversationComposerSendResult =
   | { status: "openConfigPicker"; picker: V4ComposerConfigPicker }
   | { status: "sent"; commandId: string };
 
-
 type ComposerSubmit = (
   heldQueueDisposition?: "clearQueueAndSend" | "keepQueueAndSend",
   expectedHeldQueueItemIds?: readonly string[],
@@ -1671,7 +1670,15 @@ function ConversationComposerImpl({
       const submittedScopeKey = `${workspaceKey}\0${submittedScopeId}`;
       const guideSnapshotAtSend = snapshotRef.current;
       let cleanupRevision = contentRevisionRef.current;
-      const submission = createSubmissionFromComposer?.() ?? null;
+      // 忙时 UI 草稿可能比线程投影旧；冻结的是投递方式，不是不可修改的配置。
+      const followup =
+        nativeCodexFollowup &&
+        sessionId !== null &&
+        (requestedDelivery !== undefined || isCodexComposerBusy(guideSnapshotAtSend));
+      if (followup && requestedDelivery === undefined) requestedDelivery = "queue";
+      // 保留原有 slash 控制命令的配置上下文；Pane 会单独处理配置快捷键和普通跟进。
+      const submission =
+        followup && !trimmed.startsWith("/") ? null : (createSubmissionFromComposer?.() ?? null);
       const submittedAttachmentIds = attachmentsApi.attachments.map((item) => item.id);
       const submittedAttachmentScopeKey = attachmentsApi.scopeKey;
       if (
@@ -1688,7 +1695,7 @@ function ConversationComposerImpl({
         !remoteAvailable ||
         !submissionReady ||
         runtimeBlocked ||
-        (createSubmissionFromComposer !== undefined && submission === null) ||
+        (!followup && createSubmissionFromComposer !== undefined && submission === null) ||
         attachmentsApi.hasUnreadyAttachments
       ) {
         return;
@@ -2086,7 +2093,6 @@ function ConversationComposerImpl({
       uiStore,
       attachmentsApi,
       captureComposerSubmissionDraftTransaction,
-      codexModelCatalog,
       nativeCodexFollowup,
       conversationSelectionReferences,
       conversationTelemetry,
@@ -2097,6 +2103,7 @@ function ConversationComposerImpl({
       remoteAvailable,
       runtimeBlocked,
       getCodeCommentContexts,
+      handleConfigPickerOpenChange,
       telemetryDraftConfig,
       modelSelectionView,
       onSendText,
@@ -2113,7 +2120,6 @@ function ConversationComposerImpl({
       sessionId,
       snapshotDraftOfEditor,
       updateText,
-      updateComposerContent,
       webElementContexts,
       pptxElementReferences,
       workspaceIdentity,

@@ -181,6 +181,52 @@ async function fixture(
   };
 }
 
+test("legacy settings wait behind V4 admission and cannot write the newly active thread", async (t) => {
+  const h = await fixture(t);
+  const sessionId = h.authority.thread.id;
+  const started = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const turn = { id: "new-active", status: "inProgress", items: [] };
+  h.handlers["turn/start"] = async () => {
+    started.resolve();
+    await release.promise;
+    return { turn };
+  };
+  h.handlers["thread/settings/update"] = () => ({});
+  const send = h.runtime.request(V4_METHODS.command, {
+    type: "sendText",
+    commandId: "send-before-settings",
+    clientId: "desktop-1",
+    sessionId,
+    issuedAt: 1,
+    payload: { text: "start a turn" },
+  });
+  await started.promise;
+  const attempts = [
+    ["session/setModel", { model: { providerId: "openai", modelId: "model-b" } }],
+    ["session/setThoughtLevel", { thoughtLevel: "high" }],
+    ["session/setMode", { mode: "plan" }],
+  ] as const;
+  const updates = Promise.all(
+    attempts.map(([method, payload]) =>
+      assert.rejects(h.runtime.request(method, { sessionId, ...payload }), /active Codex turn/),
+    ),
+  );
+  await tick();
+  release.resolve();
+  assert.equal(commandAckSchema.parse((await send).result).status, "accepted");
+  await updates;
+  assert.equal(h.calls.filter((call) => call.method === "thread/settings/update").length, 0);
+  h.emit("turn/completed", { threadId: sessionId, turn: { ...turn, status: "completed" } });
+  h.emit("thread/status/changed", { threadId: sessionId, status: { type: "idle" } });
+  await tick();
+  await h.runtime.request("session/setThoughtLevel", { sessionId, thoughtLevel: "high" });
+  assert.deepEqual(
+    h.calls.filter((call) => call.method === "thread/settings/update"),
+    [{ method: "thread/settings/update", params: { threadId: sessionId, effort: "high" } }],
+  );
+});
+
 test("historyRuns hydrates inherited items on demand without charging first V4 subscription", async (t) => {
   const h = await fixture(t);
   const original = structuredClone(h.authority.thread);

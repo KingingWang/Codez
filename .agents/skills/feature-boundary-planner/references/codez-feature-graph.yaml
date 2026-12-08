@@ -1184,6 +1184,29 @@ nodes:
     invariants:
       - "3.12.2: all new and cold-resumed runtimes normalize compatibility budget inputs to preflight-v1; runtime preferences never await client/configs for budgeting."
 
+  - id: "capability.codex-followup-settings-isolation"
+    kind: "capability"
+    label: "Codex queue, guide and preemptive sends inherit existing thread settings"
+    aliases:
+      - "Codex busy follow-up"
+      - "Codex 引导配置"
+      - "Codex 排队不能覆盖线程设置"
+    docs:
+      - "specs/codex-desktop-adapter.md"
+      - "specs/codex-permission-modes.md"
+    codeSeeds:
+      - symbol: "ConversationComposer"
+        file: "packages/ui/src/v4/ConversationComposer.tsx"
+      - symbol: "SessionPane"
+        file: "packages/ui/src/v4/SessionPane.tsx"
+      - symbol: "CommandRouter"
+        file: "packages/codex-bridge/src/commands.ts"
+      - symbol: "assertNativeThreadIdleForSettings"
+        file: "packages/codex-bridge/src/control-common.ts"
+    invariants:
+      - "Desktop and mobile follow-ups carry content rather than editing native model, effort, mode, or permissions; legacy fields cannot veto or override delivery."
+      - "Native owns effective settings. V4 and legacy explicit updates share one per-thread admission boundary and require idle."
+
   - id: "capability.selection-side-chat"
     kind: "capability"
     label: "Selection side conversation and App slash shortcuts"

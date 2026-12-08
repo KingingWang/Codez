@@ -32,6 +32,8 @@ pending 时不启动 legacy prepare/prewarm，不允许普通发送或编辑重�
 loading/error 同样 fail closed，不拿旧模型当 fallback。
 目录未就绪时 effective modelSelection 可为空；原始 Composer Draft intent 与正文
 必须保留，恢复后再按目录解析为可提交配置，不能混淆 intent 与 effective selection。
+已绑定线程的忙碌跟进是例外：排队、引导、忙时立即发送不需要草稿配置或目录就绪，
+沿用原生线程设置；目标 Host 和附件仍需就绪。参见 [Codex 跟进规则](codex-desktop-adapter.md)。
 
 ## Feature Relationships / State Owners And Commit Sinks
 

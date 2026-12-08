@@ -29,7 +29,6 @@ import {
 } from "@/settings/codex/codexModelCatalog.js";
 import {
   isCodexComposerBusy,
-  codexSubmissionSettingsAllowed,
   isQueueSendNowAvailable,
 } from "@/settings/codex/codexSubmissionSettings.js";
 import { useCodexMessages } from "@/settings/codex/messages.js";
@@ -4196,6 +4195,12 @@ export function SessionPane({
     ],
   );
 
+  const {
+    catalog: sendCodexCatalog,
+    readCurrent: readSendCodexCatalog,
+    reload: reloadSendCodexCatalog,
+  } = codexModels;
+  const sendModelProviders = modelSelectionView?.providers;
   const dispatchSendTextAfterConfig = useCallback(
     async (
       text: string,
@@ -4260,6 +4265,12 @@ export function SessionPane({
         : parseV4VisibleSlashCommand(text, readyAttachments, {
             contextAttachmentCount,
           });
+      const nativeFollowup =
+        nativeCodexSession &&
+        sessionId !== null &&
+        !options?.interruptedContinueTarget &&
+        (options?.requestedDelivery !== undefined || isCodexComposerBusy(snapshotRef.current));
+      const useThreadSettings = nativeFollowup && slashCommand === null;
 
       // `/plan` 首版只消费纯文本。必须在 provider readiness 和任何 command admission 之前
       // 拒绝附件/context，否则原始 `/plan ...` 会退化成普通 prompt，既绕过产品边界又清空草稿。
@@ -4270,7 +4281,7 @@ export function SessionPane({
 
       // 空 /plan 与模式菜单相同，只编辑当前 Composer，不提前改写 Agent 执行状态。
       if (slashCommand?.kind === "planShortcut") {
-        if (nativeCodexSession && isCodexComposerBusy(snapshotRef.current)) {
+        if (nativeFollowup) {
           toast(codexText.busySettings);
           return "blocked" as const;
         }
@@ -4282,7 +4293,7 @@ export function SessionPane({
       // `/mode` 与 `/model` 本地配置快捷命令：无参数时打开对应选择器，带参数时直接切换配置，
       // 绝不把命令文本作为普通消息发送给模型。
       if (slashCommand?.kind === "modeShortcut") {
-        if (nativeCodexSession && isCodexComposerBusy(snapshotRef.current)) {
+        if (nativeFollowup) {
           toast(codexText.busySettings);
           return "blocked" as const;
         }
@@ -4318,7 +4329,7 @@ export function SessionPane({
       }
 
       if (slashCommand?.kind === "modelShortcut") {
-        if (nativeCodexSession && isCodexComposerBusy(snapshotRef.current)) {
+        if (nativeFollowup) {
           toast(codexText.busySettings);
           return "blocked" as const;
         }
@@ -4333,8 +4344,8 @@ export function SessionPane({
         const explicitProvider = slashIdx > 0 ? modelPart.slice(0, slashIdx).trim() : "";
         const targetModelName = slashIdx > 0 ? modelPart.slice(slashIdx + 1).trim() : modelPart;
 
-        if (nativeCodexSession && codexModels.catalog) {
-          const catalog = codexModels.catalog;
+        if (nativeCodexSession && sendCodexCatalog) {
+          const catalog = sendCodexCatalog;
           const configured = catalog.configuredSelection;
           const matchedGroup = catalog.groups.find(
             (group) =>
@@ -4374,8 +4385,8 @@ export function SessionPane({
           return "blocked" as const;
         }
 
-        if (modelSelectionView) {
-          for (const candidateProvider of modelSelectionView.providers) {
+        if (sendModelProviders) {
+          for (const candidateProvider of sendModelProviders) {
             if (
               explicitProvider &&
               candidateProvider.providerId.toLowerCase() !== explicitProvider.toLowerCase()
@@ -4397,7 +4408,8 @@ export function SessionPane({
           return "blocked" as const;
         }
 
-        const fallbackProvider = explicitProvider || draftConfigRef.current.provider || "";
+        const currentDraft = draftConfigRef.current;
+        const fallbackProvider = explicitProvider || currentDraft.provider || "";
         if (fallbackProvider && targetModelName) {
           handleDraftSelectModel(fallbackProvider, targetModelName);
           if (effortPart) {
@@ -4409,18 +4421,18 @@ export function SessionPane({
         return "blocked" as const;
       }
 
-      if (!draftProjectReady || !(await ensureDraftModelReadyForSend())) {
+      if (!draftProjectReady || (!useThreadSettings && !(await ensureDraftModelReadyForSend()))) {
         return "blocked" as const;
       }
-      if (nativeCodexSession) {
+      if (nativeCodexSession && !useThreadSettings) {
         try {
-          const currentCatalog = await codexModels.readCurrent();
+          const currentCatalog = await readSendCodexCatalog();
           if (!isCodexSelectionReady(currentCatalog, submission?.modelSelection)) {
-            codexModels.reload();
+            reloadSendCodexCatalog();
             return "blocked" as const;
           }
         } catch {
-          codexModels.reload();
+          reloadSendCodexCatalog();
           return "blocked" as const;
         }
       }
@@ -4461,17 +4473,8 @@ export function SessionPane({
         toast(intl.formatMessage({ id: "chat.goal.planModeBlocked" }));
         return "blocked" as const;
       }
-      if (!submission) {
+      if (!useThreadSettings && !submission) {
         logger.warn("[v4-pane] Submission 缺少完整模型或模式配置");
-        return "blocked" as const;
-      }
-      // 原因：native queue/guide 不接受每条输入的设置覆盖。读取目录期间可能变忙，
-      // 必须按最新 snapshot 再验冻结意图；不能静默换成线程配置，也不能清掉草稿。
-      if (
-        nativeCodexSession &&
-        !codexSubmissionSettingsAllowed(submission, snapshotRef.current, options?.requestedDelivery)
-      ) {
-        toast(codexText.settingsMismatch);
         return "blocked" as const;
       }
       const currentRoutingMode = snapshotRef.current?.inputRouting.mode;
@@ -4486,7 +4489,11 @@ export function SessionPane({
         return "confirmationRequired" as const;
       }
       // slash 命令优先：已有 session 直接消费；draft 首发 /goal 复用同一个预热会话。
-      if (slashCommand === null || slashCommand.kind === "sendGoalCommand") {
+      if (
+        !useThreadSettings &&
+        submission &&
+        (slashCommand === null || slashCommand.kind === "sendGoalCommand")
+      ) {
         const original = submission.modelSelection;
         const chosen =
           isDesktop || options?.interruptedContinueTarget
@@ -4506,6 +4513,7 @@ export function SessionPane({
               .draftWorktree
           : null;
       if (draftWorktree) {
+        if (!submission) return "blocked" as const;
         const service = baseWorkspaceServices.managedWorktreeService;
         const projectId = useCodezSessionStore
           .getState()
@@ -4560,7 +4568,7 @@ export function SessionPane({
           snapshotRef.current?.revision,
           heldQueueDisposition,
           expectedHeldQueueItemIds,
-          submission,
+          submission ?? undefined,
         );
         if (consumed === "confirmationRequired") return consumed;
         if (consumed) {
@@ -4587,7 +4595,7 @@ export function SessionPane({
             undefined,
             heldQueueDisposition,
             expectedHeldQueueItemIds,
-            submission,
+            submission ?? undefined,
           );
           return;
         }
@@ -4607,7 +4615,7 @@ export function SessionPane({
           0,
           heldQueueDisposition,
           expectedHeldQueueItemIds,
-          submission,
+          submission ?? undefined,
           (messageId) => reportDraftCreated(targetSessionId, createSourceAtSend, messageId),
         );
         if (consumed === "confirmationRequired") return consumed;
@@ -4626,11 +4634,13 @@ export function SessionPane({
       // admission 写出后的失败或 transport error 不能证明 CLI 没有执行；保留原 binding
       // 的 pending 生命周期，交给 Composer 保留输入，禁止自动换会话/command 重发。
       // 附件 ref 已在 composer 预传状态机中收口。
-      const highspeed = await prepareHighspeedSendContext(
-        targetSessionId,
-        prepareHighspeedTurn,
-        submission.modelSelection,
-      );
+      const highspeed: HighspeedSendContext = useThreadSettings
+        ? { override: {} }
+        : await prepareHighspeedSendContext(
+            targetSessionId,
+            prepareHighspeedTurn,
+            submission?.modelSelection,
+          );
       // Bug 原因：旧「继续」走 retryTurn 回滚历史；现在复用普通 sendText，
       // 但只允许按钮所见的最后一轮仍是中断态，配置屏障和远端 admission 两次校验。
       const continueTarget = options?.interruptedContinueTarget;
@@ -4647,23 +4657,17 @@ export function SessionPane({
       ) {
         return "blocked" as const;
       }
+      const requestedDelivery =
+        options?.requestedDelivery ?? (useThreadSettings ? "queue" : undefined);
       const ack = await dispatchSubmissionCommand(
         "sendText",
         {
           text: effectiveText,
           ...(continueTarget ? { interruptedContinueTarget: continueTarget } : {}),
-          ...submission,
-          ...(options?.requestedDelivery ? { requestedDelivery: options.requestedDelivery } : {}),
+          ...(useThreadSettings ? {} : submission),
+          ...(requestedDelivery ? { requestedDelivery } : {}),
           conversationQuotes: options?.conversationQuotes,
           ...(readyAttachments.length > 0 ? { attachments: readyAttachments } : {}),
-          ...(sessionId && options?.requestedDelivery
-            ? {
-                // Bug 根因：立即发送曾先投影 QueueItem，再等待二次
-                // sendQueuedNow，导致队列中间态外泄且输入框延迟清空。现在由
-                // CLI 原子 stop + start，accepted ACK 即是 Composer 清空边界。
-                requestedDelivery: options.requestedDelivery,
-              }
-            : {}),
           ...(heldQueueDisposition ? { heldQueueDisposition } : {}),
           ...(expectedHeldQueueItemIds ? { expectedHeldQueueItemIds } : {}),
           ...(sharedContextRefs?.length ? { context_refs: sharedContextRefs } : {}),
@@ -4683,7 +4687,7 @@ export function SessionPane({
         undefined,
         undefined,
         // Recent 记录加速前的 Composer 原始选择，不用被覆盖的 payload Selection。
-        submission,
+        useThreadSettings ? undefined : (submission ?? undefined),
       );
       if (ack.reasonCode === "guard.heldQueueConfirmationStale") {
         return "confirmationRequired" as const;
@@ -4721,7 +4725,11 @@ export function SessionPane({
       // 原生 turn/steer 在注入前不进入 queue/list；将本次 native ACK 的
       // commandId 只回传给发起端 Composer，使临时提示可与真实 userInput
       // 的 sourceCommandId 精确对账，不在 Renderer 建立第二份已接纳队列。
-      if (options?.requestedDelivery === "guide") {
+      if (
+        options?.requestedDelivery === "guide" &&
+        (!nativeCodexSession ||
+          (ack.result?.type === "inputAccepted" && ack.result.delivery === "guide"))
+      ) {
         return { status: "sent" as const, commandId: ack.commandId };
       }
     },
@@ -4733,26 +4741,35 @@ export function SessionPane({
       isDesktop,
       nativeCodexSession,
       nativeCodexConfig,
-      codexModels.readCurrent,
-      codexModels.reload,
+      sendCodexCatalog,
+      readSendCodexCatalog,
+      reloadSendCodexCatalog,
+      sendModelProviders,
       codexText,
+      codexAutoReviewSupported,
       captureAcceptedModelSelection,
       dispatchSlashCommand,
+      draftConfigRef,
       draftProjectReady,
       ensureDraftModelReadyForSend,
       availableSelectionSideSlashCommandNames,
       appSlashCommands,
       handleDraftSessionCreated,
+      handleDraftSelectModel,
+      handleDraftSelectThought,
+      handleDraftSwitchMode,
       reportDraftCreated,
       handleOpenSelectionSideConversationWithPrompt,
       invalidateActiveHighspeedCard,
       intl,
       prepareHighspeedTurnFrom,
-      resolveInitialDraftConfig,
-      createSubmissionFromComposer,
       sessionId,
       settleCurrentQueueInputs,
+      viewWorktreeCreation,
       waitForDraftSession,
+      workspaceIdentity,
+      workspaceKey,
+      workspacePath,
     ],
   );
 
@@ -7017,7 +7034,8 @@ export function SessionPane({
       modelSelectionPending={modelSelectionPending}
       submissionReady={
         draftProjectReady &&
-        composerSubmissionReady &&
+        (composerSubmissionReady ||
+          (nativeCodexSession && sessionId !== null && isCodexComposerBusy(snapshot))) &&
         runtimeReady &&
         !recoveringDraft &&
         !modelSelectionPending

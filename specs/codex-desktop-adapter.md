@@ -624,17 +624,34 @@ Acceptance for follow-up delivery:
   between the two mutations. A turn that finishes naturally just before the
   interrupt wins the race; the follow-up start then fails and the draft is
   restored. A failed interrupt never blocks the subsequent start decision.
-- Queue/steer keep the native thread's effective settings. Reject per-input
-  model/reasoning/mode changes that these native methods cannot honor; preempt
-  is exempt because the interrupt settles the old turn before the new
-  `turn/start` applies fresh settings. Editing
-  queued text preserves its existing image/non-text inputs. Reject legacy held
+- Busy follow-ups are content-only. Queue (even if already idle), Guide
+  (including its idle `turn/start` fallback) and busy interrupt-and-send
+  inherit native thread settings. Neither stale nor differing Composer
+  settings may reject these sends or change model, provider, reasoning,
+  collaboration, or permissions. The renderer omits those fields; the Bridge
+  disregards them on these deliveries for older clients and checks the
+  effective thread provider, not the ignored draft provider.
+- Only ordinary idle sends and explicit idle configuration actions can apply
+  settings to an existing thread. Both V4 and legacy configuration requests
+  share the Bridge's per-thread admission order and reject active threads
+  before writing. Idle-only Goal, edit/retry and interrupted continuation stay
+  idle-only. New/forked thread initialization never mutates the source thread.
+  Editing queued text preserves its existing image/non-text inputs. Reject legacy held
   queue item guards (`expectedHeldQueueItemIds`), browser context and
   restricted-tool intents before mutation. A bare legacy `heldQueueDisposition`
   has no held-queue transaction to apply (the projection never reports choice);
   replayable senders (bots, automations, mobile) always carry
   `keepQueueAndSend` for legacy `session/send` parity, so it is accepted and
   ignored rather than rejected.
+
+```text
+Desktop / mobile Composer → existing Host owner/lease → Bridge per-thread admission
+                                                             ├─ follow-up → native queue/steer, or start without config
+Explicit V4 / legacy settings ───────────────────────────────┤
+                                                             └─ active? reject settings write : update native thread
+Native thread (settings + queue owner) → snapshot → desktop continuous / mobile replayable
+```
+
 - Conversation revert does not imply file rewind. File rewind requires a separate
   preview and a supported safe implementation; never use destructive Git reset.
 - Editing/retrying a historical input requires matching epoch/revision and stable

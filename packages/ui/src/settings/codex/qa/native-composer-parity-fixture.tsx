@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { IServiceAccessor } from "@/codex-settings-qa-ui/contract.js";
 import type { ConversationSnapshot } from "@codez/shared/codez-protocol-v4";
 import { ServiceProvider } from "@/hooks/useServices.js";
+import { StoreProvider } from "@/store/StoreProvider.js";
 import {
   bindRemoteWorkspaceIdentity,
   registerRemoteWorkspaceSession,
@@ -123,7 +124,9 @@ export function NativeComposerParityFixture({ services }: { services: IServiceAc
       services={activeServices}
       composerClientNamespace={`qa-native-parity-${mobile}`}
     >
-      <ParityComposer services={activeServices} legacyCalls={legacyCalls} />
+      <StoreProvider broadcastService={activeServices.broadcastService}>
+        <ParityComposer services={activeServices} legacyCalls={legacyCalls} />
+      </StoreProvider>
       <Button onClick={() => setCatalogFailure((value) => !value)}>Toggle catalog failure</Button>
       <MessageFeedbackFixture />
     </ServiceProvider>
@@ -169,7 +172,7 @@ function ParityComposer({
       activeWorks: [],
     },
     inputRouting: { mode: phase === "running" ? "queue" : "startNow" },
-    rows: { totalCount: 1 },
+    rows: { totalCount: 1, window: [], firstRowId: null },
     queue: queueStateSchema.parse({ items: [], autoDrain: false }),
   } as unknown as ConversationSnapshot;
   return (
@@ -226,7 +229,15 @@ function ParityComposer({
         onSelectThought={draft.handleDraftSelectThought}
         onSwitchMode={(value) => draft.handleDraftSwitchMode(value as "custom")}
         onSendText={async (text, options) => {
-          setCommands((value) => [...value, { type: "sendText", text, ...options?.submission }]);
+          setCommands((value) => [
+            ...value,
+            {
+              type: "sendText",
+              text,
+              requestedDelivery: options?.requestedDelivery,
+              ...options?.submission,
+            },
+          ]);
           return "sent";
         }}
       />

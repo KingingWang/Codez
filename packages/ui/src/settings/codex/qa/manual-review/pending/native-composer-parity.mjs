@@ -106,6 +106,38 @@ try {
         assert.equal(await page.getByTestId("v4-queue-resume").count(), 0);
         assert.equal(await page.getByText(/Starts after the current task finishes/).count(), 1);
         assert.equal(await page.getByText(/queue is paused/i).count(), 0);
+        // 本地草稿 B 与原生快照 A 不同；只发送正文和跟进方式，不提交 B。
+        assert.equal((await draft()).modelSelection.modelId, "model-a");
+        await model.click();
+        await page.getByRole("menuitem", { name: "provider-b", exact: true }).click();
+        await page.getByRole("menuitemradio", { name: "model-b", exact: true }).click();
+        await page.getByRole("button", { name: "running", exact: true }).click();
+        const followupChoice = page.getByTestId("v4-codex-followup-mode");
+        await followupChoice.click();
+        await page.getByRole("menuitemradio", { name: /Guide.*current task/i }).click();
+        const beforeFollowups = (await commands()).length;
+        await input.fill("E2E_NATIVE_PARITY guide");
+        await page.getByRole("button", { name: "Steer current run", exact: true }).click();
+        await page.waitForFunction(
+          (count) =>
+            JSON.parse(document.querySelector('[data-testid="parity-commands"]').textContent)
+              .length === count,
+          beforeFollowups + 1,
+        );
+        await input.fill("E2E_NATIVE_PARITY queue");
+        await page.getByRole("button", { name: "Add to queue", exact: true }).click();
+        await page.waitForFunction(
+          (count) =>
+            JSON.parse(document.querySelector('[data-testid="parity-commands"]').textContent)
+              .length === count,
+          beforeFollowups + 2,
+        );
+        assert.deepEqual((await commands()).slice(beforeFollowups), [
+          { type: "sendText", text: "E2E_NATIVE_PARITY guide", requestedDelivery: "guide" },
+          { type: "sendText", text: "E2E_NATIVE_PARITY queue", requestedDelivery: "queue" },
+        ]);
+        assert.equal((await draft()).modelSelection.modelId, "model-b");
+        await page.getByRole("button", { name: "idle", exact: true }).click();
         await verifyMessageFeedback(page, checks);
         assert.deepEqual(errors, []);
         await page.screenshot({ path: join(evidence, `${surface}-${theme}.png`), fullPage: true });

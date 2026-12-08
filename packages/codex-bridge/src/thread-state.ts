@@ -493,7 +493,7 @@ export class ThreadStateStore {
     this.touch(id);
   }
 
-  /** 记住用户显式选择的权限档位（bridge 进程内事实，投影与 queue 守卫共用）。 */
+  /** 记住用户显式选择的权限档位（bridge 进程内事实，供投影和空闲配置迁移使用）。 */
   rememberMode(id: string, mode: string | undefined): void {
     const state = this.states.get(id);
     if (!state) return;

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  assertUnchangedInputSettings,
   decorateNativeThread,
   projectThreadMode,
   rememberThreadMode,
@@ -64,98 +63,6 @@ test("queue text edit preserves only a verified native file reference", async ()
   await assert.rejects(
     replaceQueuedText(queue, "q1", "new", "thread-2", async () => []),
     /unavailable/,
-  );
-});
-
-test("queue/steer cannot silently discard a changed native model or permission intent", () => {
-  const thread = {
-    model: "m",
-    modelProvider: "p",
-    reasoningEffort: "high",
-    sandboxPolicy: { type: "readOnly" },
-    collaborationMode: { mode: "default" },
-  };
-  // 无显式记录 → 投影 custom；同档提交放行，档位/plan/模型变更拒绝。
-  assert.doesNotThrow(() =>
-    assertUnchangedInputSettings(
-      {
-        mode: "custom",
-        planEnabled: false,
-        modelSelection: { modelId: "m", providerId: "p", options: { reasoningLevel: "high" } },
-      },
-      thread,
-    ),
-  );
-  assert.throws(() => assertUnchangedInputSettings({ mode: "build" }, thread), /settings/);
-  assert.throws(() => assertUnchangedInputSettings({ mode: "yolo" }, thread), /settings/);
-  assert.throws(() => assertUnchangedInputSettings({ planEnabled: true }, thread), /settings/);
-  assert.throws(
-    () =>
-      assertUnchangedInputSettings(
-        { modelSelection: { modelId: "different", providerId: "p" } },
-        thread,
-      ),
-    /settings/,
-  );
-  // 记住的显式档位是守卫事实：build 线程上同档放行、异档拒绝。
-  rememberThreadMode(thread, "build");
-  assert.doesNotThrow(() => assertUnchangedInputSettings({ mode: "build" }, thread));
-  assert.throws(() => assertUnchangedInputSettings({ mode: "custom" }, thread), /settings/);
-  // plan 输入按 collaborationMode 维度比较：线程处于 plan 时同档放行，否则视为变更。
-  assert.doesNotThrow(() =>
-    assertUnchangedInputSettings(
-      { mode: "plan" },
-      { ...thread, collaborationMode: { mode: "plan" } },
-    ),
-  );
-  assert.throws(() => assertUnchangedInputSettings({ mode: "plan" }, thread), /settings/);
-});
-
-test("queue/steer accepts custom input on derived relaxed projections", () => {
-  // 无 remembered 档的放宽线程（bridge 重启后）：推导为 yolo/edit；custom 不携带
-  // 权限覆盖意图，queue/steer 不应用设置，必须放行（specs/codex-permission-modes.md）。
-  const relaxed = {
-    model: "m",
-    modelProvider: "p",
-    reasoningEffort: "high",
-    sandboxPolicy: { type: "dangerFullAccess" },
-    approvalPolicy: "never",
-    collaborationMode: { mode: "default" },
-  };
-  assert.equal(projectThreadMode(relaxed), "yolo");
-  assert.doesNotThrow(() =>
-    assertUnchangedInputSettings(
-      {
-        mode: "custom",
-        planEnabled: false,
-        modelSelection: { modelId: "m", providerId: "p", options: { reasoningLevel: "high" } },
-      },
-      relaxed,
-    ),
-  );
-  const autoReviewed = {
-    ...relaxed,
-    sandboxPolicy: { type: "workspaceWrite" },
-    approvalsReviewer: "auto_review",
-  };
-  assert.equal(projectThreadMode(autoReviewed), "edit");
-  assert.doesNotThrow(() => assertUnchangedInputSettings({ mode: "custom" }, autoReviewed));
-  // 本进程记住的显式 yolo 与 custom 草稿同样兼容（线程按用户显式选择运行）。
-  const explicitYolo = { ...relaxed };
-  rememberThreadMode(explicitYolo, "yolo");
-  assert.doesNotThrow(() => assertUnchangedInputSettings({ mode: "custom" }, explicitYolo));
-  // 本进程记住的显式 build 是收紧意图：custom 草稿与之是真实分歧，继续拒绝。
-  const explicitBuild = { ...relaxed };
-  rememberThreadMode(explicitBuild, "build");
-  assert.throws(() => assertUnchangedInputSettings({ mode: "custom" }, explicitBuild), /settings/);
-  // custom 兼容规则不影响其余维度：模型变更仍拒绝。
-  assert.throws(
-    () =>
-      assertUnchangedInputSettings(
-        { mode: "custom", modelSelection: { modelId: "different", providerId: "p" } },
-        relaxed,
-      ),
-    /settings/,
   );
 });
 

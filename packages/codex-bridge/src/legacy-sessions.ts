@@ -2,7 +2,11 @@ import * as shared from "@codez/shared";
 import type { CodexRpcPort } from "./contract.js";
 import type { ThreadStateStore } from "./thread-state.js";
 import { decorateNativeThread, selectionOverrides, turnMode } from "./command-input.js";
-import { turnPermissionIntent } from "./control-common.js";
+import {
+  assertNativeThreadIdleForSettings,
+  assertWritableThreadState,
+  turnPermissionIntent,
+} from "./control-common.js";
 import { isSelectionSideChatThread } from "./selection-side-chat.js";
 import { object, string, unsupported, type JsonObject } from "./json.js";
 import { projectLegacySnapshot } from "./projection.js";
@@ -31,6 +35,14 @@ const SUPPORTED_SESSION_METHODS = new Set([
   "session/setMode",
   "session/close",
 ]);
+
+export function isLegacyThreadSettingsMethod(method: string): boolean {
+  return (
+    method === "session/setModel" ||
+    method === "session/setThoughtLevel" ||
+    method === "session/setMode"
+  );
+}
 
 /**
  * 线程已生效的模型选择 → 控制面视图 override。线程还没有模型事实（新线程水合前）
@@ -186,6 +198,10 @@ export async function handleLegacySession(
     state = await store.ensureFullHistory(sessionId);
   const native = { threadId: sessionId };
   const controlContext = { rpc, cwd: store.cwd, auxiliary: { supports: () => false } };
+  if (isLegacyThreadSettingsMethod(method)) {
+    assertWritableThreadState(state, method);
+    assertNativeThreadIdleForSettings(state.thread);
+  }
   switch (method) {
     case "session/create":
     case "session/read":
@@ -223,6 +239,7 @@ export async function handleLegacySession(
           permissions,
         ),
       };
+      assertNativeThreadIdleForSettings(state.thread);
       await rpc.request("thread/settings/update", settings);
       store.applySettings(sessionId, settings);
       store.rememberMode(sessionId, mode);

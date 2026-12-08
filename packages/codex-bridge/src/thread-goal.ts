@@ -6,8 +6,13 @@ import {
 } from "@codez/shared/codez-protocol-v4";
 import type { CodexRpcPort } from "./contract.js";
 import type { ThreadStateStore, ThreadProjectionState } from "./thread-state.js";
-import { nativeInput, selectionOverrides, turnMode, type ResolveAttachments } from "./command-input.js";
-import { turnPermissionIntent } from "./control-common.js";
+import {
+  nativeInput,
+  selectionOverrides,
+  turnMode,
+  type ResolveAttachments,
+} from "./command-input.js";
+import { assertNativeThreadIdleForSettings, turnPermissionIntent } from "./control-common.js";
 import { object, unsupported, type JsonObject } from "./json.js";
 import type { CodexProviderKeyGate } from "./provider-key-gate.js";
 import { codexThreadProviderId } from "./commands-edit-retry.js";
@@ -97,6 +102,7 @@ export async function executeThreadGoalCommand(params: {
     const objective = p.text.trim();
     if (!objective) throw new Error("Goal objective cannot be empty");
     if (running) throw new Error("Wait for the active turn before setting a goal");
+    assertNativeThreadIdleForSettings(state.thread);
     await providerKeyGate?.assertTurnAllowed(
       p.modelSelection?.providerId ?? codexThreadProviderId(state.thread),
     );
@@ -114,6 +120,7 @@ export async function executeThreadGoalCommand(params: {
           permissions,
         ),
       };
+      assertNativeThreadIdleForSettings(state.thread);
       await rpc.request("thread/settings/update", settings);
       store.applySettings(sessionId, {
         ...settings,
@@ -184,4 +191,3 @@ export async function executeThreadGoalCommand(params: {
   }
   return undefined;
 }
-

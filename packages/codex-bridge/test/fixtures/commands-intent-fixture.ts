@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
 import type { TestContext } from "node:test";
 import { codexQueuedSubmissionSchema } from "../../src/codex-types.js";
-import { queueMutations, setup, sessionId, textInput } from "./commands-fixture.js";
-
-const currentSelection = {
-  providerId: "openai",
-  modelId: "fixture-model",
-  options: { reasoningLevel: "medium" },
-};
+import { createCodexProviderKeyGate } from "../../src/provider-key-gate.js";
+import {
+  attachment,
+  deferred,
+  queueMutations,
+  setup,
+  sessionId,
+  textInput,
+  turn,
+} from "./commands-fixture.js";
 const routes = [
   { busy: false, delivery: "queue", method: "thread/queue/add" },
+  { busy: false, delivery: "guide", method: "turn/start" },
   { busy: true, delivery: "queue", method: "thread/queue/add" },
   { busy: true, delivery: "guide", method: "turn/steer" },
   { busy: true, delivery: undefined, method: "thread/queue/add" },
+  { busy: true, delivery: "startNow", method: "turn/start" },
 ] as const;
 
 function settings(h: Awaited<ReturnType<typeof setup>>, mode = "build", planEnabled = false) {
@@ -30,8 +35,7 @@ function settings(h: Awaited<ReturnType<typeof setup>>, mode = "build", planEnab
     },
   });
   h.store.markStarted(structuredClone(h.authority.thread));
-  // 显式档位是 bridge 进程内事实；queue/steer 守卫按记住的档位投影比较
-  // （specs/codex-permission-modes.md）。plan 是独立维度，不进权限档位记忆。
+  // 跟进输入不得重写 bridge 记住的档位，或变更独立的 Plan 维度。
   if (mode !== "plan") h.store.rememberMode(sessionId, mode);
   h.rpc.handlers.set("thread/queue/add", () => ({
     queuedSubmission: {
@@ -42,124 +46,131 @@ function settings(h: Awaited<ReturnType<typeof setup>>, mode = "build", planEnab
   }));
 }
 
-/** Executable admission spec: queue/steer cannot carry per-input settings. Compare
- * explicit intent to native effective settings; never acknowledge a silently lost change.
- * Rejection is before native mutation, not a compensating settings update or local queue.
- */
 export async function verifyNativeInputIntent(t: TestContext) {
-  const differences = [
-    ["model", { modelSelection: { ...currentSelection, modelId: "other-model" } }],
-    ["provider", { modelSelection: { ...currentSelection, providerId: "other-provider" } }],
-    ["effort", { modelSelection: { ...currentSelection, options: { reasoningLevel: "high" } } }],
-    ["permissions", { mode: "yolo" }],
-    ["plan-mode", { mode: "plan" }],
-    ["plan-enabled", { planEnabled: true }],
-  ] as const;
   for (const route of routes) {
-    for (const [field, change] of differences) {
-      await t.test(
-        `${route.busy}:${route.delivery} rejects changed ${field} before RPC`,
-        async (t) => {
-          const h = await setup(t, route.busy);
-          settings(h);
-          const before = structuredClone(h.state.thread);
-          const command = h.command("sendText", {
-            text: "input",
-            requestedDelivery: route.delivery,
-            ...change,
-          });
-          const ack = await h.execute(command);
-          assert.equal(
-            ack.status,
-            "failed",
-            `${field} must not silently execute with old settings`,
-          );
-          assert.ok(ack.message, "unsupported intent must be explained");
-          assert.deepEqual(h.rpc.calls, [], "no admission/settings RPC may precede rejection");
-          assert.deepEqual(h.state.thread, before);
-          assert.deepEqual(
-            await h.execute(command),
-            ack,
-            "duplicate rejection replays without RPC",
-          );
-          assert.deepEqual(h.rpc.calls, []);
-        },
-      );
-    }
     await t.test(
-      `${route.busy}:${route.delivery} accepts identical explicit settings`,
+      `${route.busy}:${route.delivery} accepts content without applying stale client settings`,
       async (t) => {
         const h = await setup(t, route.busy);
-        settings(h);
-        const ack = await h.execute(
-          h.command(
-            "sendText",
-            {
-              text: "input",
-              requestedDelivery: route.delivery,
-              modelSelection: currentSelection,
-              mode: "build",
-              planEnabled: false,
-            },
-            "same-settings",
-          ),
-        );
+        settings(h, "build", true);
+        h.context.providerKeyGate = createCodexProviderKeyGate({
+          rpc: h.rpc,
+          blockedProviderIds: new Set(["stale-provider"]),
+        });
+        const command = h.command("sendText", {
+          text: "input",
+          requestedDelivery: route.delivery,
+          modelSelection: {
+            providerId: "stale-provider",
+            modelId: "stale-model",
+            options: { reasoningLevel: "high" },
+          },
+          mode: "yolo",
+          planEnabled: false,
+        });
+        const {
+          turns: _turns,
+          status: _status,
+          updatedAt: _updatedAt,
+          ...before
+        } = structuredClone(h.state.thread);
+        const ack = await h.execute(command);
         assert.equal(ack.status, "accepted", ack.message);
         assert.deepEqual(h.rpc.params(route.method), [
           {
             threadId: sessionId,
             input: textInput("input"),
-            clientUserMessageId: "same-settings",
+            clientUserMessageId: command.commandId,
             ...(route.method === "turn/steer" ? { expectedTurnId: "live-turn" } : {}),
           },
         ]);
         assert.deepEqual(
           h.rpc.methods(),
-          route.method === "turn/steer"
-            ? ["turn/steer"]
-            : ["thread/queue/add", "thread/queue/list"],
+          route.method === "thread/queue/add"
+            ? ["thread/queue/add", "thread/queue/list"]
+            : [
+                ...(route.busy && route.delivery === "startNow" ? ["turn/interrupt"] : []),
+                route.method,
+              ],
         );
+        const {
+          turns: _newTurns,
+          status: _newStatus,
+          updatedAt: _newUpdatedAt,
+          ...after
+        } = h.state.thread;
+        assert.deepEqual(after, before);
+        const calls = h.rpc.calls.length;
+        assert.deepEqual(await h.execute(command), ack);
+        assert.equal(h.rpc.calls.length, calls);
       },
     );
   }
-  for (const [mode, planEnabled] of [
-    ["yolo", false],
-    ["plan", true],
-  ] as const) {
-    await t.test(`guide retains matching ${mode} but rejects explicit downgrade`, async (t) => {
-      const h = await setup(t, true);
-      settings(h, mode, planEnabled);
-      const same = await h.execute(
-        h.command(
-          "sendText",
-          {
-            text: "same",
-            mode,
-            planEnabled,
-            requestedDelivery: "guide",
-            modelSelection: currentSelection,
-          },
-          "same-mode",
-        ),
-      );
-      assert.equal(same.status, "accepted", same.message);
-      const before = structuredClone(h.rpc.calls);
-      const different = await h.execute(
-        h.command(
-          "sendText",
-          {
-            text: "different",
-            mode: "build",
-            planEnabled: false,
-            requestedDelivery: "guide",
-          },
-          "change-mode",
-        ),
-      );
-      assert.equal(different.status, "failed");
-      assert.deepEqual(h.rpc.calls, before, "downgrade cannot be silently ignored");
+  await t.test("guide settling during attachment resolution starts without settings", async (t) => {
+    const h = await setup(t, true);
+    settings(h);
+    const resolving = deferred();
+    const release = deferred();
+    const attachmentInput = { type: "localImage", path: "/workspace/fixture.png" };
+    h.context.attachments = async () => {
+      resolving.resolve();
+      await release.promise;
+      return [attachmentInput];
+    };
+    const command = h.command("sendText", {
+      text: "late guide",
+      requestedDelivery: "guide",
+      attachments: [attachment],
+      mode: "yolo",
+      planEnabled: true,
     });
-  }
+    h.rpc.handlers.set("turn/start", () => ({ turn: turn("next-turn") }));
+    const pending = h.execute(command);
+    await resolving.promise;
+    await h.store.apply({
+      method: "turn/completed",
+      params: { threadId: sessionId, turn: { ...turn(), status: "completed" } },
+    });
+    await h.store.apply({
+      method: "thread/status/changed",
+      params: { threadId: sessionId, status: { type: "idle" } },
+    });
+    release.resolve();
+    const ack = await pending;
+    assert.deepEqual(ack.result, {
+      type: "inputAccepted",
+      delivery: "startNow",
+      inputId: command.commandId,
+    });
+    assert.deepEqual(h.rpc.calls, [
+      {
+        method: "turn/start",
+        params: {
+          threadId: sessionId,
+          input: [...textInput("late guide"), attachmentInput],
+          clientUserMessageId: command.commandId,
+        },
+      },
+    ]);
+  });
+  await t.test("guide still checks the effective provider's key", async (t) => {
+    const h = await setup(t, true);
+    settings(h);
+    h.context.providerKeyGate = createCodexProviderKeyGate({
+      rpc: h.rpc,
+      blockedProviderIds: new Set(["openai"]),
+    });
+    const ack = await h.execute(
+      h.command("sendText", {
+        text: "input",
+        requestedDelivery: "guide",
+        modelSelection: { providerId: "other", modelId: "other" },
+      }),
+    );
+    assert.equal(ack.status, "failed");
+    assert.match(ack.message ?? "", /provider "openai"/);
+    assert.deepEqual(h.rpc.calls, []);
+  });
   await verifyHeldIntent(t);
   await verifyQueueTextEdit(t);
 }
