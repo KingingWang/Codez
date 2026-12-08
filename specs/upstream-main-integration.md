@@ -40,11 +40,11 @@ Composer 草稿按 scope 恢复，不按正文变化重放；按钮投影必须�
 | 项       | 约束                                                                          |
 | -------- | ----------------------------------------------------------------------------- |
 | 目的     | 将 Codez 定制提交迁移到 ZCode 上游 main，保留已有产品行为                     |
-| 上游     | `fec975905a2abd4c07e35c40d51fa097a2258ec9`，3.18.2                            |
-| 原项目   | `38ef71e1cde75ba1ed8d56c8adeaa0400867e776`                                    |
-| 原基准   | `b95ebaffe` → `a35460ec6cef530293206a8a95668d92606de15d`（原重命名提交）      |
-| 新基准   | `27e6bf6207a9edaf05a4f4e0881bab9ec33afb3c`，纯产品品牌及路径转换              |
-| 本地备份 | `backup/pre-rebase-3.18.0-local`                                              |
+| 上游     | `82a618d43999f50b22115cfba5d602ec2c6b9e8b`，4.2.0                             |
+| 原项目   | `3858c0e22cc3e27372d81d4b588ff59f137daa94`                                    |
+| 原基准   | `25163202468`（原重命名提交）                                                 |
+| 新基准   | `bbcdc8a7554ac97643b80ff42ac1d7b6fc4e2fab`，纯产品品牌及路径转换              |
+| 本地备份 | `pre-rebase/2026-12-08-3858c0e`                                               |
 | 改动层   | presentation / validation / persistence / recovery 的兼容迁移，不新增产品语义 |
 | 模式     | impact-only；既有 spec 和回归证据继续定义产品行为                             |
 | 范围外   | 新执行后端、第二个运行时、用户数据修复、原生 Codex HOME 修改                  |
@@ -233,10 +233,15 @@ Node/tsx 测试独立执行，不能以 Vitest 未选中冒充通过。
 构建目标、四个远端目标及所有原生 smoke；`mobile-remote-pages` 保留加密、Gzip、
 pairing、路由、OAuth、恢复等最终回放后的定向文件及扩展构建/Pages 发布流程。
 
+4.2.0 的 Android 作业对 `pnpm install --frozen-lockfile` 中已确认的 `ERR_PNPM_ENOENT`
+临时 `_tmp_` 路径 rename 竞态只重试一次。锁文件或其他错误立即保留原退出码；
+第二次失败直接阻断后续打包。子代理设置回归使用真实语言上下文形状，分别验证内置
+“Default”和插件“Inherit default”，并保持按所属 scope 读写模型的断言。
+
 按顺序执行 pnpm install、typecheck、bridge test、test:codex、CLI build 与冲突相关定向验证，
-最后 `CODEZ_PRE_PUSH_BASE=27e6bf6207a9edaf05a4f4e0881bab9ec33afb3c pnpm verify:pre-push`。
+最后 `CODEZ_PRE_PUSH_BASE=bbcdc8a7554ac97643b80ff42ac1d7b6fc4e2fab pnpm verify:pre-push`。
 报告真实失败及允许的环境限制。
-远端原 main 先备份至 `backup/pre-rebase-3.18.0`，发布使用原远端 SHA 的显式 force-with-lease。
+远端原 main 先备份至 `backup/pre-rebase-4.2.0`，发布使用原远端 SHA 的显式 force-with-lease。
 测试完成后、最终 pre-push 与提交前再次 fetch `origin/main`；若相对备份点有新增定制提交，
 先核查并回放这些增量，不能把旧 fork 基准重新 rebase 进已迁移的新历史。
 push 成功后仅跟踪最终发布 SHA 的构建，使用 `clock.sleep` 每十分钟查询一次；

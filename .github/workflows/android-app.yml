@@ -39,7 +39,23 @@ jobs:
         with:
           node-version: 24.14.0
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Install dependencies (retry known transient pnpm rename failure)
+        shell: bash
+        run: |
+          set -uo pipefail
+          install_log="$(mktemp)"
+          trap 'rm -f -- "$install_log"' EXIT
+          pnpm install --frozen-lockfile 2>&1 | tee "$install_log"
+          install_status=${PIPESTATUS[0]}
+          if (( install_status == 0 )); then
+            exit 0
+          fi
+          # Android run 48010570251 命中 hoisted esbuild 临时目录 rename 竞态；不重试锁文件等真实错误。
+          if ! grep -qE 'ERR_PNPM_ENOENT.*rename.*_tmp_' "$install_log"; then
+            exit "$install_status"
+          fi
+          echo "::warning::pnpm install 命中已知临时路径 rename 竞态，重试一次"
+          pnpm install --frozen-lockfile
       - name: Build and stage Web remote assets into Android APK
         env:
           CODEZ_ENV: production

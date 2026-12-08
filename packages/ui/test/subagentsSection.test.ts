@@ -480,6 +480,8 @@ vi.mock("@/settings/model-provider-section/useEnterpriseCodingPlanProducts.js", 
 
 vi.mock("@/i18n/IntlProvider.js", () => ({
   useCodezIntl: () => ({
+    // 4.2 的插件分组标题按当前语言格式化，夹具需要和生产上下文一样提供 locale。
+    locale: "en-US",
     intl: {
       formatMessage: ({ id }: { id: string }, values?: Record<string, string | number>) => {
         const messages: Record<string, string> = {
@@ -516,6 +518,8 @@ vi.mock("@/i18n/IntlProvider.js", () => ({
           "settings.scope.user": "User",
           "settings.subagents.model.select": "Select model",
           "settings.subagents.model.inherit": "Inherit default",
+          "settings.subagents.model.defaultBuiltIn": "Default",
+          "settings.subagents.model.followMain": "Follow main model",
           "settings.subagents.model.defaultMain": "Inherit default",
           "settings.subagents.model.main": "Main model",
           "settings.subagents.reasoningUnavailable": "Reasoning effort unavailable",
@@ -1023,13 +1027,13 @@ describe("SubagentsSection", () => {
 
     expect(html).toContain("Explore");
     expect(html).toContain("code-reviewer");
-    expect(html).toContain("Inherit default");
+    expect(html).toContain("Default");
     expect(html).toContain("gpt-5.4");
     expect(capturedModelConfigSelects).toEqual([
       expect.objectContaining({
         normalizedValue: "inherit",
         showManageModelsAction: false,
-        triggerLabel: "Inherit default",
+        triggerLabel: "Default",
         contentSide: "top",
         contentAlign: "end",
       }),
@@ -1155,13 +1159,13 @@ describe("SubagentsSection", () => {
 
     const html = await renderSubagentsSection();
     const generalPurposePicker = capturedModelConfigSelects.find(
-      (picker) => picker.triggerLabel === "Inherit default",
+      (picker) => picker.triggerLabel === "Default",
     );
     const explorePicker = capturedModelConfigSelects.find(
       (picker) => picker.normalizedValue === "custom:custom-openai:glm-5.2",
     );
 
-    expect(html).toContain("Inherit default");
+    expect(html).toContain("Default");
     expect(explorePicker).toMatchObject({
       normalizedValue: "custom:custom-openai:glm-5.2",
       triggerLabel: "glm-5.2",
@@ -1171,7 +1175,7 @@ describe("SubagentsSection", () => {
     expect(explorePicker?.footerActions).toContainEqual(
       expect.objectContaining({
         key: "subagent-model:built-in-default",
-        label: "Inherit default",
+        label: "Default",
         selected: false,
       }),
     );
