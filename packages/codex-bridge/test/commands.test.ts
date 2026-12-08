@@ -66,7 +66,21 @@ test("create rejects another workspace before any native mutation", async (t) =>
   assert.equal(ack.status, "failed");
   assert.deepEqual(h.rpc.calls, []);
 });
-test("native input intent is never silently lost", verifyNativeInputIntent);
+test("native follow-up delivery inherits thread settings", verifyNativeInputIntent);
+
+test("active native thread rejects explicit V4 configuration without a turn row", async (t) => {
+  const h = await setup(t);
+  h.state.thread.status = { type: "active", activeFlags: [] };
+  for (const command of [
+    h.command("switchModelConfig", { provider: "openai", model: "new-model", thought: "high" }),
+    h.command("switchCollaborationMode", { mode: "plan" }),
+  ]) {
+    const ack = await h.execute(command);
+    assert.equal(ack.status, "rejected");
+    assert.equal(ack.reasonCode, "guard.codex.activeTurn");
+  }
+  assert.deepEqual(h.rpc.calls, []);
+});
 test("explicit legacy browser context still fails before idle/busy native admission", async (t) => {
   for (const busy of [false, true]) {
     await t.test(busy ? "busy" : "idle", async (t) => {

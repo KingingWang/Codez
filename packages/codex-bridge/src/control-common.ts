@@ -6,7 +6,26 @@ import {
   type NativePermissionDefaults,
   type TurnPermissionIntent,
 } from "./command-input.js";
-import type { JsonObject } from "./json.js";
+import { object, type JsonObject } from "./json.js";
+import { findLastTurnWithStatus } from "./thread-index.js";
+
+export function isNativeThreadBusy(thread: JsonObject): boolean {
+  // status/changed 可能先于 turn/started；两种原生事实都不活跃才允许改配置。
+  return (
+    object(thread.status ?? {}).type === "active" ||
+    findLastTurnWithStatus(thread, "inProgress") !== undefined
+  );
+}
+
+export class ActiveThreadSettingsError extends Error {
+  constructor() {
+    super("Wait for the active Codex turn to finish before changing thread settings");
+  }
+}
+
+export function assertNativeThreadIdleForSettings(thread: JsonObject): void {
+  if (isNativeThreadBusy(thread)) throw new ActiveThreadSettingsError();
+}
 
 export class ControlError extends Error {
   constructor(

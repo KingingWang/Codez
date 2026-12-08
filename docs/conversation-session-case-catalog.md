@@ -54,6 +54,17 @@ MNCP-01～07 接受 native busy 锁、跨 provider 即时选择与普通发送�
 未就绪 fail closed、scope 隔离、native queue 展示和消息行能力门控；新浏览器候选保持 pending，
 不自动提升为正式 E2E。实际覆盖层级见 coverage matrix。
 
+## Codex 跟进输入继承线程设置（CFI）
+
+规格：[Codex Desktop adapter](../specs/codex-desktop-adapter.md)。桌面/远控共享
+Composer 和原生准入；设置差异代表旧草稿而非可执行的跟进意图。不重复验证模型目录选项组合。
+
+| ID    | 前置与动作                                                         | 必须断言                                                                           |
+| ----- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| CFI01 | 受控原生轮次运行中，本地草稿与线程设置不同，提交引导及排队         | 引导进入同一轮，队列仍为下一轮；两次跟进都不携带设置，不报配置差异，不改变原生配置 |
+| CFI02 | 旧端带差异字段，显式 Guide 到达时已空闲、空闲 Queue 或忙时立即发送 | 只调用相应内容 RPC，配置与有效 provider 不被更改；相同命令 ID 不重复接纳           |
+| CFI03 | 原生线程 active（含 turn 行尚未到达），调用 V4 与 legacy 配置命令  | 不发设置 RPC；随后空闲时同类配置仍可生效                                           |
+
 ## 会话 ID 兼容（SID，2026-10-28 accepted）
 
 规格：[Session identity compatibility](session-context-tool.md#session-identity-compatibility)。

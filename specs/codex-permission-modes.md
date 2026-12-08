@@ -21,17 +21,17 @@ Plan 保持独立勾选维度（`planEnabled` → `collaborationMode`），与�
 
 - 生效权限的唯一所有者是原生线程；bridge `ThreadStateStore` 持有投影缓存，并额外记住"用户最近一次显式选择的档位"（bridge 进程内存，不落盘、不跨进程）。
 - 投影输入必须完整：`thread/start` / `thread/resume` / `thread/fork` 响应在顶层携带 `approvalPolicy` / `approvalsReviewer` / `sandbox`（`Thread` 结构体本身不含权限字段），水合装饰必须合并 `approvalsReviewer`（丢失会把 edit 线程误投影为 custom，切 custom 时漏发恢复覆盖）；`thread/settings/updated` 事件同步更新 `approvalsReviewer`（外部 CLI/另一窗口的变更不能被投影吞掉）。
-- 投影规则（snapshot `config.mode` 与 queue 守卫共用同一推导）：
+- 投影规则（snapshot `config.mode`）：
   1. 本进程记住的显式档位优先；
   2. 否则按线程生效值推导：仅当 `sandboxPolicy.type === "dangerFullAccess" && approvalPolicy === "never" && approvalsReviewer !== "auto_review"` 时推导为 `yolo`（若 `config.toml` 只配了 `danger-full-access` 而 `approvalPolicy` 仍为 `on-request` 等非 `never` 值，不属于完整 `yolo`，不得误投影为 `yolo`，否则既让 UI 标签与实际弹窗行为错位，又会导致用户显式选 `yolo` 时被 `mode !== projectThreadMode(thread)` 判定为无迁移而漏发 `approvalPolicy:"never"`）；`approvalsReviewer=auto_review → edit`；其余 → `custom`（无显式选择即跟随原生，与旧 build "保留原生权限"行为等价）。
-- queue/steer 守卫的档位维度按"是否携带覆盖意图"判定：`custom` 不请求权限覆盖（queue/steer 从不应用设置），与 `custom` 及推导出的放宽档（`yolo`/`edit`）投影兼容——bridge 重启后 remembered 档丢失会把"跟随 config.toml"的持久化草稿误判为覆盖意图，导致 busy 引导/排队被永久拒绝。`build` 投影只来自本进程记住的显式收紧，`custom` 草稿与之是真实分歧，仍拒绝。UI 的 `codexSubmissionMatchesThread` 与 bridge 的 `assertUnchangedInputSettings` 必须保持同一条规则。
-- 档位切换只编辑草稿，随下一次 startNow 提交经 `turn/start` 生效；busy/queue 场景维持既有守卫（per-input 设置变更拒绝 + UI toast）。
+- 排队、引导（包括到达时已空闲）和忙时立即发送只提交内容，沿用原生权限与 Plan 状态。旧客户端附带的档位或 Plan 字段不比较、不应用，不因投影差异阻断发送。
+- 空闲时档位切换可以编辑草稿并随普通发送生效；显式 V4/legacy 设置命令也只允许在空闲时修改生效设置。忙碌时保持菜单与配置快捷键锁定。
 - `custom → 放宽态恢复`：bridge 读取 `config/read` 的 `sandbox_mode` / `approval_policy` / `approvals_reviewer` 显式下发；读取失败或值为 granular 等不可映射形态时，回退 `workspaceWrite + on-request + user` 基线。恢复动作必须复位 `approvalsReviewer`，不允许只改沙箱留下 AI 代批。
 
 ## 能力探测与降级
 
 - bridge `runtime/capabilities` 新增 `autoReviewApprovals`：探测原生 `guardian_approval` feature（`experimentalFeature/list`）与 `configRequirements/read` 的 `requirements.allowedApprovalsReviewers`（wire 为 camelCase；来源配置项即 `allowed_approvals_reviewers`，旧别名 `guardian_subagent` 与 `auto_review` 等价对待）；两者均允许才 `supported`，否则 `unsupported`。探测结果（含失败）按 bridge 进程缓存，进程重启后重新探测；UI 侧在 runtime 重启 / transport 替换后重新 hello，刷新期间按不可用处理（fail-closed）。
-- 桌面端与手机扫码远控（`web-remote-replayable`）连接 Codex Host 时均读取同一份 `hello.capabilities`：对端确认为 Codex bridge（`useCodexNativeHost`）后，composer 开启 Codex 四档权限菜单（含 `custom`），并复用同一 `autoReviewApprovals` 门控与忙碌期队列/引导配置守卫。
+- 桌面端与手机扫码远控（`web-remote-replayable`）连接 Codex Host 时均读取同一份 `hello.capabilities`：对端确认为 Codex bridge（`useCodexNativeHost`）后，composer 开启 Codex 四档权限菜单（含 `custom`），并复用同一 `autoReviewApprovals` 门控与忙碌期只提交内容的规则。
 - 能力非 `supported` 时，composer 隐藏 `edit` 档；已持久化的 `edit` 草稿在 Codex scope 归一化为 `custom`。
 - 旧 peer 缺省该能力字段时按 `unsupported` 解析（协议字段为 optional，UI 投影缺省即隐藏）。
 
@@ -39,7 +39,7 @@ Plan 保持独立勾选维度（`planEnabled` → `collaborationMode`），与�
 
 - Codex 会话新任务草稿默认档为 `custom`（不静默覆盖用户 config.toml）。
 - 手机扫码远控在 Codex Host 下没有桌面本地 `codexCatalog`，模型与档位候选经 `IModelSelectionService`（`createCodexModelSelectionService`）读取；其权限档初始化、存量 `build` 代际归一、`edit` 能力门控与提交冻结同样走 Codex 规则（新任务默认 `custom`，已有会话保留 `sessionConfig.mode` / `planEnabled` 并从 `sessionConfig` 补齐 `modelSelection`）。
-- 同一会话跨端配置同步（方案一）：对于已绑定的 Codex 会话（`sessionId !== null`），当另一端（桌面端或手机端）提交消息或更新线程配置使权威 `snapshot.config`（`mode`、`planEnabled`、`provider`、`model`、`thought`）相对于当前端上次观测到的有效线程配置发生变化时，当前端同步将该变化合并进本地会话草稿（保留未发送文本与本地编辑内容），避免桌面端与手机端交替发消息时配置脱节或因设置不一致触发 busy queue/guide 拒绝；若 `snapshot.config` 未发生变化，用户在本端未发送的菜单选择不会被重复快照覆盖。
+- 同一会话跨端配置同步（方案一）：对于已绑定的 Codex 会话（`sessionId !== null`），当另一端（桌面端或手机端）更新线程配置使权威 `snapshot.config`（`mode`、`planEnabled`、`provider`、`model`、`thought`）相对于当前端上次观测到的有效线程配置发生变化时，当前端同步将该变化合并进本地会话草稿（保留未发送文本与本地编辑内容）；若 `snapshot.config` 未发生变化，用户在本端未发送的菜单选择不会被重复快照覆盖。跟进投递不依赖该同步先完成。
 - 存量持久化草稿：`yolo` 保留（语义不变）；升级前写入的 `build`（草稿缺少 `permissionModeGen:2` 代际标记）在展示与提交层归一为 `custom`——旧 build 语义（保留原生权限）与新 custom 等价，直接下发 build 会被 bridge 当成显式迁移而静默改写线程权限；新版本下用户显式选择的 `build` 写入代际标记，原样保留。`edit` 在能力可用时自然获得 Approve for me 语义，不可用时按上节归一化。
 - `custom` 只属于 Codex 链路：残留草稿落到非 Codex 链路时 UI 展示/提交归一为 `build`，Codez Agent CLI admission（`resolveSubmittedExecutionState` / `switchCollaborationMode`）对 `custom` 显式拒绝（failed ACK），不允许静默降档。
 - `submissionModeSchema` 增加 `custom`；`codezSessionModeSchema` 增加 `custom`（additive，旧运行时不产生该值，`normalizeAvailableCodezMode` 对未知值仍回退 build）。

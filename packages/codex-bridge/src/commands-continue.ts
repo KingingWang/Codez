@@ -6,7 +6,7 @@ import type {
 import type { CodexRpcPort } from "./contract.js";
 import type { ThreadProjectionState, ThreadStateStore } from "./thread-state.js";
 import { selectionOverrides, turnMode } from "./command-input.js";
-import { turnPermissionIntent } from "./control-common.js";
+import { assertNativeThreadIdleForSettings, turnPermissionIntent } from "./control-common.js";
 import { array, object, string, type JsonObject } from "./json.js";
 import { projectThread } from "./projection.js";
 import { isHiddenContinuationUserMessage } from "./projection-item-extras.js";
@@ -136,6 +136,7 @@ export async function executeInterruptedTurnContinue(input: {
 
   const native = { threadId: sessionId };
   const controlContext = { rpc, cwd: store.cwd };
+  assertNativeThreadIdleForSettings(state.thread);
   const permissions = await turnPermissionIntent(controlContext, state.thread, payload.mode);
   const settingsOverrides = {
     ...selectionOverrides(payload.modelSelection),
@@ -148,6 +149,7 @@ export async function executeInterruptedTurnContinue(input: {
       permissions,
     ),
   };
+  assertNativeThreadIdleForSettings(state.thread);
 
   if (!hasCompletedToolInCodexTurn(lastTurn)) {
     const originalInput = findOriginalUserInputForInterruptedTurn(turns, lastTurnIndex);
@@ -166,6 +168,7 @@ export async function executeInterruptedTurnContinue(input: {
       clientUserMessageId: command.commandId,
       ...settingsOverrides,
     };
+    assertNativeThreadIdleForSettings(state.thread);
     const response = await rpc.request("turn/start", turnParams);
     store.applySettings(sessionId, {
       ...turnParams,

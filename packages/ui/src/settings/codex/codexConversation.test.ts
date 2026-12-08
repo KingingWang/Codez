@@ -7,13 +7,7 @@ import {
 } from "@/v4/composer/composerSubmissionConfig.js";
 import { codexQuestionAnswer, readCodexQuestions } from "./codexQuestions.js";
 import { resolveDesktopRuntimePreferences } from "./codexRuntimePreferences.js";
-import {
-  codexSubmissionSettingsAllowed,
-  isCodexComposerBusy,
-  isQueueSendNowAvailable,
-  resolveCodexPrewarmConfig,
-} from "./codexSubmissionSettings.js";
-import type { ConversationSnapshot } from "@codez/shared/codez-protocol-v4";
+import { isQueueSendNowAvailable, resolveCodexPrewarmConfig } from "./codexSubmissionSettings.js";
 import {
   readCodexModelCatalog,
   resolveCodexSelection,
@@ -541,109 +535,6 @@ test("explicit native custom model survives incomplete discovery without invente
     assert.deepEqual(resolveCodexSelection(result, explicit), explicit);
     assert.equal(isCodexSelectionReady(result, explicit), true);
   }
-});
-
-test("native busy guide and idle queue reject changed settings but allow equal settings and startNow", () => {
-  const submission = { modelSelection: selection, mode: "build" as const, planEnabled: false };
-  const snapshot = {
-    control: { phase: "running", canStop: true, stopState: "stoppable" },
-    config: {
-      provider: selection.providerId,
-      model: selection.modelId,
-      thought: "medium",
-      mode: "build",
-      planEnabled: false,
-    },
-  } as Pick<ConversationSnapshot, "control" | "config">;
-  assert.equal(isCodexComposerBusy(snapshot), true);
-  assert.equal(codexSubmissionSettingsAllowed(submission, snapshot), true);
-  for (const changed of [
-    { ...submission, mode: "yolo" as const },
-    { ...submission, planEnabled: true },
-    ...[{ providerId: "other" }, { modelId: "other" }, { options: { reasoningLevel: "high" } }].map(
-      (change) => ({ ...submission, modelSelection: { ...selection, ...change } }),
-    ),
-  ]) {
-    assert.equal(codexSubmissionSettingsAllowed(changed, snapshot), false);
-    assert.equal(codexSubmissionSettingsAllowed(changed, snapshot, "guide"), false);
-    assert.equal(codexSubmissionSettingsAllowed(changed, snapshot, "queue"), false);
-    assert.equal(codexSubmissionSettingsAllowed(changed, snapshot, "startNow"), true);
-    const idle = {
-      ...snapshot,
-      control: {
-        ...snapshot.control,
-        phase: "completedSuccess" as const,
-        canStop: false,
-        stopState: "idle" as const,
-      },
-    };
-    assert.equal(isCodexComposerBusy(idle), false);
-    assert.equal(codexSubmissionSettingsAllowed(changed, idle, "queue"), false);
-    assert.equal(codexSubmissionSettingsAllowed(changed, idle), true);
-  }
-  assert.equal(
-    codexSubmissionSettingsAllowed(
-      {
-        ...submission,
-        modelSelection: { providerId: selection.providerId, modelId: selection.modelId },
-      },
-      snapshot,
-    ),
-    true,
-  );
-  assert.equal(codexSubmissionSettingsAllowed(submission, null, "queue"), false);
-  assert.equal(codexSubmissionSettingsAllowed(submission, null), true);
-});
-
-test("custom draft stays queue/guide compatible with derived relaxed mode projections", () => {
-  const submission = { modelSelection: selection, mode: "custom" as const, planEnabled: false };
-  const busyControl = { phase: "running", canStop: true, stopState: "stoppable" };
-  const baseConfig = {
-    provider: selection.providerId,
-    model: selection.modelId,
-    thought: "medium",
-    planEnabled: false,
-  };
-  // bridge 重启后 remembered 档丢失：relaxed 线程推导为 yolo/edit，而持久化草稿仍是
-  // 新任务默认的 custom。custom 不携带权限覆盖意图，queue/guide 必须放行
-  // （specs/codex-permission-modes.md）。
-  for (const projectedMode of ["custom", "yolo", "edit"] as const) {
-    const snapshot = {
-      control: busyControl,
-      config: { ...baseConfig, mode: projectedMode },
-    } as Pick<ConversationSnapshot, "control" | "config">;
-    assert.equal(codexSubmissionSettingsAllowed(submission, snapshot, "guide"), true);
-    assert.equal(codexSubmissionSettingsAllowed(submission, snapshot, "queue"), true);
-  }
-  // build 投影只来自本进程记住的显式收紧：custom 草稿与之是真实分歧，继续拒绝。
-  const rememberedBuild = {
-    control: busyControl,
-    config: { ...baseConfig, mode: "build" },
-  } as Pick<ConversationSnapshot, "control" | "config">;
-  assert.equal(codexSubmissionSettingsAllowed(submission, rememberedBuild, "guide"), false);
-  // 其余维度不受 custom 兼容规则影响：模型/档位/plan 变更仍拒绝。
-  assert.equal(
-    codexSubmissionSettingsAllowed(
-      { ...submission, modelSelection: { ...selection, modelId: "other" } },
-      {
-        control: busyControl,
-        config: { ...baseConfig, mode: "yolo" },
-      } as Pick<ConversationSnapshot, "control" | "config">,
-      "guide",
-    ),
-    false,
-  );
-  assert.equal(
-    codexSubmissionSettingsAllowed(
-      { ...submission, planEnabled: true },
-      {
-        control: busyControl,
-        config: { ...baseConfig, mode: "yolo" },
-      } as Pick<ConversationSnapshot, "control" | "config">,
-      "queue",
-    ),
-    false,
-  );
 });
 
 test("useCodexModelCatalog transient retry self-heals stdout_closed / RPC timeout and stops on non-transient or stale scope", async () => {

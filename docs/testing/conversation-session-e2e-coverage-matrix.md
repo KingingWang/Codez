@@ -4,6 +4,14 @@
 
 # Conversation Session E2E Coverage Matrix
 
+## Codex 跟进输入继承线程设置（CFI）
+
+| Case  | Status                   | Evidence |
+| ----- | ------------------------ | -------- |
+| CFI01 | browser + native QA passed | `native-composer-parity.mjs` 桌面/手机视口 × 深浅色验收（合成 Host 和分歧草稿，产物 `/tmp/native-composer-parity-HJfkvD`）；`desktop-followup-check.mjs` 隔离 Electron + pinned Codex（产物 `/tmp/codex-ui-followup-dzTzhx`）。未在真机扫码/生产 relay 复跑，未晋级 CI。 |
+| CFI02 | bridge regression        | `commands.test.ts`：idle/active 投递转换、原生调用参数、有效 provider 门禁与命令重放。 |
+| CFI03 | bridge regression        | `commands.test.ts` + `bridge-runtime.test.ts`：V4/legacy 配置共用串行准入，active 禁写与 idle 对照。 |
+
 ## 会话活动退出确认 SAC（2026-11-13）
 
 规格：[会话活动退出确认](../desktop/session-activity-close-confirmation.md)。候选：

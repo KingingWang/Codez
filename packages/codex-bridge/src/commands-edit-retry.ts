@@ -12,7 +12,7 @@ import {
   turnMode,
   type ResolveAttachments,
 } from "./command-input.js";
-import { turnPermissionIntent } from "./control-common.js";
+import { assertNativeThreadIdleForSettings, turnPermissionIntent } from "./control-common.js";
 import { array, object, string, unsupported } from "./json.js";
 import { projectThread } from "./projection.js";
 import type { SessionTitleCoordinator } from "./session-title.js";
@@ -99,6 +99,7 @@ export async function editUserQueryOrRetryTurn(input: {
   await input.providerKeyGate?.assertTurnAllowed(
     edit?.modelSelection?.providerId ?? codexThreadProviderId(state.thread),
   );
+  assertNativeThreadIdleForSettings(state.thread);
   await rpc.request("thread/revert", {
     threadId: sessionId,
     beforeTurnId: row.turnId,
@@ -132,6 +133,7 @@ export async function editUserQueryOrRetryTurn(input: {
         }
       : {}),
   };
+  if (hasEditOverrides) assertNativeThreadIdleForSettings(state.thread);
   const response = await rpc.request("turn/start", turnParams);
   if (hasEditOverrides && edit) {
     store.applySettings(sessionId, {

@@ -12,20 +12,23 @@ import type { ThreadStateStore } from "./thread-state.js";
 import type { InteractionBroker } from "./interactions.js";
 import type { CommandLedger } from "./command-ledger.js";
 import {
-  assertUnchangedInputSettings,
   nativeInput,
   selectionOverrides,
   turnMode,
   type ResolveAttachments,
 } from "./command-input.js";
 import {
+  ActiveThreadSettingsError,
+  assertNativeThreadIdleForSettings,
   assertWritableThreadState,
+  isNativeThreadBusy,
   preemptByInterrupt,
   SubagentReadOnlyError,
   turnPermissionIntent,
   WriterConflictError,
 } from "./control-common.js";
-import { array, object, string, unsupported } from "./json.js";
+import { findLastTurnWithStatus } from "./thread-index.js";
+import { object, string, unsupported } from "./json.js";
 import { createNativeSession } from "./command-create.js";
 import { formatRewindNotice, type RewindNoticeStore } from "./rewind-notice.js";
 import { createSelectionSideSession } from "./selection-side-session-command.js";
@@ -96,15 +99,21 @@ export class CommandRouter {
     const parsed = parseCommandEnvelope(value);
     if (!parsed.ok)
       throw Object.assign(new Error("Invalid conversation command"), { code: -32602 });
-    const command = parsed.envelope;
-    const key = command.sessionId ?? "create";
+    return this.runForThread(parsed.envelope.sessionId, () =>
+      this.admit(parsed.envelope, receivedAt),
+    );
+  }
+
+  /** Legacy 设置与 V4 投递共享准入顺序，避免先读到 idle、后在别的命令开轮后写入。 */
+  async runForThread<T>(sessionId: string | null, operation: () => Promise<T>): Promise<T> {
+    const key = sessionId ?? "create";
     const maintenance = this.maintenance;
     const previous = this.serial.get(key) ?? Promise.resolve();
     const next = previous
       .catch(() => {})
       .then(async () => {
         await maintenance;
-        return this.admit(command, receivedAt);
+        return operation();
       });
     this.serial.set(key, next);
     try {
@@ -161,17 +170,19 @@ export class CommandRouter {
     } catch (error) {
       // 只读线程上的拒绝是产品语义（rejected + guard reasonCode），不是命令失败：
       // 子代理会话用原生同词 guard.subagentReadOnly，写锁冲突保持 guard.codex.writerConflict。
-      const readOnlyReasonCode =
+      const guardReasonCode =
         error instanceof SubagentReadOnlyError
           ? "guard.subagentReadOnly"
           : error instanceof WriterConflictError
             ? "guard.codex.writerConflict"
-            : undefined;
-      ack = readOnlyReasonCode
+            : error instanceof ActiveThreadSettingsError
+              ? "guard.codex.activeTurn"
+              : undefined;
+      ack = guardReasonCode
         ? {
             commandId: command.commandId,
             status: "rejected",
-            reasonCode: readOnlyReasonCode,
+            reasonCode: guardReasonCode,
             message: error instanceof Error ? error.message : "Session is read-only",
             revisionAtDecision: 0,
           }
@@ -209,9 +220,7 @@ export class CommandRouter {
     const native = { threadId: sessionId };
     // config.toml 生效值读取上下文；权限覆盖仅在档位迁移时下发（specs/codex-permission-modes.md）。
     const controlContext = { rpc, cwd: store.cwd };
-    const running = array(state.thread.turns)
-      .map(object)
-      .findLast((turn) => turn.status === "inProgress");
+    const running = findLastTurnWithStatus(state.thread, "inProgress");
     switch (command.type) {
       case "sendText": {
         const p = commandPayloadSchemas.sendText.parse(command.payload);
@@ -227,11 +236,12 @@ export class CommandRouter {
           p.toolDisallowlist?.length
         )
           unsupported("legacy execution context; this intent cannot be safely applied by Codex");
-        // 本机临时 Key 未安装的供应商在 queue/steer/start 任一投递前统一拒绝（入队即承诺执行）。
-        await this.context.providerKeyGate?.assertTurnAllowed(
-          p.modelSelection?.providerId ?? codexThreadProviderId(state.thread),
-        );
         if (p.interruptedContinueTarget) {
+          if (p.requestedDelivery === "queue" || p.requestedDelivery === "guide")
+            unsupported("interrupted turn continuation as a follow-up");
+          await this.context.providerKeyGate?.assertTurnAllowed(
+            p.modelSelection?.providerId ?? codexThreadProviderId(state.thread),
+          );
           return executeInterruptedTurnContinue({
             command,
             payload: p,
@@ -243,6 +253,7 @@ export class CommandRouter {
             onContinueRejected: this.context.onContinueRejected,
           });
         }
+        const busyAtAdmission = isNativeThreadBusy(state.thread);
         const rewindNotice = this.context.rewindNotices?.peek(sessionId);
         const expandedInitText = !p.attachments?.length
           ? resolveCodexInitSlashCommandPrompt(p.text, store.cwd)
@@ -253,10 +264,17 @@ export class CommandRouter {
           : effectivePromptText;
         const text = applySelectionSideChatBoundary(state.sideChat, state.thread, rawText);
         const input = await nativeInput(text, p.attachments, sessionId, attachments);
-        const delivery = p.requestedDelivery ?? (running ? "queue" : "startNow");
+        const busy = busyAtAdmission || isNativeThreadBusy(state.thread);
+        const delivery = p.requestedDelivery ?? (busy ? "queue" : "startNow");
+        // 旧端会附带冻结草稿；跟进从未授权应用这些设置。即使引导迟到或抢占转为
+        // turn/start，也不能把旧草稿写回线程，凭据检查同样使用真正执行的供应商。
+        const inherit = delivery !== "startNow" || busy;
+        await this.context.providerKeyGate?.assertTurnAllowed(
+          (inherit ? undefined : p.modelSelection?.providerId) ??
+            codexThreadProviderId(state.thread),
+        );
+        const activeTurn = findLastTurnWithStatus(state.thread, "inProgress");
         this.context.title?.armFirstInput(sessionId, p.titleGenerationModel);
-        if (delivery === "queue" || (delivery === "guide" && running))
-          assertUnchangedInputSettings(p, state.thread);
         if (delivery === "queue") {
           await rpc.request("thread/queue/add", {
             ...native,
@@ -264,48 +282,58 @@ export class CommandRouter {
             clientUserMessageId: command.commandId,
           });
           await store.refreshQueue(sessionId);
-        } else if (delivery === "guide" && running) {
+        } else if (delivery === "guide" && activeTurn) {
           await rpc.request("turn/steer", {
             ...native,
             input,
-            expectedTurnId: running.id,
+            expectedTurnId: activeTurn.id,
             clientUserMessageId: command.commandId,
           });
         } else {
-          if (running) await preemptByInterrupt(rpc, native, string(running.id, "turnId"));
-          const permissions = await turnPermissionIntent(controlContext, state.thread, p.mode);
+          if (inherit && delivery === "startNow" && activeTurn)
+            await preemptByInterrupt(rpc, native, string(activeTurn.id, "turnId"));
+          const permissions = inherit
+            ? undefined
+            : await turnPermissionIntent(controlContext, state.thread, p.mode);
+          if (!inherit) assertNativeThreadIdleForSettings(state.thread);
           const turnParams = {
             ...native,
             input,
             clientUserMessageId: command.commandId,
-            ...selectionOverrides(p.modelSelection),
-            ...turnMode(
-              p.mode,
-              p.modelSelection?.modelId ?? (state.thread.model as string | undefined),
-              p.planEnabled,
-              p.modelSelection?.options?.reasoningLevel ??
-                (state.thread.reasoningEffort as string | undefined),
-              permissions,
-            ),
+            ...(inherit
+              ? {}
+              : {
+                  ...selectionOverrides(p.modelSelection),
+                  ...turnMode(
+                    p.mode,
+                    p.modelSelection?.modelId ?? (state.thread.model as string | undefined),
+                    p.planEnabled,
+                    p.modelSelection?.options?.reasoningLevel ??
+                      (state.thread.reasoningEffort as string | undefined),
+                    permissions,
+                  ),
+                }),
           };
           observeConversationSafely(() =>
-            this.context.observations?.beginTurn(command, sessionId, !running),
+            this.context.observations?.beginTurn(command, sessionId, !activeTurn),
           );
           const response = await rpc.request("turn/start", turnParams);
-          store.applySettings(sessionId, {
-            ...turnParams,
-            ...(p.modelSelection ? { modelProvider: p.modelSelection.providerId } : {}),
-          });
+          if (!inherit) {
+            store.applySettings(sessionId, {
+              ...turnParams,
+              ...(p.modelSelection ? { modelProvider: p.modelSelection.providerId } : {}),
+            });
+            store.rememberMode(sessionId, p.mode);
+          }
           store.acceptTurnResponse(sessionId, response);
           observeConversationSafely(() =>
             this.context.observations?.acceptTurn(command, sessionId, response),
           );
-          store.rememberMode(sessionId, p.mode);
         }
         if (rewindNotice) this.context.rewindNotices?.clear(sessionId, rewindNotice);
         return {
           type: "inputAccepted",
-          delivery: delivery === "guide" && !running ? "startNow" : delivery,
+          delivery: delivery === "guide" && !activeTurn ? "startNow" : delivery,
           inputId: command.commandId,
         };
       }
@@ -362,20 +390,21 @@ export class CommandRouter {
       }
       case "switchModelConfig": {
         const p = commandPayloadSchemas.switchModelConfig.parse(command.payload);
+        assertNativeThreadIdleForSettings(state.thread);
         // 跨 provider 换模型由 codex 原生按 catalog 路由（thread/settings/update
         // 实测接受任意目录模型），bridge 记录跟随选择的 provider 归属。
-        await rpc.request("thread/settings/update", {
+        const settings = {
           ...native,
           model: p.model,
           effort: p.thought || undefined,
-        });
-        state.thread.model = p.model;
-        state.thread.modelProvider = p.provider;
-        if (p.thought) state.thread.reasoningEffort = p.thought;
+        };
+        await rpc.request("thread/settings/update", settings);
+        store.applySettings(sessionId, { ...settings, modelProvider: p.provider });
         break;
       }
       case "switchCollaborationMode": {
         const p = commandPayloadSchemas.switchCollaborationMode.parse(command.payload);
+        assertNativeThreadIdleForSettings(state.thread);
         // 与 sendText 同一迁移规则（specs/codex-permission-modes.md）。
         const permissions = await turnPermissionIntent(controlContext, state.thread, p.mode);
         const settings = {
@@ -388,6 +417,7 @@ export class CommandRouter {
             permissions,
           ),
         };
+        assertNativeThreadIdleForSettings(state.thread);
         await rpc.request("thread/settings/update", settings);
         store.applySettings(sessionId, settings);
         store.rememberMode(sessionId, p.mode);

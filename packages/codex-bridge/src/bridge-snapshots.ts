@@ -364,6 +364,9 @@ export class BridgeSnapshots {
     const projectedGoal = projectNativeThreadGoal(state.goal);
     if (projectedGoal) snapshot.goal = projectedGoal;
     const allowed = { allowed: true as const };
+    const idleOnly = idle
+      ? allowed
+      : { allowed: false as const, reasonCode: "guard.codex.activeTurn" };
     // writer-conflict 只读：另一进程持有写锁。fork 保持 idle 门禁不变（逃生通道）；
     // 其余写操作的 availability 与命令层的 deny guard 同一 reasonCode，UI 直接禁用。
     const writerConflict = state.readOnly === "writer-conflict";
@@ -381,11 +384,9 @@ export class BridgeSnapshots {
       : undefined;
     snapshot.availability = {
       ...snapshot.availability,
-      fork: idle ? allowed : { allowed: false, reasonCode: "guard.codex.activeTurn" },
-      compact:
-        readOnlyBlocked ??
-        (idle ? allowed : { allowed: false, reasonCode: "guard.codex.activeTurn" }),
-      switchModelConfig: readOnlyBlocked ?? allowed,
+      fork: idleOnly,
+      compact: readOnlyBlocked ?? idleOnly,
+      switchModelConfig: readOnlyBlocked ?? idleOnly,
       queueEdit: readOnlyBlocked ?? allowed,
       // busy 也可用：命令层 interrupt+start 抢占（specs/codex-desktop-adapter.md）。
       sendQueuedNow: readOnlyBlocked ?? allowed,

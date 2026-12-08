@@ -24,7 +24,7 @@ import { isRowBudgetExceeded, type RowBudgetExceededError } from "./projection-b
 import { supportsControlMethod, handleControlRequest } from "./control-plane.js";
 import { ensureOfficialRegistered } from "./control-official-plugins.js";
 import { OfficialPluginMarketplace } from "./official-plugin-marketplace.js";
-import { handleLegacySession } from "./legacy-sessions.js";
+import { handleLegacySession, isLegacyThreadSettingsMethod } from "./legacy-sessions.js";
 import { array, object, string, unsupported } from "./json.js";
 import { projectTurnFileChanges } from "./file-changes.js";
 import { projectCodexHistoryRuns } from "./history-runs.js";
@@ -391,14 +391,11 @@ export class BridgeRuntime {
     if (supportsControlMethod(method))
       return { result: await handleControlRequest(method, params, this.control()) };
     if (method.startsWith("session/")) {
-      const result = await handleLegacySession(
-        method,
-        params,
-        rpc,
-        this.store,
-        workspaceId,
-        requestedWorkspacePath,
-      );
+      const handle = () =>
+        handleLegacySession(method, params, rpc, this.store, workspaceId, requestedWorkspacePath);
+      const result = await (isLegacyThreadSettingsMethod(method)
+        ? this.commands.runForThread(string(object(params ?? {}).sessionId, "sessionId"), handle)
+        : handle());
       return {
         result,
         // 外部 CLI 不会向此连接发 thread 事件；显式打开项目后的列表扫描必须让
