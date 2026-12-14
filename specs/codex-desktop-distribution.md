@@ -224,10 +224,10 @@ workflow before publication.
 
 ### macOS arm64 hosted-runner availability
 
-The darwin/arm64 matrix target uses the explicit standard `macos-26` image;
+The darwin/arm64 matrix target uses the explicit standard `macos-15` image;
 darwin/x64 remains on `macos-15-intel`. GitHub's official
 [runner-images inventory](https://github.com/actions/runner-images)
-lists `macos-26` as arm64. Do not substitute retired `macos-14`, floating
+lists `macos-15` as arm64. Do not substitute retired `macos-14`, floating
 `macos-latest`, larger paid runner labels or an Intel cross-build.
 
 On 2026-11-19, run `44527448638` attempts 1–3 cancelled only darwin/arm64 before
@@ -237,6 +237,12 @@ The other five native targets and remote-assets succeeded. This is evidence of
 runner acquisition failure, not a source compilation failure. Switching the
 supported image is a bounded availability mitigation; it is not proof that
 the new pool has capacity until the actual workflow executes successfully.
+
+On 2026-12-14, run `49294451763` attempts 1–6 hit the same pre-start denial
+on `macos-26`; remote-assets and the other five native targets passed by
+attempt 2. Try the other currently supported standard ARM image, `macos-15`,
+once as an availability mitigation. Both labels have previously experienced
+capacity limits, so only a real successful ARM build proves recovery.
 
 The target stays native darwin/arm64 with Node 24.14.0 and pnpm 10.33.2.
 Distribution identity, deployment targets, remote manifest ownership, helper

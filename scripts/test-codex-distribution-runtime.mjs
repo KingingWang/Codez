@@ -12,13 +12,12 @@ test("macOS native targets use explicit supported standard runner images", async
   const workflow = require("yaml").parse(
     await readFile(new URL("../.github/workflows/codex-desktop.yml", import.meta.url), "utf8"),
   );
-  // 2026-11-19：macos-15 arm64 连续三次在分配 Runner 前取消，不能靠删除原生验证放行。
-  // 固定官方支持的标准 macos-26；Intel 目标和两者的原生架构、构建器保持不变。
+  // macos-26 连续六次未取得 ARM runner；改用另一标准镜像后仍须保留两条原生构建链路。
   assert.deepEqual(
     workflow.jobs.build.strategy.matrix.include.filter(({ os }) => os === "darwin"),
     [
       { os: "darwin", arch: "x64", runner: "macos-15-intel", builder: "mac" },
-      { os: "darwin", arch: "arm64", runner: "macos-26", builder: "mac" },
+      { os: "darwin", arch: "arm64", runner: "macos-15", builder: "mac" },
     ],
   );
 });
