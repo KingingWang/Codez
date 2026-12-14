@@ -102,6 +102,11 @@ relay/main 不解释 topic、seq 或 snapshot。desktop main 只把 adapter edge
 `v4/connection/flow`。CLI saturated 时只跳过该 connection 的 reserve/flush，ingest 和 desktop
 continuous sibling 继续；drained 只恢复该 connection，closed 清 pause 并由 owned registry 退订。
 
+手机 `v4/connection/flow` 超时只终结该 RPC，不能当作共享 Agent 不可用。Host 关闭当前手机
+attachment，Main 将该 bridge 的意外 port close 转为既有手机重建信号；同工作区桌面订阅保持原
+`logEpoch`，正在运行的 turn 不暂停也不重启。手机断线后迟到的流控结果只允许完成旧 attachment
+清理，不得使新 bridge 失效；详见 [连接流控](../v4-refactor/05-transport-and-backpressure.md#8-connection-流控)。
+
 客户端 apply 规则：
 
 1. snapshot 完整 assembly 后整体替换，绝不 merge。

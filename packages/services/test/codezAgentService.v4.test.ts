@@ -34,6 +34,7 @@ const V4_FAKE_AGENT = `
 const fs = require("node:fs");
 const logPath = process.argv[2];
 let buf = "";
+let desktopFlowWire;
 function send(obj) { process.stdout.write(JSON.stringify(obj) + "\\n"); }
 process.stdin.on("data", (chunk) => {
   buf += chunk.toString("utf8");
@@ -75,17 +76,19 @@ process.stdin.on("data", (chunk) => {
       send({ id: "reverse-resource", method: "topic/resource/read", params: { requestId: "resource-a", taskId: "topic-resource-source", inputId: "input-a", authorizationId: "auth-a", messageId: "message-a", resourceIndex: 0 } });
     }
     if (msg.method === "v4/conversation/subscribe" && msg.id !== undefined) {
+      const isFlowIsolation = msg.params.topic.endsWith("/s-flow-timeout");
+      const subscriptionId = isFlowIsolation ? "sub-" + msg.params.connectionId : "sub-1";
       const response = {
         id: msg.id,
         result: {
-          ack: { subscriptionId: "sub-1", mode: "snapshot", logEpoch: "epoch-1" },
+          ack: { subscriptionId, mode: "snapshot", logEpoch: "epoch-1" },
         },
       };
       const route = {
         wireVersion: 3,
         logicalFrameOrdinal: 1,
         topic: msg.params.topic,
-        subscriptionId: "sub-1",
+        subscriptionId,
         deliveryKind: msg.params.topic.endsWith("/trace-initial") ? "initial" : "online",
       };
       let params;
@@ -222,7 +225,7 @@ process.stdin.on("data", (chunk) => {
           logicalFrameId: "logical-initial",
           frame: {
             topic: msg.params.topic,
-            subscriptionId: "sub-1",
+            subscriptionId,
             fromSeq: 0,
             toSeq: 0,
             sentAt: 1700000000000,
@@ -234,6 +237,7 @@ process.stdin.on("data", (chunk) => {
         method: "v4/conversation/frame",
         params,
       };
+      if (isFlowIsolation && msg.params.clientMode === "desktop-continuous") desktopFlowWire = params;
       process.stdout.write(JSON.stringify(response) + "\\n" + JSON.stringify(initial) + "\\n");
     }
     if (msg.method === "v4/conversation/unsubscribe" && msg.id !== undefined) {
@@ -242,7 +246,16 @@ process.stdin.on("data", (chunk) => {
       else reply();
     }
     if (msg.method === "v4/connection/flow" && msg.id !== undefined) {
+      if (msg.params.connectionId === "mobile-flow-timeout" && msg.params.state === "drained") continue;
       send({ id: msg.id, result: {} });
+      if (msg.params.connectionId === "mobile-flow-timeout" && msg.params.state === "closed" && desktopFlowWire) {
+        send({ method: "v4/conversation/frame", params: {
+          ...desktopFlowWire,
+          logicalFrameId: "logical-desktop-after-mobile-close",
+          logicalFrameOrdinal: 2,
+          frame: { ...desktopFlowWire.frame, toSeq: 1 },
+        } });
+      }
     }
     if (msg.method === "v4/attachment/begin" && msg.id !== undefined) {
       send({ id: msg.id, result: { uploadId: msg.params.uploadId, state: "staging", nextChunkIndex: 0 } });
@@ -417,6 +430,7 @@ describe("codezAgentService v4 conversation channel", () => {
   function setupService(
     options: {
       providerReady?: boolean;
+      requestTimeoutMs?: number;
       authorizeLocalMediaPreviewPath?: (path: string) => Promise<string>;
       prepareSessionCreation?: NonNullable<
         Parameters<typeof createCodezAgentService>[0]
@@ -450,6 +464,7 @@ describe("codezAgentService v4 conversation channel", () => {
     }));
     const service = createCodezAgentService({
       commandResolver,
+      requestTimeoutMs: options.requestTimeoutMs,
       prepareSessionCreation: options.prepareSessionCreation,
       resolveSessionDirectories: options.resolveSessionDirectories,
       repoSnapshotCaptureIntentScheduler: options.repoSnapshotCaptureIntentScheduler,
@@ -1470,6 +1485,92 @@ describe("codezAgentService v4 conversation channel", () => {
       await service.disposeAllAndWait();
     }
   });
+
+  it.each(["local", "ssh"])(
+    "keeps the desktop subscription after a mobile flow timeout (%s)",
+    async (kind) => {
+      const { service, workspacePath, logPath, commandResolver } = setupService({
+        requestTimeoutMs: 1_500,
+      });
+      const target =
+        kind === "ssh"
+          ? {
+              workspacePath,
+              workspaceIdentity: `remote:ssh:test-host:22:user:${workspacePath}`,
+              remoteSessionId: "flow-test-remote-session",
+            }
+          : { workspacePath };
+      const attach = async (
+        connectionId: string,
+        clientMode: "desktop-continuous" | "web-remote-replayable",
+      ) => {
+        const scope = createCodezAgentConnectionScope(service, { connectionId, clientMode });
+        await scope.service.helloConversationV4();
+        await scope.service.initializeConversationV4({
+          kind: "clientHello",
+          protocolVersion: 3,
+          clientId: connectionId,
+          appVersion: "4.2.0",
+        });
+        return scope;
+      };
+      const desktop = await attach("desktop-flow-timeout", "desktop-continuous");
+      const mobile = await attach("mobile-flow-timeout", "web-remote-replayable");
+      const desktopFrames: ConversationTopicWireCandidate[] = [];
+      const frames = desktop.service.onDynamicConversationFrame(target)((frame) =>
+        desktopFrames.push(frame),
+      );
+      const runtimeLifecycle = vi.fn();
+      const runtime = service.onAgentRuntimeLifecycle(runtimeLifecycle);
+      try {
+        const request = { ...target, sessionId: "s-flow-timeout" };
+        const desktopSub = await desktop.service.subscribeConversationV4(request);
+        await mobile.service.subscribeConversationV4(request);
+        await mobile.setTransportFlowState("saturated");
+        runtimeLifecycle.mockClear();
+        await expect(mobile.setTransportFlowState("drained")).rejects.toThrow(
+          "Codez Protocol request timed out: v4/connection/flow",
+        );
+        expect(runtimeLifecycle).not.toHaveBeenCalled();
+        await mobile.dispose();
+        await expect
+          .poll(() => desktopFrames.at(-1))
+          .toMatchObject({
+            subscriptionId: desktopSub.ack.subscriptionId,
+            logicalFrameOrdinal: 2,
+            deliveryKind: "online",
+            frame: { toSeq: 1 },
+          });
+
+        const recovered = await attach("mobile-flow-recovered", "web-remote-replayable");
+        try {
+          const mobileSub = await recovered.service.subscribeConversationV4(request);
+          expect(mobileSub.ack).toMatchObject({
+            subscriptionId: "sub-mobile-flow-recovered",
+            logEpoch: desktopSub.ack.logEpoch,
+          });
+        } finally {
+          await recovered.dispose();
+        }
+        expect(commandResolver).toHaveBeenCalledTimes(1);
+        expect(
+          readRequests(logPath)
+            .filter((entry) => entry.method === "v4/connection/flow")
+            .map((entry) => entry.params),
+        ).toEqual([
+          { connectionId: "mobile-flow-timeout", state: "saturated" },
+          { connectionId: "mobile-flow-timeout", state: "drained" },
+          { connectionId: "mobile-flow-timeout", state: "closed" },
+          { connectionId: "mobile-flow-recovered", state: "closed" },
+        ]);
+      } finally {
+        runtime.dispose();
+        frames.dispose();
+        await Promise.all([mobile.dispose(), desktop.dispose()]);
+        await service.disposeAllAndWait();
+      }
+    },
+  );
 
   it("forwards chunked attachment methods with trusted connection and <=1MiB NDJSON", async () => {
     const { service, workspacePath, logPath } = setupService();

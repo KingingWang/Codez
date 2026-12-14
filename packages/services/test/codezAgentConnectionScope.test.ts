@@ -1642,6 +1642,37 @@ describe("CodezAgent connection-scoped service facade", () => {
     expect(base.setConnectionFlowStateV4).toHaveBeenCalledTimes(5);
   });
 
+  it("attempts every owned route's close even when one route fails", async () => {
+    const { base } = setupBase();
+    const scope = createCodezAgentConnectionScope(base, {
+      connectionId: "mobile-flow",
+      clientMode: "web-remote-replayable",
+    });
+    const forward = vi.mocked(base.setConnectionFlowStateV4);
+    forward.mockImplementation(async ({ workspacePath, state }) => {
+      if (workspacePath === "/repo-a" && state === "closed") throw new Error("flow route failed");
+    });
+    await scope.service.helloConversationV4();
+    await scope.service.initializeConversationV4({
+      kind: "clientHello",
+      protocolVersion: 3,
+      clientId: "mobile-flow-client",
+      appVersion: "4.2.0",
+    });
+    for (const workspacePath of ["/repo-a", "/repo-b"]) {
+      await scope.service.subscribeConversationV4({ workspacePath, sessionId: "session-flow" });
+    }
+    await scope.setTransportFlowState("saturated");
+    await scope.dispose();
+    expect(forward.mock.calls.map(([{ workspacePath, state }]) => [workspacePath, state])).toEqual([
+      ["/repo-a", "saturated"],
+      ["/repo-b", "saturated"],
+      ["/repo-a", "closed"],
+      ["/repo-b", "closed"],
+    ]);
+    expect(base.unsubscribeConversationV4).toHaveBeenCalledTimes(2);
+  });
+
   it("trusted relay namespaces downstream flow control and rejects terminal injection", async () => {
     const { base } = setupBase();
     const relay = createCodezAgentConnectionScope(base, {

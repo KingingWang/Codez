@@ -2873,6 +2873,8 @@ export function createCodezAgentService(
         connectionId: route.connectionId,
       },
       codezProtocolEmptyResultSchema,
+      // 手机附件清理超时也只影响自己的退订，不能让仍在桌面使用的 Agent 被回收。
+      { invalidateConnectionOnTimeout: false },
     );
     // request 在途时 runtime restart/重订阅可用相同 route key 建立新对象；
     // 迟到旧 response 只能清理它自己的 generation，不能按复合 key 删除新 route。
@@ -7995,11 +7997,15 @@ export function createCodezAgentService(
     async setConnectionFlowStateV4(params: CodezAgentConnectionFlowParams) {
       const trusted = readTrustedCodezAgentV4Connection(params);
       if (!trusted) throw new Error("fault.connection.flowControlUntrusted");
-      const client = await getReadOnlyClient(params);
+      // 手机回放的 drained 回执可能超时；它只控制该 connection，不能用来判定共享
+      // Agent 已失效，也不能在旧附件清理时为已退出的 runtime 重新启动进程。
+      const client = processManager.getExistingClient(params);
+      if (!client) return;
       await client.request(
         V4_METHODS.connectionFlow,
         { connectionId: trusted.connectionId, state: params.state },
         v4ConnectionFlowResultSchema,
+        { invalidateConnectionOnTimeout: false },
       );
     },
 

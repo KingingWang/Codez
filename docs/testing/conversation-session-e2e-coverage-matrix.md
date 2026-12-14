@@ -260,6 +260,12 @@ MRL01/MRL02 已接受，候选 `packages/web/test/e2e/remote-control/transport/m
 状态仍为 pending，不计入 formal/Docker 准入；未运行实体手机、生产 relay、原生 Electron、
 Windows/Linux 或真实 SSH/WSL/Docker 网络验证，也未测量手机进程峰值内存。
 
+## 手机流控超时隔离 MFI（Issue #40）
+
+| ID    | 状态    | 自动化与证据边界                                                                                                                                                                                                                                                                 |
+| ----- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MFI01 | partial | 已有 fork fixtures 对本地路径与合成 SSH identity 丢弃 `drained` 回执：修复前 watchdog 回收，修复后原桌面订阅收后续帧、手机用新订阅接入同一 runtime；另验证旧 port close 不使新 bridge 失效、单 route 失败不跳过其他 route 的 close。未运行实体手机、生产 relay 或真实 SSH 网络。 |
+
 ## Web 远控提交生命周期 MRS（2026-10-27）
 
 MRS01–MRS04 已接受，候选 `packages/web/test/e2e/remote-control/transport/manual-review/pending/remote-submit-lifecycle.mjs`。

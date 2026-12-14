@@ -1995,10 +1995,19 @@ nodes:
       - "remote control"
       - "手机远控"
       - "重连恢复"
+      - "手机流控超时"
     docs:
       - "docs/web-remote-control/web-remote-control-architecture.md"
       - "docs/web-remote-control/task-realtime-sync.md"
       - "docs/web-remote-control-task-command-queue.md"
+      - "docs/v4-refactor/05-transport-and-backpressure.md"
+    codeSeeds:
+      - file: "packages/services/src/codez-agent/codezAgentConnectionScope.ts"
+        symbol: "createCodezAgentConnectionScope"
+      - file: "packages/services/src/codez-agent/codezAgentService.ts"
+        symbol: "setConnectionFlowStateV4"
+    invariants:
+      - "Flow RPC failure closes only the owning mobile attachment; it must not invalidate the shared runtime or desktop-continuous subscription."
 
   - id: "capability.browser-extension-remote"
     kind: "capability"

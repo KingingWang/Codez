@@ -663,14 +663,14 @@ export function createWebRemoteControlManager(dependencies: WebRemoteControlMana
     return runtimes.get(runtime.windowId) === runtime && runtime.currentBridge === bridge;
   }
 
-  function degradeBridgeAfterRawFault(
+  function degradeBridgeAfterTransportFault(
     runtime: WindowControlRuntime,
     bridge: WorkspaceBridgeRuntime,
     reasonCode: string,
   ): void {
     if (!isCurrentBridgeRuntime(runtime, bridge) || bridge.degraded) return;
     bridge.degraded = true;
-    dependencies.logger.warn("[web-remote-control] raw relay bridge degraded", {
+    dependencies.logger.warn("[web-remote-control] workspace bridge transport degraded", {
       windowId: runtime.windowId,
       session: runtime.deviceSid,
       bridgeSessionId: bridge.bridgeSessionId,
@@ -1329,7 +1329,8 @@ export function createWebRemoteControlManager(dependencies: WebRemoteControlMana
         acquired = undefined;
         throw new Error("Workspace bridge admission was invalidated by an E2EE reset.");
       }
-      const hostProtocol = new MessagePortProtocol(wrapElectronPort(acquired.port));
+      const hostPort = acquired.port;
+      const hostProtocol = new MessagePortProtocol(wrapElectronPort(hostPort));
       const relayProtocol = createAcknowledgedWebRemoteControlRelayProtocol({
         bridgeSessionId: bridgeRuntime.bridgeSessionId,
         bridgeGeneration: bridgeRuntime.bridgeGeneration,
@@ -1356,7 +1357,7 @@ export function createWebRemoteControlManager(dependencies: WebRemoteControlMana
         hostProtocol.send(buffer);
       });
       const disposeDegraded = relayProtocol.onDegraded((fault) => {
-        degradeBridgeAfterRawFault(runtime, bridgeRuntime, fault.reasonCode);
+        degradeBridgeAfterTransportFault(runtime, bridgeRuntime, fault.reasonCode);
       });
       const disposeSaturated = relayProtocol.onSaturated(() => {
         if (!isCurrentBridgeRuntime(runtime, bridgeRuntime) || bridgeRuntime.degraded) return;
@@ -1366,18 +1367,25 @@ export function createWebRemoteControlManager(dependencies: WebRemoteControlMana
         if (!isCurrentBridgeRuntime(runtime, bridgeRuntime) || bridgeRuntime.degraded) return;
         hostProtocol.sendFlowState("drained");
       });
+      // Host 可以因该手机的流控故障主动关闭附件。只通知当前手机 bridge 恢复；
+      // 主动释放先移除监听，旧 port 的迟到 close 不得使新 bridge 再次失效。
+      const onHostPortClosed = () => {
+        degradeBridgeAfterTransportFault(runtime, bridgeRuntime, "remote.hostAttachmentClosed");
+      };
 
       bridgeRuntime.hostEntryId = acquired.entryId;
       bridgeRuntime.attachmentId = acquired.attachmentId;
       bridgeRuntime.hostProtocol = hostProtocol;
       bridgeRuntime.relayProtocol = relayProtocol;
       bridgeRuntime.disposeBridge = () => {
+        hostPort.off("close", onHostPortClosed);
         disposeHostToRelay.dispose();
         disposeRelayToHost.dispose();
         disposeDegraded.dispose();
         disposeSaturated.dispose();
         disposeDrained.dispose();
       };
+      hostPort.on("close", onHostPortClosed);
       runtime.status = "active";
       runtime.error = undefined;
       runtime.failure = undefined;

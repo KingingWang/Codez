@@ -398,9 +398,12 @@ export function createCodezAgentConnectionScope(
     if (flowClosed && state !== "closed") return;
     currentTransportFlowState = state;
     if (state === "closed") flowClosed = true;
-    for (const route of currentFlowRoutes().values()) {
-      await forwardFlowRoute(route, state);
-    }
+    // 同一个 edge 仍在 scope 链中有序；不同 route 独立，不能因一条失败漏掉其他 route 的清理。
+    const results = await Promise.allSettled(
+      [...currentFlowRoutes().values()].map((route) => forwardFlowRoute(route, state)),
+    );
+    const failed = results.find((result) => result.status === "rejected");
+    if (failed) throw failed.reason;
   };
   const enqueueTransportFlowState = (state: V4ConnectionFlowState): Promise<void> => {
     if (disposed || (flowClosed && state !== "closed")) return Promise.resolve();
@@ -1270,7 +1273,7 @@ export function createCodezAgentConnectionScope(
       runtimeGenerationByWorkspaceKey.clear();
       attachmentFlowRoutes.clear();
       forwardedFlowStateByRoute.clear();
-      await Promise.allSettled(entries.map((entry) => unsubscribeBase(entry)));
+      await Promise.allSettled(entries.map((entry) => unsubscribeBase(entry, "existing-only")));
     },
   };
 }

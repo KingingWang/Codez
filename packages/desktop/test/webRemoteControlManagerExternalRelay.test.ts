@@ -1591,6 +1591,70 @@ describe("createWebRemoteControlManager external relay", () => {
     );
   });
 
+  it("recovers an unexpected Host port close without invalidating a replacement bridge", async () => {
+    const ports = [createFakePort(), createFakePort()];
+    let attachment = 0;
+    const releaseWorkspaceHostAttachment = vi.fn();
+    const { deliverPayload, manager, sentPayloads, disposeTransport } = createManagerHarness({
+      attachWorkspaceHost: vi.fn(async () => ({
+        entryId: "shared-desktop-host",
+        attachmentId: `attachment-${attachment + 1}`,
+        process: {} as never,
+        port: ports[attachment++] as never,
+      })),
+      releaseWorkspaceHostAttachment,
+    });
+    const workspacePath = "/workspace/demo";
+    const workspaceIdentity = "remote:server:source-1:/workspace/demo";
+    const remoteSessionId = "remote-session-1";
+    await manager.start(1, { workspacePath, workspaceIdentity, remoteSessionId });
+    manager.syncAvailableWorkspaces(1, [
+      { workspacePath, workspaceIdentity, remoteSessionId, label: "demo", kind: "remote" },
+    ]);
+    const open = async (generation: number) => {
+      const bridgeSessionId = `bridge-${generation}`;
+      deliverPayload({
+        codez_type: "workspace-bridge-open",
+        requestId: `req-${generation}`,
+        bridgeSessionId,
+        bridgeGeneration: generation,
+        recoveryId: "recovery-1",
+        workspaceKey: workspaceIdentity,
+      });
+      await vi.waitFor(() =>
+        expect(sentPayloads).toContainEqual(
+          expect.objectContaining({
+            codez_type: "workspace-bridge-ready",
+            bridgeSessionId,
+          }),
+        ),
+      );
+    };
+    try {
+      await open(1);
+      ports[0]!.emit("close");
+      expect(releaseWorkspaceHostAttachment).toHaveBeenCalledExactlyOnceWith("attachment-1");
+      expect(sentPayloads).toContainEqual(
+        expect.objectContaining({
+          codez_type: "bridge-degraded",
+          bridgeSessionId: "bridge-1",
+          bridgeGeneration: 1,
+          recoveryId: "recovery-1",
+          reason: "rpc-transport-fault",
+        }),
+      );
+      expect(disposeTransport).not.toHaveBeenCalled();
+
+      await open(2);
+      sentPayloads.length = 0;
+      ports[0]!.emit("close");
+      expect(releaseWorkspaceHostAttachment).toHaveBeenCalledTimes(1);
+      expect(sentPayloads).toEqual([]);
+    } finally {
+      await manager.stop(1);
+    }
+  });
+
   it("replays Source replacement invalidation after the ordinary app buffer deadline", async () => {
     vi.useFakeTimers();
     let canSendPayload = true;

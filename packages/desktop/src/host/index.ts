@@ -3345,23 +3345,18 @@ function exposeServicesOnMessagePort(
       : {}),
   });
   let disposed = false;
-  let flowUpdateChain = Promise.resolve();
-  const forwardFlowState = (state: "saturated" | "drained" | "closed") => {
-    if (!connectionScope) return Promise.resolve();
-    const update = flowUpdateChain.then(() => connectionScope.setTransportFlowState(state));
-    flowUpdateChain = update.catch((error) => {
+  const flowStateDisposable = protocol.onFlowState((state) => {
+    if (disposed || !connectionScope) return;
+    // scope 是流控顺序的唯一 owner；sideband 不允许提供 connectionId。
+    void connectionScope.setTransportFlowState(state).catch((error: unknown) => {
       logger.warn("failed to forward attachment connection flow state", {
         state,
         message: error instanceof Error ? error.message : String(error),
       });
+      // 回执失败时该手机的 pause 状态未知，只关闭它自己的 port 让现有 replay 恢复；
+      // 共享 Host、Agent 和桌面订阅仍然有效。
+      if (isWebRemoteAttachment) handle.dispose();
     });
-    return update;
-  };
-  const flowStateDisposable = protocol.onFlowState((state) => {
-    if (disposed) return;
-    // MessagePort sideband 已在 protocol 层与 Uint8Array 分流；这里只把 owning scope
-    // 的 edge 串行送往 CLI，不能由 control object 指定 connectionId。
-    void forwardFlowState(state).catch(() => {});
   });
   const handle: ExposedServicePortHandle = {
     server,
@@ -3378,11 +3373,10 @@ function exposeServicesOnMessagePort(
       void remoteMediaPreviewProxy?.dispose().catch((error: unknown) => {
         logger.warn("failed to dispose remote media preview proxy", error);
       });
-      // close 排在所有已接收 SAT/DRN 之后；scope.dispose 自身会再次幂等确保 closed，
-      // 但绝不让迟到 saturated 在 close 后复活 CLI pause state。
-      void forwardFlowState("closed")
-        .catch(() => {})
-        .then(() => connectionScope?.dispose());
+      // scope.dispose 会把 closed 排在已接收的 SAT/DRN 后，再退订自己的 registry。
+      void connectionScope?.dispose().catch((error: unknown) => {
+        logger.warn("failed to dispose attachment connection scope", error);
+      });
       rawServer.dispose();
       protocol.disconnect();
     },

@@ -377,12 +377,28 @@ raw adapter SAT/DRN
   state，owned facade dispose 继续负责 unsubscribe/registry 清理。
 - 同一 scope 的快速 SAT→DRN→close 以 promise chain 串行，重复 state 不发 RPC；已 saturated 时新
   subscription ACK 后立即把当前 state 同步到其 trusted connection/workspace route。
+- `v4/connection/flow` 是附件控制面，不是共享 Agent 的健康探针。它只对已有 runtime 发送；
+  流控和 owned unsubscribe 的 RPC 超时只结束各自请求，不能触发共享进程回收。一个流控 edge
+  要尝试该 attachment 的所有可信 route；单条 route 失败不跳过其余 route 的 `closed`。
+- 手机侧带流控失败时，Host 关闭该手机 attachment 的 port，并沿原串行链发送 `closed`、退订
+  它自己的 subscriptions。Desktop Main 只把当前手机 bridge 的意外 port close 转为既有
+  `bridge-degraded: rpc-transport-fault`；主动释放及旧 generation 的 close 不触发恢复。
+  手机在线时由原有恢复 owner 重开 bridge 并重新订阅；桌面继续用原 subscription、`logEpoch`
+  和 turn。真实共享 transport close 和业务操作超时仍走原 Agent 回收路径。
 - desktop main 的 50 项 pending buffer 只保留 bootstrap/workspace/platform 等小型 app payload；
   `rpc-frame`/ACK 由 adapter 独占 replay ownership，永不进入第二层 buffer。
 - 两端在 `JSON.parse` 前按 raw UTF-8 bytes 做 `<=1 MiB` 硬闸。永久 oversize 与临时
   socket unavailable 是不同结果；oversize 立即 typed fault/hard bridge recovery，不能反复 buffer。
 - desktop 通知 mobile 重建 bridge 时只发送通用 `bridge-degraded: rpc-transport-fault`；checksum、gap、
   future ACK、oversize 等具体 typed reasonCode 只写安全本地日志，不能统一伪装成 frame gap。
+
+```text
+手机 bridge ── drained ──> owning Host attachment ── flow(mobileId) ──> 共享 Agent
+     │                         │        回执超时：只结束该请求              │
+     │ <── bridge-degraded ────┤                                          │
+     │                         └── closed + owned unsubscribe ──────────>│
+     └── 新 bridge / replayable 订阅                                       └── 原桌面订阅 / 轮次输出继续
+```
 
 ### 8.1 附件上传不是 logical frame 分片
 
