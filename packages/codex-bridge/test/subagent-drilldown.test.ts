@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
@@ -485,6 +485,78 @@ test("原生未加载（notLoaded）的已结束子线程跳过 resume，只做�
   // 未 attach 的条目必须可被 invalidate 重载：父线程之后驱动它时才能重新判定并订阅。
   h.store.invalidate(CHILD);
   assert.equal(h.store.get(CHILD), undefined);
+});
+
+test("CSAD41: cold loading and invalidating an ended full-history child preserve read-only snapshots", async (t) => {
+  const home = await mkdtemp(join(tmpdir(), "codez-subagent-fork-"));
+  const previousHome = process.env.CODEX_HOME;
+  process.env.CODEX_HOME = home;
+  t.after(async () => {
+    if (previousHome === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = previousHome;
+    await rm(home, { recursive: true, force: true });
+  });
+  const path = join(home, "sessions", "child.jsonl");
+  await mkdir(join(home, "sessions"));
+  const [turn] = threadFixture().turns;
+  assert.ok(turn);
+  const response = (payload: Record<string, unknown>) => ({
+    type: "response_item",
+    payload: { ...payload, internal_chat_message_metadata_passthrough: { turn_id: turn.id } },
+  });
+  const ask = (call_id: string) =>
+    response({
+      type: "function_call",
+      name: "request_user_input",
+      call_id,
+      arguments: JSON.stringify({ questions: [{ id: "q", question: "Which target?" }] }),
+    });
+  const rollout =
+    [
+      {
+        type: "session_meta",
+        payload: {
+          id: CHILD,
+          parent_thread_id: PARENT,
+          forked_from_id: PARENT,
+          subagent_history_start_ordinal: 3,
+        },
+      },
+      { type: "session_meta", payload: { id: PARENT } },
+      ask("inherited-question"),
+      ask("child-question"),
+      response({
+        type: "function_call_output",
+        call_id: "child-question",
+        output: JSON.stringify({ answers: {} }),
+      }),
+    ]
+      .map((row, ordinal) => JSON.stringify({ ordinal, ...row }))
+      .join("\n") + "\n";
+  await writeFile(path, rollout);
+  const ended = {
+    ...childThread({ status: { type: "notLoaded" }, forkedFromId: PARENT, turns: [turn] }),
+    path,
+  };
+  const h = await setup(t, { children: [ended] });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const snapshot = await h.snapshots.conversation(CHILD);
+    assert.deepEqual(snapshot.availability.switchModelConfig, {
+      allowed: false,
+      reasonCode: "guard.subagentReadOnly",
+    });
+    assert.deepEqual(snapshot.pendingInteractions, []);
+    const asks = snapshot.rows.window.filter(
+      (row) => row.kind === "toolCall" && row.toolName === "AskUserQuestion",
+    );
+    assert.equal(asks.length, 1);
+    assert.ok(asks[0]?.kind === "toolCall");
+    assert.equal(asks[0].status, "success");
+    h.store.invalidate(CHILD);
+  }
+  assert.equal(h.rpc.params("thread/turns/list").length, 2);
+  assert.ok(!h.rpc.methods().includes("thread/resume"));
+  assert.equal(await readFile(path, "utf8"), rollout);
 });
 
 test("原生已加载（idle）的子线程仍走 resume 订阅，且保持只读", async (t) => {

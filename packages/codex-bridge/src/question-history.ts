@@ -130,6 +130,85 @@ async function* rolloutLines(path: string): AsyncGenerator<string | { oversizedP
   }
 }
 
+function isRolloutOrdinal(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function oversizedRolloutHeader(prefix: string): JsonObject | undefined {
+  // Native 的 RolloutLineRef 把 ordinal/type 写在 payload 之前。只解析外层头部，
+  // 不在残缺 payload 里搜 ordinal，否则正文中的同名字段可能被误当成归属证据。
+  const payloadStart = /,\s*"payload"\s*:/u.exec(prefix)?.index;
+  if (payloadStart === undefined) return undefined;
+  try {
+    return record(JSON.parse(`${prefix.slice(0, payloadStart)}}`));
+  } catch {
+    return undefined;
+  }
+}
+
+async function* ownRolloutResponses(
+  path: string,
+  thread: JsonObject,
+): AsyncGenerator<{ payload: JsonObject } | { oversizedPrefix: string }> {
+  const identityError = () => new Error("Native question history has a different thread identity");
+  let authorized = false;
+  let ownStart: number | undefined;
+  let nextAncestor: string | undefined;
+  const seenAncestors = new Set<string>();
+  for await (const line of rolloutLines(path)) {
+    const oversized = typeof line !== "string";
+    let entry: JsonObject | undefined;
+    if (oversized) entry = oversizedRolloutHeader(line.oversizedPrefix);
+    else {
+      try {
+        entry = record(JSON.parse(line));
+      } catch {
+        continue;
+      }
+    }
+    const ordinal = entry?.ordinal;
+    const inherited = ownStart !== undefined && isRolloutOrdinal(ordinal) && ordinal < ownStart;
+    if (entry?.type === "session_meta") {
+      const meta = record(entry.payload);
+      if (typeof meta?.id !== "string" || !meta.id) throw identityError();
+      if (!authorized) {
+        // 固定 Native 先写本线程 header，再复制祖先 metadata；首条身份不能由后续行补认。
+        if (meta.id !== thread.id) throw identityError();
+        authorized = true;
+        const parentId = thread.parentThreadId;
+        const cutoff = meta.subagent_history_start_ordinal;
+        if (
+          typeof parentId === "string" &&
+          parentId &&
+          meta.parent_thread_id === parentId &&
+          meta.forked_from_id === parentId &&
+          isRolloutOrdinal(ordinal) &&
+          isRolloutOrdinal(cutoff) &&
+          cutoff > ordinal
+        ) {
+          ownStart = cutoff;
+          nextAncestor = parentId;
+        }
+      } else if (meta.id !== thread.id) {
+        if (!inherited || meta.id !== nextAncestor || seenAncestors.has(meta.id))
+          throw identityError();
+        seenAncestors.add(meta.id);
+        nextAncestor = typeof meta.forked_from_id === "string" ? meta.forked_from_id : undefined;
+      }
+      continue;
+    }
+    // 继承区可能复用 turnId 和 callId；连大行的预算判断都不能用祖先的记录。
+    if (!authorized || inherited || (ownStart !== undefined && !isRolloutOrdinal(ordinal)))
+      continue;
+    if (oversized) yield line;
+    else if (entry?.type === "response_item") {
+      const payload = record(entry.payload);
+      if (payload) yield { payload };
+    }
+  }
+  if (!authorized) throw identityError();
+}
+
 export async function readNativeQuestionHistory(
   thread: JsonObject,
   home = resolveCodexHomeDir(),
@@ -142,32 +221,17 @@ export async function readNativeQuestionHistory(
   if (!scopedRolloutPath(physicalHome, path)) return [];
   const facts = new Map<string, QuestionFact>();
   const order = new Map<string, string[]>();
-  let authorized = false;
-  for await (const line of rolloutLines(path)) {
-    if (typeof line !== "string") {
-      const callId = /"call_id"\s*:\s*("(?:\\.|[^"\\])*")/u.exec(line.oversizedPrefix)?.[1];
+  for await (const entry of ownRolloutResponses(path, thread)) {
+    if ("oversizedPrefix" in entry) {
+      const callId = /"call_id"\s*:\s*("(?:\\.|[^"\\])*")/u.exec(entry.oversizedPrefix)?.[1];
       const knownQuestion =
         callId && [...facts.values()].some((fact) => fact.item.id === JSON.parse(callId));
       // 大图片/普通工具行可跳过；已知问题的输入/结果必须明确失败，不能静默伪造未回答。
-      if (knownQuestion || /"name"\s*:\s*"request_user_input"/u.test(line.oversizedPrefix))
+      if (knownQuestion || /"name"\s*:\s*"request_user_input"/u.test(entry.oversizedPrefix))
         throw new Error("Native question history record exceeds the bounded read budget");
       continue;
     }
-    let entry: JsonObject;
-    try {
-      entry = object(JSON.parse(line));
-    } catch {
-      continue;
-    }
-    const payload = record(entry.payload);
-    if (!payload) continue;
-    if (entry.type === "session_meta") {
-      if (payload.id !== thread.id)
-        throw new Error("Native question history has a different thread identity");
-      authorized = true;
-      continue;
-    }
-    if (!authorized || entry.type !== "response_item") continue;
+    const { payload } = entry;
     const metadata = record(payload.internal_chat_message_metadata_passthrough);
     // 不按「最近一轮」猜归属，itemId 可跨 turn 复用，必须使用真实 turn metadata。
     const turnId = metadata?.turn_id;

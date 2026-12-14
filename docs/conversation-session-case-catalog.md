@@ -245,6 +245,18 @@ MP01–MP14 的前置、动作、断言与证据见[移动端事件推送规格]
 空答案、设置传递、首次操作、串行竞争、双 delivery 恢复、权限隔离和 timer 清理。
 browser/native 候选保持 pending，不自动转正；浏览器证据不代替实体手机或 Electron 全链路。
 
+## CSAD41：默认全继承的 Codex 子线程详情（issue #41，accepted）
+
+规格见 [默认全历史继承的冷下钻](../specs/codex-desktop-subagent-drilldown.md#默认全历史继承的冷下钻issue-41)。
+
+| Case | 前置与动作 | 断言 |
+| --- | --- | --- |
+| CSAD41-01 | 固定 Native v2，不传 `fork_turns`，待子线程完成后冷打开，并换连接重订阅 | 两种 delivery 都收到只读快照与子线程正文，文件不改写，无恢复的 pending |
+| CSAD41-02 | 有祖先 metadata，父子复用 call ID，继承区也包含分页可见的 turn ID | 只恢复自有区的明确配对；继承区的超长问答不影响子线程，自有答案仍脱敏 |
+| CSAD41-03 | 无当前身份、祖先链不符、或自有区混入 foreign metadata | 明确拒绝；既有路径和工作区门禁不变 |
+
+验证使用既有 native/bridge 入口，不新增 WDIO 用例，不晋升桌面 E2E。
+
 ## 项目与任务草稿生命周期（2026-10-16）
 
 2026-11-10：PD13–PD16 已人工复核并转正，正式独立与默认 SSH 回放均通过；证据及平台边界见[本轮清单](testing/e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)。

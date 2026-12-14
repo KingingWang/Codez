@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -12,12 +12,21 @@ import {
   startSubagentStopBridge,
 } from "./codex-subagent-stop-fixture.mjs";
 
+async function readChildRollout(codexHome, childId) {
+  const sessions = join(codexHome, "sessions");
+  const files = await readdir(sessions, { recursive: true });
+  const path = files.find((file) => file.endsWith(`-${childId}.jsonl`));
+  assert.ok(path, "expected the isolated Native child rollout");
+  const data = await readFile(join(sessions, path), "utf8");
+  return { data, rows: data.trimEnd().split("\n").map(JSON.parse) };
+}
+
 test(
   "CSSTOP32: pinned Codex child interrupt, root cascade and both delivery projections",
   {
     timeout: 120_000,
   },
-  async () => {
+  async (t) => {
     const temporary = await mkdtemp(join(tmpdir(), "codez-subagent-stop-native-"));
     const codexHome = join(temporary, "codex-home");
     const workspace = join(temporary, "workspace");
@@ -48,14 +57,18 @@ test(
           "",
         ].join("\n"),
       );
-      bridge = startSubagentStopBridge({
-        binary: await stageCodexBinary(),
-        bridge: await buildCodexBridge(),
-        workspace,
-        codexHome,
-        stateRoot: join(temporary, "bridge-state"),
-      });
-      const { rpc } = bridge;
+      const binary = await stageCodexBinary();
+      const bundled = await buildCodexBridge();
+      const start = () =>
+        startSubagentStopBridge({
+          binary,
+          bridge: bundled,
+          workspace,
+          codexHome,
+          stateRoot: join(temporary, "bridge-state"),
+        });
+      bridge = start();
+      const rpc = (method, params) => bridge.rpc(method, params);
       let commandSeq = 0;
       const command = async (sessionId, type, payload) => {
         const ack = await rpc("v4/command", {
@@ -184,6 +197,52 @@ test(
             "parent driver child facts remain native history",
           );
       }
+      await t.test(
+        "CSAD41-01: cold subscription of an ended child with Native's default full fork",
+        async () => {
+          const created = await command(null, "createSession", { workspaceId: workspace });
+          const parentId = created.result.sessionId;
+          await command(parentId, "sendText", {
+            text: "E2E_CSSTOP32_ROOT_FINISH",
+            requestedDelivery: "startNow",
+          });
+          const ended = await wait(
+            () => rpc("session/subagents", { sessionId: parentId }),
+            (value) => value?.ended.items.some((item) => item.status === "success"),
+            "Native's default full-fork child did not complete",
+          );
+          const childId = ended.ended.items[0].childSessionId;
+          await bridge.close();
+          const before = await readChildRollout(codexHome, childId);
+          const [header, ancestor] = before.rows;
+          assert.equal(header.type, "session_meta");
+          assert.equal(header.payload.id, childId);
+          assert.equal(header.payload.forked_from_id, parentId);
+          assert.equal(ancestor.type, "session_meta");
+          assert.equal(ancestor.payload.id, parentId);
+          assert.ok(ancestor.ordinal < header.payload.subagent_history_start_ordinal);
+
+          bridge = start();
+          const requestsBefore = model.requests.length;
+          for (const mode of ["desktop-continuous", "web-remote-replayable"]) {
+            const child = await state(childId, mode);
+            assert.equal(child.availability.switchModelConfig.reasonCode, "guard.subagentReadOnly");
+            assert.deepEqual(child.pendingInteractions, []);
+            assert.ok(
+              child.rows.window.some(
+                (row) => row.kind === "assistantText" && row.text === "E2E_CSAD41 child settled",
+              ),
+              `${mode} did not receive the child's completed body`,
+            );
+          }
+          assert.equal(
+            model.requests.length,
+            requestsBefore,
+            "cold inspection must not run a turn",
+          );
+          assert.equal((await readChildRollout(codexHome, childId)).data, before.data);
+        },
+      );
       assert.deepEqual(model.errors, []);
     } finally {
       await bridge?.close();

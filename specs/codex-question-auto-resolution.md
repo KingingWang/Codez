@@ -67,8 +67,16 @@ V4 `kind=userInput`、`payload.toolName=AskUserQuestion`，不能改成 schema �
 - live 请求与成功写回在 `ThreadStateStore` 的可丢弃投影内，按原生 turnId/itemId
   合成同一工具展示；这只是 adapter 的 item 表示，不是新工具执行或历史写者。
 - 冷加载在工作区归属验证后，仅流式读取原生 metadata 指向、且位于 CODEX_HOME
-  rollout 目录内的文件；验证 session_meta.id，再根据原生 function_call /
-  function_call_output 的显式 turn metadata 配对，保留原有 item 顺序。
+  rollout 目录内的文件；首条 `session_meta.id` 必须等于被加载的线程 ID。再根据
+  原生 function_call / function_call_output 的显式 turn metadata 和 call ID 配对，
+  保留原有 item 顺序。
+- multi-agent v2 全继承（[#41](https://github.com/KingingWang/Codez/issues/41)）：
+  固定 Native 先写子线程自己的 `session_meta`，后写继承的父历史。子线程 metadata
+  记录 `subagent_history_start_ordinal`，其前为继承区间，不能参与子线程问答配对、
+  排序或问答行预算判断。仅当原生线程的 `parentThreadId` 与 header 的
+  `parent_thread_id`、`forked_from_id` 一致时，继承区内才允许沿 `forked_from_id`
+  链出现祖先 metadata；无当前线程 header、无关 metadata 或自有区出现 foreign
+  metadata 仍失败。没有已证明的分界和继承链时不放行外来的 metadata。
 - 仅恢复普通 `request_user_input`，不复活 pending 或 deadline；缺少可证明身份的
   旧记录不猜测。已终结轮次没有实际答案时展示 cancelled，不伪装仍在提问或成功；
   secret 的实际答案不进入展示投影。

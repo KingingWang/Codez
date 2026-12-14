@@ -47,6 +47,8 @@ export function createSubagentStopModel() {
       const spawnTool = tools.find(
         (tool) => tool.name === "spawn_agent" || tool.name?.endsWith("__spawn_agent"),
       );
+      const fullFork = text.includes("E2E_CSSTOP32_ROOT_FINISH");
+      const finishedChild = text.includes("E2E_CSAD41_CHILD");
       let output;
       if (root && outputs.length === 0) {
         assert.ok(spawnTool, "native provider must advertise spawn_agent");
@@ -59,11 +61,13 @@ export function createSubagentStopModel() {
           name: spawnTool.name,
           ...(spawnTool.namespace ? { namespace: spawnTool.namespace } : {}),
           arguments: JSON.stringify({
-            message: `E2E_CSSTOP32_CHILD_${id}_${index}`,
+            message: fullFork ? "E2E_CSAD41_CHILD" : `E2E_CSSTOP32_CHILD_${id}_${index}`,
             ...(spawnTool.parameters?.properties?.task_name
               ? { task_name: `fixture_${index}` }
               : {}),
-            ...(spawnTool.parameters?.properties?.fork_turns ? { fork_turns: "none" } : {}),
+            ...(!fullFork && spawnTool.parameters?.properties?.fork_turns
+              ? { fork_turns: "none" }
+              : {}),
           }),
         }));
       } else {
@@ -73,7 +77,13 @@ export function createSubagentStopModel() {
             type: "message",
             role: "assistant",
             status: "completed",
-            content: [{ type: "output_text", text: "Synthetic parent settled", annotations: [] }],
+            content: [
+              {
+                type: "output_text",
+                text: finishedChild ? "E2E_CSAD41 child settled" : "Synthetic parent settled",
+                annotations: [],
+              },
+            ],
           },
         ];
       }

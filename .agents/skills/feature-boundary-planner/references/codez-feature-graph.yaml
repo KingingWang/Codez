@@ -1343,10 +1343,17 @@ nodes:
       - "提问自动继续"
       - "提问自动倒计时"
       - "Codex requestUserInput"
+      - "Codex forked subagent question history"
     docs:
       - "docs/ask-user-question-auto-resolution.md"
       - "docs/conversation-session-case-catalog.md"
       - "specs/codex-question-auto-resolution.md"
+      - "specs/codex-desktop-subagent-drilldown.md"
+    codeSeeds:
+      - symbol: "assembleLoadedThreadHistory"
+        file: "packages/codex-bridge/src/thread-load.ts"
+      - symbol: "readNativeQuestionHistory"
+        file: "packages/codex-bridge/src/question-history.ts"
 
   - id: "capability.project-memory"
     kind: "capability"

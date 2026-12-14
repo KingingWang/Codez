@@ -60,6 +60,24 @@ async function files(t: TestContext) {
 }
 const lines = (entries: unknown[]) =>
   entries.map((entry) => JSON.stringify(entry)).join("\n") + "\n";
+const sessionMeta = (id: string, fields: JsonObject = {}) => ({
+  type: "session_meta",
+  payload: { id, ...fields },
+});
+const numberedLines = (entries: JsonObject[]) =>
+  lines(
+    entries.map((entry, ordinal) => ({ timestamp: "2026-10-20T00:14:05Z", ordinal, ...entry })),
+  );
+const forkMetadata = {
+  parent_thread_id: "parent",
+  forked_from_id: "parent",
+  subagent_history_start_ordinal: 7,
+};
+const forkedChild = (path: string) => ({
+  ...nativeThread(path),
+  parentThreadId: "parent",
+  forkedFromId: "parent",
+});
 
 for (const compressed of [false, true]) {
   test(`CSAQ34: ${compressed ? "compressed" : "plain"} Native history preserves turn identity, real output, order and secret redaction`, async (t) => {
@@ -131,6 +149,75 @@ test("CSAQ34: history refuses foreign session_meta, external paths and symlink e
   const link = join(f.home, "sessions", "link.jsonl");
   await symlink(outside, link);
   assert.deepEqual(await readNativeQuestionHistory(nativeThread(link), f.home), []);
+});
+
+test("CSAD41-02: nested fork context cannot become a child's questions or consume its question read budget", async (t) => {
+  const f = await files(t);
+  await writeFile(
+    f.path,
+    numberedLines([
+      sessionMeta("thread-1", forkMetadata),
+      sessionMeta("parent", { forked_from_id: "grandparent" }),
+      sessionMeta("grandparent"),
+      call("first"),
+      output("first", { target: { answers: ["x".repeat(1_100_000)] } }),
+      call("second"),
+      output("second", { target: { answers: ["parent-answer"] } }),
+      output("first", {}),
+      call("second"),
+      output("second", {
+        target: { answers: ["child-answer"] },
+        secret: { answers: ["child-secret"] },
+      }),
+      record("second", { type: "message", id: "assistant-second" }),
+    ]),
+  );
+  const thread = forkedChild(f.path);
+  const facts = await readNativeQuestionHistory(thread, f.home);
+  assert.deepEqual(
+    facts.map(({ turnId }) => turnId),
+    ["second"],
+  );
+  applyNativeQuestionHistory(thread, facts);
+  const snapshot = projectThread(thread, { workspacePath: "/workspace" });
+  const asks = snapshot.rows.window.filter((row) => row.kind === "toolCall");
+  assert.equal(asks.length, 1);
+  assert.deepEqual(JSON.parse(asks[0]!.output!.text), {
+    answers: { target: { answers: ["child-answer"] }, secret: { answers: ["••••"] } },
+  });
+  assert.equal(JSON.stringify(snapshot).includes("child-secret"), false);
+  assert.deepEqual(snapshot.pendingInteractions, []);
+});
+
+test("CSAD41-03: missing canonical identity or unproven foreign metadata rejects the history", async (t) => {
+  const f = await files(t);
+  const own = sessionMeta("thread-1", { ...forkMetadata, subagent_history_start_ordinal: 2 });
+  for (const [name, entries] of [
+    ["missing metadata", [call("first")]],
+    ["foreign first despite later own metadata", [sessionMeta("parent"), own]],
+    ["unrelated ID inside the inheritance range", [own, sessionMeta("foreign")]],
+    ["parent metadata outside the inheritance range", [own, call("first"), sessionMeta("parent")]],
+    [
+      "header's parent does not match native thread metadata",
+      [
+        sessionMeta("thread-1", { ...forkMetadata, parent_thread_id: "foreign" }),
+        sessionMeta("parent"),
+      ],
+    ],
+    ["inherited metadata has no native ordinal", [own, sessionMeta("parent")]],
+  ] as const) {
+    await writeFile(
+      f.path,
+      name === "inherited metadata has no native ordinal"
+        ? lines([...entries])
+        : numberedLines([...entries]),
+    );
+    await assert.rejects(
+      readNativeQuestionHistory(forkedChild(f.path), f.home),
+      /different thread identity/,
+      name,
+    );
+  }
 });
 
 test("CSAQ34: oversized unrelated rows, missing turn metadata and partial output do not fabricate answers", async (t) => {

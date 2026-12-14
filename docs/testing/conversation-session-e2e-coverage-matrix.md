@@ -182,6 +182,15 @@ catalog 的 CSAQ34-01～08 已接受；以下只记录本次定向证据，不�
 [执行证据](../../specs/codex-question-auto-resolution.md#2026-11-04-执行证据)；
 不把 runtime/browser 证据改写成正式 E2E covered。
 
+## CSAD41：默认全继承的 Codex 子线程详情
+
+| Case | Status | Evidence |
+| --- | --- | --- |
+| CSAD41-01 | native runtime verified | Linux x64 固定 Native 与 loopback provider：`node --test scripts/test-codex-subagent-stop.mjs` 复现旧错误，修复后冷打开与重订阅均通过 |
+| CSAD41-02/03 | bridge verified | `question-history.test.ts` 与 `subagent-drilldown.test.ts` 定向共 38/38 通过，包括路径与 foreign metadata 对照 |
+
+不计为实体手机、真实 SSH 或完整 Electron 验收。
+
 ## 会话 ID 兼容 SID（2026-10-28）
 
 SID01–SID05 已接受，候选：

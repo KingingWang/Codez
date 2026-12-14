@@ -59,6 +59,25 @@ Codex flavor 的子代理与原生 flavor 同形可下钻：父会话时间线�
 - 子线程不进任务列表：`store.list()` 现有 `sourceKinds: ["cli","vscode","exec",
 "appServer"]` 已排除 `subAgent*`；`session/subagents` 是唯一按父查询子线程的入口。
 
+### 默认全历史继承的冷下钻（issue #41）
+
+固定 Native 的 `spawn_agent` 省略 `fork_turns` 时继承全历史；实际 rollout 先写子线程
+header，再复制父线程 metadata 和上下文。Bridge 从子线程 header 读取 Native
+`subagent_history_start_ordinal`，使用原生 `parentThreadId` 验证继承起点，只从自有
+记录补回问答；详情冷打开及重订阅都不把复制的父线程 `session_meta` 当成身份冲突。
+无关 rollout 继续拒绝。完整校验见[问答规格](codex-question-auto-resolution.md#state-owners-and-commit-sinks)。
+
+```text
+Native：子线程 header → 祖先上下文 → 子线程自有记录
+                                       ↑ start ordinal
+Bridge：工作区与文件校验 → 确认身份/谱系 → 仅自有问答按 turn + call 配对
+     → 安装只读快照 → desktop-continuous / web-remote-replayable
+```
+
+不改用户 rollout、不恢复 pending、不放宽 workspace 或命令权限。用例 CSAD41-01
+用固定 Native 隔离回放验证冷打开和重订阅；CSAD41-02/03 使用可控 rollout 验证
+问答归属与拒绝边界。真实 Windows → SSH Linux UI 复测不在此证据范围。
+
 ## 已知边界与降级
 
 - **resume 未加载线程会改写子线程 rollout**：实测（codex-cli 0.160.1，真实已结束父子线程）
