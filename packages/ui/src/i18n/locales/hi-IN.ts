@@ -383,6 +383,10 @@ const hiIN: Record<string, string> = {
   "project.existingOnDeviceHint": "क्या इस डिवाइस पर पहले से प्रोजेक्ट हैं?",
   "project.existingOnDeviceAction": "साइडबार में जोड़ें",
   "project.backToCreate": "नया प्रोजेक्ट बनाने पर वापस जाएँ",
+  "project.duplicateRootHint":
+    "इस फ़ोल्डर में इस डिवाइस पर पहले से प्रोजेक्ट हैं: {names}. उनके सत्र देखने के लिए मौजूदा प्रोजेक्ट जोड़ें; नया प्रोजेक्ट बनाने पर ये सत्र साझा नहीं होंगे।",
+  "project.duplicateAddExisting": "मौजूदा प्रोजेक्ट जोड़ें",
+  "project.duplicateCreateAnyway": "फिर भी नया बनाएँ",
   "project.noExistingProjects": "इस डिवाइस पर कोई मौजूदा प्रोजेक्ट नहीं है",
   "project.addRemoteProject": "रिमोट प्रोजेक्ट जोड़ें",
   "project.connect": "कनेक्ट करें",

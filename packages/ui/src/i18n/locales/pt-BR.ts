@@ -400,6 +400,10 @@ const ptBR: Record<string, string> = {
   "project.existingOnDeviceHint": "Já tem projetos neste dispositivo?",
   "project.existingOnDeviceAction": "Adicionar à barra lateral",
   "project.backToCreate": "Voltar para novo projeto",
+  "project.duplicateRootHint":
+    "Esta pasta já tem projetos neste dispositivo: {names}. Adicione um projeto existente para ver suas sessões; criar um novo projeto não compartilhará essas sessões.",
+  "project.duplicateAddExisting": "Adicionar projeto existente",
+  "project.duplicateCreateAnyway": "Criar novo mesmo assim",
   "project.noExistingProjects": "Nenhum projeto existente neste dispositivo",
   "project.addRemoteProject": "Adicionar projeto remoto",
   "project.connect": "Conectar",

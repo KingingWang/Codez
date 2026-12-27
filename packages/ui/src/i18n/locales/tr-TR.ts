@@ -392,6 +392,10 @@ const trTR: Record<string, string> = {
   "project.existingOnDeviceHint": "Bu cihazda zaten projeleriniz var mı?",
   "project.existingOnDeviceAction": "Kenar çubuğuna ekle",
   "project.backToCreate": "Yeni proje oluşturmaya dön",
+  "project.duplicateRootHint":
+    "Bu klasörde bu cihazda zaten projeler var: {names}. Oturumlarını görmek için mevcut bir proje ekleyin; yeni proje oluşturmak bu oturumları paylaşmaz.",
+  "project.duplicateAddExisting": "Mevcut projeyi ekle",
+  "project.duplicateCreateAnyway": "Yine de yeni oluştur",
   "project.noExistingProjects": "Bu cihazda mevcut proje yok",
   "project.addRemoteProject": "Uzak proje ekle",
   "project.connect": "Bağlan",

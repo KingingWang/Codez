@@ -406,6 +406,10 @@ const esES: Record<string, string> = {
   "project.existingOnDeviceHint": "¿Ya tienes proyectos en este dispositivo?",
   "project.existingOnDeviceAction": "Añadir a la barra lateral",
   "project.backToCreate": "Volver a nuevo proyecto",
+  "project.duplicateRootHint":
+    "Esta carpeta ya tiene proyectos en este dispositivo: {names}. Añade un proyecto existente para ver sus sesiones; crear un proyecto nuevo no compartirá esas sesiones.",
+  "project.duplicateAddExisting": "Añadir proyecto existente",
+  "project.duplicateCreateAnyway": "Crear nuevo de todos modos",
   "project.noExistingProjects": "No hay proyectos existentes en este dispositivo",
   "project.addRemoteProject": "Añadir proyecto remoto",
   "project.connect": "Conectar",

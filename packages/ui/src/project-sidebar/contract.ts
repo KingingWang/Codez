@@ -51,6 +51,7 @@ export type {
   ProjectTask,
   ProjectTaskRef,
   VirtualProject,
+  ProjectRoot,
   SaveProjectInput,
   IProjectService,
   IWindowControllerService,

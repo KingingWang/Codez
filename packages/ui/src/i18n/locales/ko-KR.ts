@@ -246,6 +246,10 @@ const koKR: Record<string, string> = {
   "project.existingOnDeviceHint": "이 기기에 이미 프로젝트가 있나요?",
   "project.existingOnDeviceAction": "사이드바에 추가",
   "project.backToCreate": "새 프로젝트로 돌아가기",
+  "project.duplicateRootHint":
+    "이 폴더에는 이 기기에 이미 프로젝트가 있습니다: {names}. 기존 프로젝트를 추가하면 해당 세션을 볼 수 있습니다. 새로 만들면 독립 프로젝트가 되어 이러한 세션을 공유하지 않습니다.",
+  "project.duplicateAddExisting": "기존 프로젝트 추가",
+  "project.duplicateCreateAnyway": "그래도 새로 만들기",
   "project.noExistingProjects": "이 기기에 기존 프로젝트가 없습니다",
   "project.addRemoteProject": "원격 프로젝트 추가",
   "project.connect": "연결",

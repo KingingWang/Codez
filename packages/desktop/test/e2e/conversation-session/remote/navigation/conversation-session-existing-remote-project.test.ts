@@ -25,6 +25,7 @@ import {
   waitForSSHDirectoryStep,
   waitForRemoteTab,
 } from "#e2e/helpers/ssh-remote-p0";
+import { selectRemoteProjectDirectory } from "#e2e/helpers/project-sidebar";
 const marker = "E2E_EXISTING_REMOTE_PROJECT";
 declare global {
   interface Window {
@@ -391,6 +392,73 @@ describe(marker, () => {
         null,
         2,
       ),
+    );
+  });
+  it("RDUX-DUP01/02 同目录已有项目时新建必须显式选择，添加已有项目复用原项目身份", async function () {
+    this.timeout(15 * 60_000);
+    const config = readSSHRuntimeConfig(marker);
+    await prepareV4ConversationE2E({ skipProvider: true });
+    await installHandoffRpcProbe();
+    await clickTestIdByDom(TID_TASK_SETTINGS_BUTTON);
+    await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "remoteDevices"));
+    await $("[data-settings-content-frame]").$('.//button[normalize-space(.)="新建连接"]').click();
+    await clickTestIdByDom(TID_REMOTE_KIND_SSH);
+    await fillSSHPasswordSettings(config);
+    await clickLastEnabledSSHDialogButton(marker);
+    expect(await waitForSSHDirectoryStep(marker)).toBe("closed");
+    const host = (await directory()).hosts[0]!;
+    selectedHostId = host.id;
+    const path = config.workspacePaths[0]!;
+    // 远端先有一个活跃项目（模拟另一台机器已创建）；本机不登记入口。
+    const dupProject = await callHandoffHost<VirtualProject>(ServiceChannels.Project, "saveProject", [
+      { hostId: host.id, roots: [path], name: marker + " dup-existing" },
+    ]);
+    const projectsBefore = (
+      await callHandoffHost<ProjectTree>(ServiceChannels.Project, "readTree", [{ hostId: host.id }])
+    ).projects.map((project) => project.id);
+    await clickTestIdByDom(TID_SETTINGS_BACK_BUTTON);
+    // 新建项目选择同设备同目录后保存：必须出现已有项目显式选择，而不是静默新建分叉项目。
+    await openForm();
+    await selectRemoteProjectDirectory(path);
+    await $('[data-testid="virtual-project-save"]').click();
+    const panel = $('[data-testid="virtual-project-duplicate-root"]');
+    await panel.waitForDisplayed();
+    expect(await panel.getText()).toContain(dupProject.name);
+    expect((await directory()).entries).toHaveLength(0);
+    expect(
+      (
+        await callHandoffHost<ProjectTree>(ServiceChannels.Project, "readTree", [
+          { hostId: host.id },
+        ])
+      ).projects.map((project) => project.id).sort(),
+    ).toEqual([...projectsBefore].sort());
+    // 添加已有项目：本机入口复用真实 project_id，而不是另一个新 ID。
+    await $('[data-testid="virtual-project-duplicate-add-existing"]').click();
+    const pick = $(`[data-testid="remote-project-pick"][data-project-id="${dupProject.id}"]`);
+    await pick.waitForDisplayed();
+    await pick.click();
+    await $('[data-testid="remote-project-back"]').waitForExist({ reverse: true });
+    const entries = (await directory()).entries;
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.projectId).toBe(dupProject.id);
+    // DUP02：显式「仍要新建」才创建独立项目，原项目身份不变。
+    await openForm();
+    await selectRemoteProjectDirectory(path);
+    await $('[data-testid="virtual-project-save"]').click();
+    await $('[data-testid="virtual-project-duplicate-root"]').waitForDisplayed();
+    await $('[data-testid="virtual-project-duplicate-create"]').click();
+    // 显式新建继续走既有文件夹信任确认，再创建独立项目。
+    await $('[data-testid="project-folder-trust-confirm"]').click();
+    await $('[data-testid="virtual-project-save"]').waitForExist({ reverse: true });
+    const projectsAfter = (
+      await callHandoffHost<ProjectTree>(ServiceChannels.Project, "readTree", [{ hostId: host.id }])
+    ).projects;
+    expect(projectsAfter.length).toBe(projectsBefore.length + 1);
+    expect(projectsAfter.some((project) => project.id === dupProject.id)).toBe(true);
+    const newEntries = (await directory()).entries;
+    expect(newEntries).toHaveLength(2);
+    expect(new Set(newEntries.map((entry) => entry.projectId))).toEqual(
+      new Set([dupProject.id, projectsAfter.find((p) => p.id !== dupProject.id)!.id]),
     );
   });
 });

@@ -393,6 +393,10 @@ const idID: Record<string, string> = {
   "project.existingOnDeviceHint": "Sudah punya proyek di perangkat ini?",
   "project.existingOnDeviceAction": "Tambahkan ke sidebar",
   "project.backToCreate": "Kembali ke proyek baru",
+  "project.duplicateRootHint":
+    "Folder ini sudah memiliki proyek di perangkat ini: {names}. Tambahkan proyek yang ada untuk melihat sesinya; membuat proyek baru tidak akan berbagi sesi tersebut.",
+  "project.duplicateAddExisting": "Tambahkan proyek yang ada",
+  "project.duplicateCreateAnyway": "Tetap buat baru",
   "project.noExistingProjects": "Belum ada proyek yang sudah ada di perangkat ini",
   "project.addRemoteProject": "Tambahkan proyek jarak jauh",
   "project.connect": "Hubungkan",

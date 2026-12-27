@@ -434,6 +434,10 @@ const enUS: Record<string, string> = {
   "project.existingOnDeviceHint": "Already have projects on this device?",
   "project.existingOnDeviceAction": "Add to sidebar",
   "project.backToCreate": "Back to new project",
+  "project.duplicateRootHint":
+    "This folder already has projects on this device: {names}. Add an existing project to see its sessions; creating a new project won't share those sessions.",
+  "project.duplicateAddExisting": "Add existing project",
+  "project.duplicateCreateAnyway": "Create new anyway",
   "project.noExistingProjects": "No existing projects on this device",
   "project.addRemoteProject": "Add remote project",
   "project.connect": "Connect",

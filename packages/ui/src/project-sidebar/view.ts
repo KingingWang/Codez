@@ -6,6 +6,7 @@ import type {
   ProjectTask,
   ProjectTree,
   VirtualProject,
+  ProjectRoot,
   RemoteProjectDirectory,
   RemoteProjectEntry,
   ProjectAvailability,
@@ -119,6 +120,31 @@ export function taskVisibleInProject(
     );
   }
   return false;
+}
+
+/**
+ * 修复原因（2026-12-26 跨设备会话可见性）：两台控制端对同一 Source Server 的同目录各自
+ * 「新建项目」会生成不同 project_id；会话归属只在创建时判定一次，对端入口指向另一个项目，
+ * mergeProjectTrees 会永久过滤掉不属于已添加项目的会话，重启也无法恢复。沿用 RDUX21 #23/#24
+ * 与本地 reuseExistingRoot 的方向：同目录已有活跃项目时必须显式选择，不静默新建分叉项目。
+ * 这里只做 UI 准入匹配（字面路径或 Host 解析的物理路径），Host Repository 仍是项目唯一写者。
+ */
+function sameProjectRoot(root: ProjectRoot, selected: string): boolean {
+  return root.rootPath === selected || root.physicalPath === selected;
+}
+
+export function activeSingleRootMatches(
+  projects: readonly VirtualProject[],
+  hostId: string,
+  selected: string,
+): VirtualProject[] {
+  return projects.filter(
+    (project) =>
+      !project.deleted &&
+      project.hostId === hostId &&
+      project.roots.length === 1 &&
+      sameProjectRoot(project.roots[0]!, selected),
+  );
 }
 
 /** 只从 Host 已提交的行和项目 roots 派生显示，不写回单值 project_id。 */

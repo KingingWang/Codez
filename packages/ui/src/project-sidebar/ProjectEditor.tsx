@@ -1,4 +1,4 @@
-import { formatProjectError } from "@/project-sidebar/view.js";
+import { activeSingleRootMatches, formatProjectError } from "@/project-sidebar/view.js";
 import { useOptionalProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -164,6 +164,10 @@ export function ProjectEditor({
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<VirtualProject | null>(null);
   const [folderTrust, setFolderTrust] = useState<ProjectFolderTrustRequest | null>(null);
+  // 同目录已有活跃项目时的显式选择态；null 表示未触发守卫。
+  const [duplicateMatches, setDuplicateMatches] = useState<VirtualProject[] | null>(null);
+  // 用户显式「仍要新建」后放行本次创建；更换目录/设备时重新启用守卫。
+  const allowDuplicateCreate = useRef(false);
   const saveFlight = useRef<{ cancelTrust?: () => void } | null>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
   const suspendedRef = useRef(suspended);
@@ -204,6 +208,8 @@ export function ProjectEditor({
     setBrowsing(false);
     setError(null);
     setSelectedDeviceId(next);
+    allowDuplicateCreate.current = false;
+    setDuplicateMatches(null);
   };
   const addRoots = (values: string[]) => {
     if (remote && project) return;
@@ -213,6 +219,8 @@ export function ProjectEditor({
     setRoots(next);
     if (remote || !roots.length) setPrimary(next[0] ?? "");
     setBrowsing(false);
+    allowDuplicateCreate.current = false;
+    setDuplicateMatches(null);
   };
   const browse = async () => {
     const request = ++epoch.current;
@@ -301,6 +309,18 @@ export function ProjectEditor({
         // 仅当选择非空文件夹（或候选集合只有一项）时自动标记恢复目标，空目录新建保持独立。
         if (deleted && (roots.length > 0 || candidates.length === 1)) {
           restoreProject = deleted;
+        }
+        // 修复原因（2026-12-26 跨设备会话可见性）：同目录已有活跃项目时静默新建会生成另一个
+        // project_id；会话归属在创建时一次性绑定，对端入口指向不同项目，mergeProjectTrees 会
+        // 永久过滤该会话，重启无法恢复。沿用 RDUX21 #23/#24 与本地 reuseExistingRoot：先展示
+        // 已有项目供显式添加，确需新建再显式放行。聊天 fixedFolder 入口已完成选择，不重复拦截。
+        if (remote && !fixedFolder && roots.length === 1 && !allowDuplicateCreate.current) {
+          const matches = activeSingleRootMatches(tree?.projects ?? [], hostId!, roots[0]!);
+          if (matches.length > 0) {
+            if (!canCommit()) return;
+            setDuplicateMatches(matches);
+            return;
+          }
         }
       }
       if (!canCommit()) return;
@@ -665,6 +685,46 @@ export function ProjectEditor({
                   <p className="text-ui-sm text-foreground-subtle">
                     {msg("legacyUpgradeRequired")}
                   </p>
+                ) : null}
+                {duplicateMatches?.length ? (
+                  <div
+                    role="alert"
+                    data-testid="virtual-project-duplicate-root"
+                    className="grid min-w-0 gap-2 rounded-lg border border-border bg-surface px-3 py-2.5"
+                  >
+                    <p className="break-words text-ui-sm text-foreground">
+                      {intl.formatMessage(
+                        { id: "project.duplicateRootHint" },
+                        { names: duplicateMatches.map((match) => match.name).join(", ") },
+                      )}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {remoteService && selectedDevice ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          data-testid="virtual-project-duplicate-add-existing"
+                          onClick={() => {
+                            setDuplicateMatches(null);
+                            setExisting(true);
+                          }}
+                        >
+                          {msg("duplicateAddExisting")}
+                        </Button>
+                      ) : null}
+                      <Button
+                        size="sm"
+                        data-testid="virtual-project-duplicate-create"
+                        onClick={() => {
+                          allowDuplicateCreate.current = true;
+                          setDuplicateMatches(null);
+                          void save();
+                        }}
+                      >
+                        {msg("duplicateCreateAnyway")}
+                      </Button>
+                    </div>
+                  </div>
                 ) : null}
                 {error ? (
                   <p role="alert" className="text-ui-sm text-destructive">

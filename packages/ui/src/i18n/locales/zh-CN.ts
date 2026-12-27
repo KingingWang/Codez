@@ -399,6 +399,10 @@ const zhCN: Record<string, string> = {
   "project.existingOnDeviceHint": "这台设备上已有项目？",
   "project.existingOnDeviceAction": "添加到侧栏",
   "project.backToCreate": "返回新建项目",
+  "project.duplicateRootHint":
+    "此目录在该设备上已有项目：{names}。添加已有项目即可看到其中的会话；仍要新建将创建独立项目，不共享这些会话。",
+  "project.duplicateAddExisting": "添加已有项目",
+  "project.duplicateCreateAnyway": "仍要新建",
   "project.noExistingProjects": "此设备上没有已有项目",
   "project.addRemoteProject": "添加远程项目",
   "project.connect": "连接",

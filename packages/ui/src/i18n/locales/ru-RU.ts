@@ -245,6 +245,10 @@ const ruRU: Record<string, string> = {
   "project.existingOnDeviceHint": "Уже есть проекты на этом устройстве?",
   "project.existingOnDeviceAction": "Добавить на боковую панель",
   "project.backToCreate": "Назад к новому проекту",
+  "project.duplicateRootHint":
+    "В этой папке уже есть проекты на этом устройстве: {names}. Добавьте существующий проект, чтобы увидеть его сессии; новый проект не будет делиться этими сессиями.",
+  "project.duplicateAddExisting": "Добавить существующий проект",
+  "project.duplicateCreateAnyway": "Всё равно создать новый",
   "project.noExistingProjects": "На этом устройстве нет проектов",
   "project.addRemoteProject": "Добавить удалённый проект",
   "project.connect": "Подключиться",

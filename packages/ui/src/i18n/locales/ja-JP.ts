@@ -255,6 +255,10 @@ const jaJP: Record<string, string> = {
   "project.existingOnDeviceHint": "このデバイスに既存のプロジェクトがありますか？",
   "project.existingOnDeviceAction": "サイドバーに追加",
   "project.backToCreate": "新しいプロジェクトに戻る",
+  "project.duplicateRootHint":
+    "このフォルダにはこのデバイスに既にプロジェクトがあります：{names}。既存のプロジェクトを追加するとそのセッションを表示できます。新規作成すると独立したプロジェクトになり、これらのセッションは共有されません。",
+  "project.duplicateAddExisting": "既存のプロジェクトを追加",
+  "project.duplicateCreateAnyway": "それでも新規作成",
   "project.noExistingProjects": "このデバイスに既存のプロジェクトはありません",
   "project.addRemoteProject": "リモートプロジェクトを追加",
   "project.connect": "接続",
