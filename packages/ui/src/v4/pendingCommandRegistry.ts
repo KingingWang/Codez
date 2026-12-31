@@ -88,6 +88,19 @@ function clonePayload(payload: unknown): Record<string, unknown> {
   return JSON.parse(JSON.stringify(payload)) as Record<string, unknown>;
 }
 
+/** 本次命令真正提交的正文：优先冻结的 submittedText，回退 replay 原文。 */
+function submittedTextFor(
+  composer: NonNullable<PendingCommandClientContext["composer"]>,
+  replay: PendingCommandReplay,
+): string | undefined {
+  if (replay.kind !== "input") return undefined;
+  if (composer.submittedText !== undefined) return composer.submittedText;
+  const payload = replay.payload;
+  return replay.type === "createSession"
+    ? (payload.firstInput as { text?: string } | undefined)?.text
+    : ((payload.displayText ?? payload.text) as string | undefined);
+}
+
 function isEntry(value: unknown): value is PendingCommandEntry {
   if (!value || typeof value !== "object") return false;
   const entry = value as Partial<PendingCommandEntry>;
@@ -398,8 +411,8 @@ export class PendingCommandRegistry {
     if (!composer) return true;
     if (!acceptComposerRecentReceipt(composer, this.storage)) return false;
     try {
+      const workspace = entry.clientContext?.workspace;
       if (composer.draftId && this.ownsPendingDraft(entry)) {
-        const workspace = entry.clientContext?.workspace;
         if (!workspace || !entry.sessionId) return false;
         const draft = readV4ComposerDraft(
           workspace.workspacePath,
@@ -410,12 +423,7 @@ export class PendingCommandRegistry {
         // 首发期间可能已经切走；下一条输入仍归该 session，不能遗留给下一份任务目录。
         // 传输失败恢复的原文已被权威接纳，应清除而不是再次放入正式会话输入框。
         if (draft && entry.replay.kind === "input") {
-          const payload = entry.replay.payload;
-          const sentText =
-            composer.submittedText ??
-            (entry.replay.type === "createSession"
-              ? (payload.firstInput as { text?: string } | undefined)?.text
-              : (payload.displayText ?? payload.text));
+          const sentText = submittedTextFor(composer, entry.replay);
           if (
             draft.text !== sentText &&
             !readV4ComposerDraft(
@@ -442,6 +450,32 @@ export class PendingCommandRegistry {
         )
           return false;
         completePendingTaskDraft(composer.scope, composer.draftId);
+        return true;
+      }
+      // 修复原因：pending-task-draft 记录只在「全局未归类本地新建」按 ["desktop","local",null]
+      // 分配；项目/远程草稿作用域不同且常无 draftId，ownsPendingDraft 恒 false，旧实现整段
+      // 跳过清理，已发送正文残留 __draft__，每次新建/打开会话被 startDraftInWorkspace 灌回。
+      // 这里不依赖 pending 记录：命令被接纳且当前 __draft__ 仍是本次提交原文时直接清除。
+      // 正文已被用户改写（与提交原文不一致）则不清，避免迟到 ACK 偷走新草稿（TD05）。
+      if (workspace && entry.sessionId && entry.replay.kind === "input") {
+        const draft = readV4ComposerDraft(
+          workspace.workspacePath,
+          workspace.workspaceIdentity,
+          V4_DRAFT_SCOPE_ROOT,
+          composer.scope,
+        );
+        const sentText = submittedTextFor(composer, entry.replay);
+        if (draft && sentText !== undefined && draft.text === sentText) {
+          if (
+            !clearV4ComposerDraft(
+              workspace.workspacePath,
+              workspace.workspaceIdentity,
+              V4_DRAFT_SCOPE_ROOT,
+              composer.scope,
+            )
+          )
+            return false;
+        }
       }
       return true;
     } catch {

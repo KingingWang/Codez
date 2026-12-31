@@ -20,6 +20,39 @@ flowchart LR
     D -->|再次新建且无文字草稿| E[读取最新 Recent]
 ```
 
+## 接纳清理不依赖 pending-task-draft 记录（2026-12-31）
+
+用户事故：每次新建或打开会话，输入框被自动灌入一句早已发送的旧文本。根因是
+`pendingCommandRegistry.acceptComposer` 的 `__draft__` 清理整段被
+`composer.draftId && ownsPendingDraft(entry)` 门控，而 `codez-pending-task-draft:v1`
+记录只在「全局未归类本地新建」（`ensurePendingTaskDraft(resolveComposerScope(null,…))`）
+分配，按 `["desktop","local",null]` 落盘；项目/远程草稿的作用域是
+`["desktop",hostId,projectId]`，既没有该记录，`composer.draftId` 也常为空。
+`ownsPendingDraft` 又按 `composer.scope` 查记录，作用域不匹配恒 false。于是项目/远程
+草稿提交被接纳后 `__draft__` 永不清洗，`startDraftInWorkspace` 的
+`{ text:"", ...savedDraft }` 每次把残留正文重新写回并恢复进输入框；claim/promote/finalize
+任一竞态跳过时没有兜底。LevelDB 证据：pending key 完全缺失，项目 key 残留正文且
+`legacyClaimed:true`。
+
+规则：
+
+- 命令被接纳（accepted/duplicate/authoritative）且带 `composer.scope` 时，结算 `__draft__`
+  不以 pending-task-draft 记录是否存在为开关。pending 记录只用于 `draftId` 校验与
+  `completePendingTaskDraft`，不再是清理的前置条件。
+- 命中 `ownsPendingDraft` 时沿用原路径：发送期间的新输入迁到正式会话 scope 后清除
+  `__draft__`，并完成 pending 记录。
+- 未命中时按正文判定残留：当前 `__draft__.text` 等于本次 `submittedText`（或 replay 原文）
+  即视为本次提交残留并清除；正文已被用户改写则不清除，避免迟到 ACK 偷走新草稿（TD05）。
+- 清理仍只清 `__draft__`，不动正式 session scope；`clearV4ComposerDraft` 对项目作用域置
+  `legacyClaimed`，阻断 workspace 级旧 key 的回退认领，避免跨工作区复活。
+- 不改变「有文字草稿继续恢复」语义：未发送草稿仍跨导航/刷新恢复；本规则只保证已接纳
+  提交的原文不再残留。存量已残留且无在途命令可结算的 `__draft__` 需显式清除（手动或
+  后续 janitor），本规则防止新增残留。
+
+验证：浏览器验收 `composer-draft-acceptance-cleanup.test.mjs` 用真实 registry 与真实
+localStorage 复现「项目作用域残留 + 无 pending 记录」接纳后清除、用户新正文不被迟到 ACK
+清除、全局未归类本地新建仍走 pending 记录原路径。
+
 ## 首个 Provider 就绪后的模型补选
 
 2026-10-16：新建 Root 草稿在空 Provider 配置下可能已初始化权限并输入正文。若它没有任何
