@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  CODEX_DEFAULT_MODEL_CONTEXT_WINDOW,
   codexRequestSchema,
   codexAccountReadResponseSchema,
   codexConfigEditsSchema,
@@ -50,10 +51,7 @@ import {
   getCodexNativeBrowserCuaLegacyRegistration,
 } from "./codexSettingsData.js";
 import { roleFormToWriteInput } from "./CodexAgentsPanel.js";
-import {
-  codexPanelToSection,
-  codexSectionToPanel,
-} from "./codexSettingsNav.js";
+import { codexPanelToSection, codexSectionToPanel } from "./codexSettingsNav.js";
 import {
   buildCodexHooksView,
   codexHookEnabledEdit,
@@ -67,10 +65,7 @@ import {
 import { selectedCodexHistorySessionId } from "./codexHistorySelection.js";
 import { getDefaultWorkspaceState } from "@/store/codezSessionStoreTypes.js";
 import { useCodezSessionStore } from "@/store/codezSessionStore.js";
-import {
-  parseCodexConfigBatchEdits,
-  parseCodexConfigValueEdit,
-} from "./codexConfigValidation.js";
+import { parseCodexConfigBatchEdits, parseCodexConfigValueEdit } from "./codexConfigValidation.js";
 
 const model = codexModelSchema.parse({
   id: "catalog-id",
@@ -80,9 +75,7 @@ const model = codexModelSchema.parse({
   hidden: false,
   isDefault: true,
   defaultReasoningEffort: "medium",
-  supportedReasoningEfforts: [
-    { reasoningEffort: "medium", description: "Balanced" },
-  ],
+  supportedReasoningEfforts: [{ reasoningEffort: "medium", description: "Balanced" }],
 });
 const plugin = {
   id: "sample@market",
@@ -131,29 +124,15 @@ test("history selection reads the active task only from the matching workspace i
     },
   };
   assert.equal(selectedCodexHistorySessionId(state, "/same"), "local-thread");
-  assert.equal(
-    selectedCodexHistorySessionId(state, "/same", "remote:A"),
-    "remote-thread",
-  );
-  assert.equal(
-    selectedCodexHistorySessionId(state, "/same", "remote:B"),
-    undefined,
-  );
-  assert.equal(
-    selectedCodexHistorySessionId(state, "/same", "remote:C"),
-    undefined,
-  );
-  assert.equal(
-    selectedCodexHistorySessionId(state, null, "remote:A"),
-    undefined,
-  );
+  assert.equal(selectedCodexHistorySessionId(state, "/same", "remote:A"), "remote-thread");
+  assert.equal(selectedCodexHistorySessionId(state, "/same", "remote:B"), undefined);
+  assert.equal(selectedCodexHistorySessionId(state, "/same", "remote:C"), undefined);
+  assert.equal(selectedCodexHistorySessionId(state, null, "remote:A"), undefined);
 });
 
 test("retired untrusted approval is never offered as an explicit user configuration", () => {
   assert.deepEqual(codexUserApprovalOptions(), ["on-request", "never"]);
-  assert.deepEqual(codexUserApprovalOptions(["untrusted", "on-request"]), [
-    "on-request",
-  ]);
+  assert.deepEqual(codexUserApprovalOptions(["untrusted", "on-request"]), ["on-request"]);
 });
 
 test("settings allowlist rejects execution, filesystem and unknown methods", () => {
@@ -165,11 +144,7 @@ test("settings allowlist rejects execution, filesystem and unknown methods", () 
     "plugin/marketplace/add",
     "unknown",
   ]) {
-    assert.equal(
-      codexRequestSchema.safeParse({ method }).success,
-      false,
-      method,
-    );
+    assert.equal(codexRequestSchema.safeParse({ method }).success, false, method);
   }
   for (const method of [
     "account/read",
@@ -193,15 +168,10 @@ test("settings allowlist rejects execution, filesystem and unknown methods", () 
     "marketplace/remove",
     "marketplace/upgrade",
   ]) {
-    assert.equal(
-      codexRequestSchema.safeParse({ method }).success,
-      true,
-      method,
-    );
+    assert.equal(codexRequestSchema.safeParse({ method }).success, true, method);
   }
   assert.equal(
-    codexRequestSchema.safeParse({ method: "account/read", id: "injected" })
-      .success,
+    codexRequestSchema.safeParse({ method: "account/read", id: "injected" }).success,
     false,
   );
   assert.deepEqual(
@@ -229,8 +199,7 @@ test("account parsing accepts native variants without inventing a logged-in stat
     "chatgpt",
   );
   assert.equal(
-    codexAccountReadResponseSchema.safeParse({ account: { email: "fixture" } })
-      .success,
+    codexAccountReadResponseSchema.safeParse({ account: { email: "fixture" } }).success,
     false,
   );
   assert.equal(
@@ -260,14 +229,8 @@ test("authorization URLs reject privileged schemes, credentials and insecure rem
   ]) {
     assert.throws(() => codexAuthorizationUrl(url), url);
   }
-  assert.equal(
-    codexAuthorizationUrl("https://example.com/login"),
-    "https://example.com/login",
-  );
-  assert.equal(
-    codexAuthorizationUrl("http://localhost:1455/auth"),
-    "http://localhost:1455/auth",
-  );
+  assert.equal(codexAuthorizationUrl("https://example.com/login"), "https://example.com/login");
+  assert.equal(codexAuthorizationUrl("http://localhost:1455/auth"), "http://localhost:1455/auth");
 });
 
 test("writes use the base native user layer, not a project/profile origin version", () => {
@@ -337,9 +300,8 @@ test("model selection writes the native model name and rejects unsupported effor
     true,
   );
   assert.equal(
-    codexConfigEditsSchema.safeParse([
-      { keyPath: "", value: "fixture", mergeStrategy: "replace" },
-    ]).success,
+    codexConfigEditsSchema.safeParse([{ keyPath: "", value: "fixture", mergeStrategy: "replace" }])
+      .success,
     false,
   );
   assert.equal(
@@ -369,22 +331,14 @@ test("native plugin parsing and install selectors distinguish local and remote m
     featuredPluginIds: [],
   });
   assert.equal(response.marketplaces[0]?.plugins[0]?.id, plugin.id);
-  assert.equal(
-    codexPluginsResponseSchema.safeParse({ data: [plugin] }).success,
-    false,
-  );
+  assert.equal(codexPluginsResponseSchema.safeParse({ data: [plugin] }).success, false);
   assert.deepEqual(
-    codexPluginInstallRequest(
-      { name: "market", path: null, plugins: [] },
-      plugin,
-    ).params,
+    codexPluginInstallRequest({ name: "market", path: null, plugins: [] }, plugin).params,
     { pluginName: "sample", remoteMarketplaceName: "market" },
   );
   assert.deepEqual(
-    codexPluginInstallRequest(
-      { name: "market", path: "/fixture/market.json", plugins: [] },
-      plugin,
-    ).params,
+    codexPluginInstallRequest({ name: "market", path: "/fixture/market.json", plugins: [] }, plugin)
+      .params,
     { pluginName: "sample", marketplacePath: "/fixture/market.json" },
   );
   assert.throws(() =>
@@ -403,17 +357,13 @@ test("native plugin parsing and install selectors distinguish local and remote m
 
 test("model and MCP readers consume all native pages and reject looping cursors", async () => {
   const calls: CodexRequest[] = [];
-  const data = await readCodexResource(
-    "models",
-    "/fixture",
-    async (request) => {
-      calls.push(request);
-      return {
-        data: [{ ...model, id: String(calls.length) }],
-        nextCursor: calls.length === 1 ? "next" : null,
-      };
-    },
-  );
+  const data = await readCodexResource("models", "/fixture", async (request) => {
+    calls.push(request);
+    return {
+      data: [{ ...model, id: String(calls.length) }],
+      nextCursor: calls.length === 1 ? "next" : null,
+    };
+  });
   assert.equal(data.data.length, 2);
   assert.deepEqual(calls[1]?.params, { includeHidden: false, cursor: "next" });
   let page = 0;
@@ -537,10 +487,7 @@ test("agent role form validates like the bridge and omits blank optional fields"
     { name: "researcher", developerInstructions: "You research." },
   );
   // 编辑（originalName 存在）时不走新建字符集校验，名称保持锁定值。
-  assert.equal(
-    roleFormToWriteInput({ ...base, originalName: "researcher" }).name,
-    "researcher",
-  );
+  assert.equal(roleFormToWriteInput({ ...base, originalName: "researcher" }).name, "researcher");
   for (const bad of [
     { ...base, name: " " },
     { ...base, name: "has.dot" },
@@ -577,9 +524,7 @@ const nativeDescriptor = {
 function nativeLegacyConfig(registration: unknown, version = "v1") {
   const mcpServers = {
     "other-mcp": { command: "/fixture/other" },
-    ...(registration === undefined
-      ? {}
-      : { "codez-desktop-browser-cua": registration }),
+    ...(registration === undefined ? {} : { "codez-desktop-browser-cua": registration }),
   };
   return codexConfigResponseSchema.parse({
     config: { mcp_servers: mcpServers },
@@ -623,14 +568,12 @@ test("legacy native Browser/CUA cleanup rereads, deletes only the exact value, t
     {
       async request(value) {
         calls.push(value);
-        if (value.method === "config/read")
-          return nativeLegacyConfig(nativeLegacyValue, "v2");
+        if (value.method === "config/read") return nativeLegacyConfig(nativeLegacyValue, "v2");
         if (value.method === "mcpServerStatus/list")
           return {
             data: [],
             nextCursor:
-              calls.filter((entry) => entry.method === "mcpServerStatus/list")
-                .length === 1
+              calls.filter((entry) => entry.method === "mcpServerStatus/list").length === 1
                 ? "next"
                 : null,
           };
@@ -655,10 +598,7 @@ test("session-only browser override is not mistaken for a user-level legacy regi
   config.config.mcp_servers = {
     "codez-desktop-browser-cua": nativeLegacyValue,
   };
-  assert.equal(
-    getCodexNativeBrowserCuaLegacyRegistration(config, nativeDescriptor),
-    "none",
-  );
+  assert.equal(getCodexNativeBrowserCuaLegacyRegistration(config, nativeDescriptor), "none");
 });
 
 test("legacy native Browser/CUA cleanup fails closed on stale version and customized value", async () => {
@@ -754,10 +694,7 @@ test("native Browser/CUA legacy comparison recognizes only exact generated value
     "none",
   );
   assert.equal(
-    getCodexNativeBrowserCuaLegacyRegistration(
-      nativeLegacyConfig(null),
-      nativeDescriptor as never,
-    ),
+    getCodexNativeBrowserCuaLegacyRegistration(nativeLegacyConfig(null), nativeDescriptor as never),
     "none",
   );
   assert.equal(
@@ -774,8 +711,7 @@ test("native Browser/CUA legacy comparison recognizes only exact generated value
         ...nativeLegacyValue,
         env: {
           ...nativeLegacyValue.env,
-          CODEZ_NATIVE_BROWSER_CUA_TOKEN_FILE:
-            "/user/codez-native-browser-cua-default.token",
+          CODEZ_NATIVE_BROWSER_CUA_TOKEN_FILE: "/user/codez-native-browser-cua-default.token",
         },
       }),
       {
@@ -792,8 +728,7 @@ test("native Browser/CUA legacy comparison recognizes only exact generated value
         ...nativeLegacyValue,
         env: {
           ...nativeLegacyValue.env,
-          CODEZ_NATIVE_BROWSER_CUA_TOKEN_FILE:
-            "/user/codez-native-browser-cua-dev-build.token",
+          CODEZ_NATIVE_BROWSER_CUA_TOKEN_FILE: "/user/codez-native-browser-cua-dev-build.token",
         },
       }),
       {
@@ -881,8 +816,7 @@ test("native Browser/CUA legacy comparison recognizes only exact generated value
           calls.push(value);
           if (value.method === "config/read")
             return nativeLegacyConfig(nativeLegacyValue, `v${++configs}`);
-          if (value.method === "mcpServerStatus/list")
-            return { data: [], nextCursor: "loop" };
+          if (value.method === "mcpServerStatus/list") return { data: [], nextCursor: "loop" };
           return {};
         },
       },
@@ -890,10 +824,7 @@ test("native Browser/CUA legacy comparison recognizes only exact generated value
     ),
     /Invalid Codex pagination cursor/u,
   );
-  assert.equal(
-    calls.filter((entry) => entry.method === "mcpServerStatus/list").length,
-    2,
-  );
+  assert.equal(calls.filter((entry) => entry.method === "mcpServerStatus/list").length, 2);
 });
 
 test("codexMemoryConfigView reads effective feature flag and raw memories table", () => {
@@ -954,9 +885,7 @@ test("codexMemoryEdit builds replace edits and null removes a key", () => {
 });
 
 test("codexMemoryNumberEdit validates range and resets on empty input", () => {
-  const field = CODEX_MEMORY_NUMBER_FIELDS.find(
-    (entry) => entry.key === "maxRolloutsPerStartup",
-  );
+  const field = CODEX_MEMORY_NUMBER_FIELDS.find((entry) => entry.key === "maxRolloutsPerStartup");
   assert.ok(field);
   assert.deepEqual(codexMemoryNumberEdit(field, "4"), {
     keyPath: "memories.max_rollouts_per_startup",
@@ -1047,12 +976,7 @@ test("providers view reads model_providers with token presence only and default-
     },
   ]);
   assert.equal(JSON.stringify(view).includes("sk-secret-value"), false);
-  assert.deepEqual(CODEX_PROVIDER_WIRE_APIS, [
-    "chat",
-    "responses",
-    "anthropic",
-    "gemini",
-  ]);
+  assert.deepEqual(CODEX_PROVIDER_WIRE_APIS, ["chat", "responses", "anthropic", "gemini"]);
   assert.equal(normalizeCodexProviderWireApi("chat"), "chat");
   assert.equal(normalizeCodexProviderWireApi("responses"), "responses");
   assert.equal(normalizeCodexProviderWireApi("anthropic"), "anthropic");
@@ -1100,10 +1024,7 @@ test("providers view projects env_key references and auth command without values
   });
   const view = codexProvidersView(config, []);
   const byId = new Map(view.map((entry) => [entry.id, entry]));
-  assert.equal(
-    byId.get("managed")?.envKey,
-    "CODEZ_CODEX_API_KEY_AAAA0000BBBB1111",
-  );
+  assert.equal(byId.get("managed")?.envKey, "CODEZ_CODEX_API_KEY_AAAA0000BBBB1111");
   assert.equal(isCodexManagedEnvKey(byId.get("managed")?.envKey), true);
   assert.equal(isCodexManagedEnvKey(byId.get("external")?.envKey), false);
   assert.equal(byId.get("withauth")?.hasAuthCommand, true);
@@ -1143,10 +1064,7 @@ test("provider key source edits: managed env_key vs config file semantics", () =
     value: null,
     mergeStrategy: "replace",
   });
-  assert.equal(
-    JSON.stringify(runtimeEnv).includes('experimental_bearer_token", value: "'),
-    false,
-  );
+  assert.equal(JSON.stringify(runtimeEnv).includes('experimental_bearer_token", value: "'), false);
 
   // 切回配置文件：移除 env_key 引用，按输入写入明文。
   const backToFile = codexProviderUpdateEdits({
@@ -1178,10 +1096,7 @@ test("provider form validation requires an explicit key for new runtime-env prov
     keySource: "runtime-env" as const,
   };
   assert.equal(codexProviderFormError(form, true, []), "providerTokenRequired");
-  assert.equal(
-    codexProviderFormError({ ...form, bearerToken: "sk-1" }, true, []),
-    null,
-  );
+  assert.equal(codexProviderFormError({ ...form, bearerToken: "sk-1" }, true, []), null);
   // 编辑态留空 = 保留既有凭据，不视为错误。
   assert.equal(codexProviderFormError(form, false, []), null);
 });
@@ -1202,23 +1117,14 @@ test("provider form validation gates id pattern, duplicates and base url", () =>
     "providerBaseUrlRequired",
   );
   // base_url 与原生 Url::parse 同口径：非法/非 http(s)/缺 host 一律拒绝落盘。
-  for (const bad of [
-    "not-a-url",
-    "ftp://host/v1",
-    "http://",
-    "//host/v1",
-    "https://",
-  ]) {
+  for (const bad of ["not-a-url", "ftp://host/v1", "http://", "//host/v1", "https://"]) {
     assert.equal(
       codexProviderFormError({ ...form, id: "ok-id", baseUrl: bad }, true, []),
       "providerBaseUrlInvalid",
       `expected invalid base url rejection for ${bad}`,
     );
   }
-  for (const good of [
-    "http://127.0.0.1:34185/v1",
-    "https://api.example.com/v1",
-  ]) {
+  for (const good of ["http://127.0.0.1:34185/v1", "https://api.example.com/v1"]) {
     assert.equal(
       codexProviderFormError({ ...form, id: "ok-id", baseUrl: good }, true, []),
       null,
@@ -1226,20 +1132,12 @@ test("provider form validation gates id pattern, duplicates and base url", () =>
     );
   }
   assert.equal(
-    codexProviderFormError(
-      { ...form, id: "ok-id_2", baseUrl: "http://x" },
-      true,
-      ["ok-id_2"],
-    ),
+    codexProviderFormError({ ...form, id: "ok-id_2", baseUrl: "http://x" }, true, ["ok-id_2"]),
     "providerIdTaken",
   );
   // 编辑态不校验 id（输入框已禁用），只校验 base url。
   assert.equal(
-    codexProviderFormError(
-      { ...form, id: "ok-id", baseUrl: "http://x" },
-      false,
-      [],
-    ),
+    codexProviderFormError({ ...form, id: "ok-id", baseUrl: "http://x" }, false, []),
     null,
   );
 });
@@ -1360,10 +1258,7 @@ test("provider deletion fails closed on an unproven catalog from one decision so
     codexProviderDeleteBlock({ isDefault: false, modelCount: 2 }, true),
     "providerDeleteModelsBlocked",
   );
-  assert.equal(
-    codexProviderDeleteBlock({ isDefault: false, modelCount: 0 }, true),
-    null,
-  );
+  assert.equal(codexProviderDeleteBlock({ isDefault: false, modelCount: 0 }, true), null);
 });
 
 test("catalog model template strips identity fields from the same-provider entry", () => {
@@ -1388,11 +1283,24 @@ test("catalog model template strips identity fields from the same-provider entry
     context_window: 500000,
     supported_reasoning_levels: [{ effort: "high", description: "d" }],
   });
-  // 无同 provider 模板时退回首条；完全无模型时给最小骨架。
-  assert.deepEqual(codexCatalogModelTemplate([], "p"), {
-    provider: "p",
-    visibility: "list",
-  });
+  // 完全无模型时回退共享参考模板（完整能力字段 + base_instructions），不是极简骨架。
+  const fallback = codexCatalogModelTemplate([], "p");
+  assert.equal(fallback.provider, "p");
+  assert.equal(fallback.visibility, "list");
+  assert.equal(fallback.tool_mode, "standard");
+  assert.equal(fallback.use_responses_lite, false);
+  assert.equal(fallback.default_reasoning_level, "xhigh");
+  assert.equal(fallback.context_window, CODEX_DEFAULT_MODEL_CONTEXT_WINDOW);
+  assert.equal(fallback.max_context_window, CODEX_DEFAULT_MODEL_CONTEXT_WINDOW);
+  assert.equal(fallback.supports_search_tool, false);
+  assert.equal(typeof fallback.base_instructions, "string");
+  assert.ok((fallback.base_instructions as string).length > 1000);
+  assert.ok(fallback.model_messages && typeof fallback.model_messages === "object");
+  // 身份与营销字段被剥离，由表单填写。
+  assert.equal("slug" in fallback, false);
+  assert.equal("display_name" in fallback, false);
+  assert.equal("description" in fallback, false);
+  assert.equal("availability_nux" in fallback, false);
 });
 
 test("model entry builder overlays identity fields on the raw JSON and rejects bad input", () => {
@@ -1401,16 +1309,19 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
     provider: "ollama1",
     displayName: "New",
     description: "",
+    contextWindow: "123",
     hidden: true,
     rawJson: JSON.stringify({
       slug: "template-slug",
       provider: "template-p",
       display_name: "Template",
       description: "keep?",
-      context_window: 123,
+      context_window: 999,
+      max_context_window: 999,
     }),
   });
-  // slug/provider/visibility 以简单字段为准；description 未填时自动使用 display_name；能力字段保留。
+  // slug/provider/visibility 以简单字段为准；description 未填时自动使用 display_name；
+  // contextWindow 覆盖 context_window 且 max_context_window 跟随；其他能力字段保留。
   assert.deepEqual(entry, {
     slug: "new-slug",
     provider: "ollama1",
@@ -1418,7 +1329,43 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
     description: "New",
     visibility: "hide",
     context_window: 123,
+    max_context_window: 123,
   });
+  // 上下文窗口留空回退默认 300000，两者一致。
+  assert.deepEqual(
+    codexModelEntryFromForm({
+      slug: "default-ctx",
+      provider: "ollama1",
+      displayName: "",
+      description: "",
+      contextWindow: "   ",
+      hidden: false,
+      rawJson: "{}",
+    }),
+    {
+      slug: "default-ctx",
+      provider: "ollama1",
+      display_name: "default-ctx",
+      description: "default-ctx",
+      visibility: "list",
+      context_window: CODEX_DEFAULT_MODEL_CONTEXT_WINDOW,
+      max_context_window: CODEX_DEFAULT_MODEL_CONTEXT_WINDOW,
+    },
+  );
+  // 非正/非数字上下文窗口拒绝保存。
+  for (const bad of ["0", "-1", "abc", "1.5"])
+    assert.equal(
+      codexModelEntryFromForm({
+        slug: "bad-ctx",
+        provider: "ollama1",
+        displayName: "",
+        description: "",
+        contextWindow: bad,
+        hidden: false,
+        rawJson: "{}",
+      }),
+      null,
+    );
   // displayName 未填而 description 已填时，display_name 默认使用 description。
   assert.deepEqual(
     codexModelEntryFromForm({
@@ -1426,6 +1373,7 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
       provider: "ollama1",
       displayName: "   ",
       description: "Custom description",
+      contextWindow: "",
       hidden: false,
       rawJson: "{}",
     }),
@@ -1435,6 +1383,8 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
       display_name: "Custom description",
       description: "Custom description",
       visibility: "list",
+      context_window: CODEX_DEFAULT_MODEL_CONTEXT_WINDOW,
+      max_context_window: CODEX_DEFAULT_MODEL_CONTEXT_WINDOW,
     },
   );
   // displayName 和 description 均未填时，两者默认都使用 slug。
@@ -1444,6 +1394,7 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
       provider: "ollama1",
       displayName: "",
       description: "",
+      contextWindow: "",
       hidden: false,
       rawJson: "{}",
     }),
@@ -1453,6 +1404,8 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
       display_name: "both-empty-slug",
       description: "both-empty-slug",
       visibility: "list",
+      context_window: CODEX_DEFAULT_MODEL_CONTEXT_WINDOW,
+      max_context_window: CODEX_DEFAULT_MODEL_CONTEXT_WINDOW,
     },
   );
   assert.equal(
@@ -1461,6 +1414,7 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
       provider: "p",
       displayName: "",
       description: "",
+      contextWindow: "",
       hidden: false,
       rawJson: "{ not json",
     }),
@@ -1472,12 +1426,13 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
       provider: "p",
       displayName: "",
       description: "",
+      contextWindow: "",
       hidden: false,
       rawJson: "{}",
     }),
     null,
   );
-  // 表单往返：编辑态初始 JSON 即条目本身。
+  // 表单往返：编辑态初始 JSON 即条目本身，contextWindow 从条目回填。
   const source = {
     slug: "a",
     provider: "p",
@@ -1486,9 +1441,12 @@ test("model entry builder overlays identity fields on the raw JSON and rejects b
   };
   const form = codexModelFormFrom(source, {});
   assert.equal(form.originalSlug, "a");
+  assert.equal(form.contextWindow, "1");
   assert.deepEqual(codexModelEntryFromForm(form), {
     ...source,
     description: "A",
+    context_window: 1,
+    max_context_window: 1,
     visibility: "list",
   });
   // 视图投影：hidden 判定与 display_name 回退。
@@ -1513,6 +1471,7 @@ test("catalog model write params preserve the original slug only for edits", () 
       provider: "ollama1",
       displayName: "New",
       description: "",
+      contextWindow: "500000",
       hidden: false,
       rawJson: JSON.stringify({ slug: "old-model", provider: "ollama1" }),
     },
@@ -1526,6 +1485,8 @@ test("catalog model write params preserve the original slug only for edits", () 
       display_name: "New",
       description: "New",
       visibility: "list",
+      context_window: 500000,
+      max_context_window: 500000,
     },
     originalSlug: "old-model",
   });
@@ -1535,6 +1496,7 @@ test("catalog model write params preserve the original slug only for edits", () 
       provider: "ollama1",
       displayName: "New",
       description: "",
+      contextWindow: "",
       hidden: false,
       rawJson: JSON.stringify({ slug: "template", provider: "ollama1" }),
     },

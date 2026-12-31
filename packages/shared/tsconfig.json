@@ -9,5 +9,7 @@
     // 允许 shared 编译复制该 JS，避免 dist/index.js 导出一个不存在的文件。
     "allowJs": true
   },
-  "include": ["src"]
+  // 修复原因：codex 参考模板以 JSON 资源随包分发（spec: codex-model-provider-management.md），
+  // 目录式 include 不收录 .json，会让 resolveJsonModule 导入报 TS6307，需显式纳入资源文件。
+  "include": ["src", "src/**/*.json"]
 }

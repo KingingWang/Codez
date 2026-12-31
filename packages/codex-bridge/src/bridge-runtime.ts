@@ -324,6 +324,7 @@ export class BridgeRuntime {
     return {
       rpc: this.options.rpc,
       cwd: this.options.cwd,
+      env: process.env,
       officialPlugins: this.officialPlugins,
       auxiliary: this.auxiliary,
       nativeBrowserCua: this.options.nativeBrowserCua,

@@ -42,21 +42,42 @@ specs/codex-model-provider-grouping.md，本 spec 只定义管理（写）路径
   面板只呈现「已配置」状态；输入新值才覆盖，留空 = 不修改；提供「清除」
   （写 null 删键）。
 - 模型字段（MVP）：slug、provider（下拉，限已有供应商）、display_name、
-  description、visibility（原生枚举 `list/hide/none`；`hide` 不出现在 model/list
-  默认视图但保留配置，`none` 保持原生语义）。GUI「隐藏」草稿只是布尔值，
-  不能把 UI 字段名 `hidden` 当作原生枚举写入文件。其余能力字段（context_window、reasoning levels 等约 30 个）经
-  **单模型高级 JSON 编辑器**维护：编辑表单内折叠区直接编辑该条目的完整
-  JSON；新增模型时从同 provider 现有首条模型复制能力模板，只允许先改
-  slug/display_name/description/provider。Codex 原生 `ModelInfo` schema 要求
-  `display_name` 与 `description` 为必填字符串字段（缺失会导致重启时解析
-  `model_catalog_json` 失败）：因此 `display_name` 未填时默认回退为
-  `description`（若也没填则回退为 `slug`），`description` 未填时自动补充为
-  最终的 `display_name`，bridge `catalog/writeModel` 同样兜底补齐这两个字段，
-  绝不写出缺失 `display_name` 或 `description` 的目录条目。编辑已有模型时 slug 允许修改，用于
-  供应商模型版本升级后的原地替换；改名是 `catalog/writeModel` 的单次原子
-  目录写入（传 `originalSlug`），不是 GUI 串联“新增 + 删除”。若旧 slug 是
-  `config.model`，沿用删除默认模型的既有语义：显示警告并允许保存，新线程
-  回退到 provider 偏好模型；GUI 不得暗中改写全局默认模型。
+  description、context_window、visibility（原生枚举 `list/hide/none`；`hide`
+  不出现在 model/list 默认视图但保留配置，`none` 保持原生语义）。GUI「隐藏」
+  草稿只是布尔值，不能把 UI 字段名 `hidden` 当作原生枚举写入文件。
+  上下文窗口（`context_window`）是表单中的独立数字输入，用户可手填，留空默认
+  `300000`；保存时同时覆盖 `context_window` 与 `max_context_window` 为同一数值。
+  其余能力字段（reasoning levels 等）经**单模型高级 JSON 编辑器**维护：编辑表单
+  内折叠区直接编辑该条目的完整 JSON。新增模型默认使用共享参考模板
+  （`packages/shared/src/codex-default-model-template.json`，bridge 首启播种与
+  GUI 新增共用同一份能力定义）：`tool_mode="standard"`（2026-12-31 参考预设更新）、
+  `use_responses_lite=false`、`default_reasoning_level="xhigh"`、
+  `default_reasoning_summary="none"`、`reasoning_summary_format="experimental"`、
+  `multi_agent_version="v2"`、`supported_reasoning_levels` 含
+  `low/medium/high/xhigh/max/ultra`、`context_window=max_context_window=300000`、
+  `supports_search_tool=false`、`experimental_supported_tools` 与
+  `availability_nux`、`truncation_policy={mode:"tokens",limit:10000}`、`comp_hash`、
+  `priority`、`shell_type`、`supported_in_api`、`input_modalities`、
+  `supports_image_detail_original`、`prefer_websockets`、`support_verbosity`、
+  `default_verbosity`、`apply_patch_tool_type`、`web_search_tool_type`、
+  `auto_compact_token_limit`、`auto_review_model_override`、`upgrade`、
+  `default_service_tier`、`supports_reasoning_summaries`、`visibility`、
+  `supports_parallel_tool_calls`、`include_skills_usage_instructions`，以及完整的
+  `base_instructions`（约 17.8 KB）与 `model_messages`（含 `instructions_template`
+  等 14 个子键）原样保留。模板资源默认 `qwen4-max`/`ollama1`，创建时由真实
+  `slug`/`provider`/`display_name`/`description` 与上下文窗口参数覆盖；UI 无模型时
+  不得回退到仅 `{provider,visibility}` 的极简骨架，必须经共享公开入口使用该模板并
+  剥离身份/营销字段（`slug`、`display_name`、`description`、`availability_nux`）。
+  若同 provider 已有模型，仍优先复制同 provider 首条能力模板并剥离身份字段。
+  Codex 原生 `ModelInfo` schema 要求 `display_name` 与 `description` 为必填字符串
+  字段（缺失会导致重启时解析 `model_catalog_json` 失败）：因此 `display_name`
+  未填时默认回退为 `description`（若也没填则回退为 `slug`），`description` 未填时
+  自动补充为最终的 `display_name`，bridge `catalog/writeModel` 同样兜底补齐这两个
+  字段，绝不写出缺失 `display_name` 或 `description` 的目录条目。编辑已有模型时
+  slug 允许修改，用于供应商模型版本升级后的原地替换；改名是 `catalog/writeModel`
+  的单次原子目录写入（传 `originalSlug`），不是 GUI 串联“新增 + 删除”。若旧 slug
+  是 `config.model`，沿用删除默认模型的既有语义：显示警告并允许保存，新线程回退到
+  provider 偏好模型；GUI 不得暗中改写全局默认模型。
 - 操作约束：
   - 供应商 id 仅允许 `[A-Za-z0-9_-]+`（config/batchWrite keyPath 按 `.` 分段，
     id 含点会破坏路径语义；TOML 裸键同口径）。
@@ -78,7 +99,8 @@ specs/codex-model-provider-grouping.md，本 spec 只定义管理（写）路径
     `model_catalog_json` 时拒绝 `{ "models": [] }`；GUI 须禁用该按钮并解释
     应先新增替代模型。bridge 在读取当前文件后、写入前独立拒绝最后一条
     的删除，直连控制面和过期 GUI 读数都不能写坏目录；失败不改写文件、
-    不声明重启待办。未配置目录与不存在的 slug 保持原有失败语义。
+    不声明重启待办。未配置目录时按缺键自动补齐流程建立默认目录后继续，
+    不存在的 slug 保持未找到语义。
   - 「设为默认供应商」写 `config.model_provider`；codex 的
     check_thread_model_provider 只校验托管要求，用户层变更不会 invalidate
     现有线程路由（0.157.1 源码核实）。
@@ -126,11 +148,19 @@ specs/codex-model-provider-grouping.md，本 spec 只定义管理（写）路径
 codex-bridge main 启动
   ──→ ensureDefaultCodexConfigFiles(env)
         ├─ config.toml 缺失 ──→ 补齐 models.json (wx) + 创建默认 config.toml (wx)
-        └─ config.toml 已存在 ─→ 若 model_catalog_json 指向的文件缺失，补齐该目录文件 (wx)
+        ├─ config.toml 已存在但缺 model_catalog_json ──→ 只播种 models.json (wx)；键由 initialize 后补
+        └─ config.toml 已存在且已配置 ─→ 若 model_catalog_json 指向的文件缺失，补齐该目录文件 (wx)
   ──→ 引用目录 legacy hidden → 备份 → 原子迁移 hide（无变化则跳过）
-  ──→ createCodexProcess (spawn codex app-server)
+  ──→ createCodexProcess (spawn codex app-server) → rpc.initialize()
+  ──→ ensureDefaultCatalogKey({ rpc, env })
+        └─ 顶层仍缺 model_catalog_json → 经原生 config/batchWrite（camelCase 线格式 + 绝对路径）补键
+             → 新播种目录的 legacy hidden 迁移
   ──→ GUI CodexProvidersPanel 可直接读取 user layer 与 catalog.path，新增/编辑供应商与模型
 ```
+
+说明：补键必须发生在原生握手之后（`config/batchWrite` 是 app-server 方法，spawn 前
+没有写者），因此启动期顺序是「先建文件 → 拉起进程 → initialize → 原生补键」。用户
+TOML 有语法错误时 `config/read`/`config/batchWrite` 由原生拒绝，bridge 不猜测修复。
 
 ### 配置重建后的目录播种与缓存失效
 
@@ -140,15 +170,32 @@ codex-bridge main 启动
   「bridge 启动时文件不存在」触发，对「文件存在但缺 key」刻意不补（不修改用户配置）。
   结果是目录模型不可管理，且 `model/list` 回退链继续暴露旧缓存/内建 presets
   （见 [分组规格](codex-model-provider-grouping.md) 的回退抑制规则）。
-- 规则：bridge 观察到 `config/batchWrite` 或 `config/value/write` 成功后，若本次写入
-  使 `${codexHome}/config.toml` 从不存在变为存在（文件由 Codez 控制面创建），执行
-  默认目录播种：
-  1. `writeIfMissing`  `${codexHome}/models.json`，推荐条目绑定新配置解析出的
-     `model_provider` 与 `model`（解析失败回退默认值），不覆盖已有文件；
-  2. 经原生 `config/batchWrite`（`reload_user_config: true`）写入
-     `model_catalog_json = "models.json"`，复用原生编辑器作为 config.toml 唯一写者。
-  用户手编或外部工具创建的配置不走该路径（以「写入前文件是否存在」判定），
-  「绝不改写现有用户配置」的首启原则保持不变。
+- 规则：缺键不再视为不可恢复或「刻意不补」；bridge 必须自动补齐，消除
+  `model_catalog_json is not configured` 死胡同。补齐只在键缺失时发生，且不覆盖
+  已有键或用户手编的其他配置内容：
+  1. **启动期**：`config.toml` 已存在但顶层缺 `model_catalog_json` 时，bridge 先在
+     spawn 前按当前 `model_provider`/`model`（解析失败回退默认值）以 `wx` 播种
+     `${codexHome}/models.json`，再在 `rpc.initialize()` 之后经原生 `config/batchWrite`
+     补齐 `model_catalog_json`。补键使用原生线格式：`edits[].keyPath`、
+     `edits[].mergeStrategy: "replace"`、`reloadUserConfig: true`，且值必须是**绝对
+     路径**（原生 `AbsolutePathBuf` 拒绝相对路径；snake_case 会以 missing field
+     `keyPath` 被拒绝）。`config.toml` 存在语法错误时不猜测修复或覆写，交由原生
+     报错诊断。
+  2. **目录写入时**：`catalog/writeModel` / `catalog/deleteModel` 解析
+     `config/read` 得到 `model_catalog_json` 为空时，按同一默认文件名惰性补齐：先
+     `writeIfMissing` 播种目录，再经原生 `config/batchWrite`（同上 camelCase 线格式、
+     绝对路径、`reloadUserConfig: true`）写入 `model_catalog_json`，随后重新解析路径
+     并继续本次写入。原生 `config/batchWrite` 是 config.toml 的唯一写者，不得手写
+     TOML 覆盖用户内容。
+  3. **配置重建后**：bridge 观察到 `config/batchWrite` 或 `config/value/write` 成功后，
+     若本次写入使 `${codexHome}/config.toml` 从不存在变为存在（文件由 Codez 控制面
+     创建），执行默认目录播种：`writeIfMissing` `${codexHome}/models.json`（推荐
+     条目绑定新配置解析出的 `model_provider` 与 `model`，解析失败回退默认值，不覆盖
+     已有文件），再经原生 `config/batchWrite`（同上 camelCase 线格式、绝对路径、
+     `reloadUserConfig: true`）写入 `model_catalog_json`。
+  4. 用户手编或外部工具创建但缺 `model_catalog_json` 的配置，在 bridge 启动期或
+     下一次目录写入时按上述路径补齐；已有 `model_catalog_json` 时保持原值不重写。
+     「绝不改写现有用户配置」仅约束不改写用户已写内容，不阻止补缺失键。
 - 规则：bridge 观察到配置写入前后顶层 `model_catalog_json` 从有到无时，best-effort
   删除 `${codexHome}/models_cache.json`（codex models-manager 的磁盘缓存，对应原生
   `MODEL_CACHE_FILE`），防止旧目录经 `model/list` 回退链继续暴露；删除失败只输出
@@ -235,6 +282,8 @@ model_catalog_json 文件     ──bridge catalog/* 本地控制面写──→
   末尾。编辑改名时传非空 `originalSlug`：必须命中一个旧条目并在其原位置整条
   替换；新 slug 与其他条目冲突、旧条目不存在时拒绝写入且文件字节不变。条目
   必须是带非空 string `slug` 的对象。原子写（同目录 tmp 文件 + rename）。
+  解析 `config/read` 得到 `model_catalog_json` 为空时，桥内按上述缺键补齐流程
+  建立目录与配置键后继续写入，不再因未配置目录拒绝。
   `visibility` 可省略；提供时只接受 `list/hide/none`，历史 `hidden` 在协议边界
   归一为 `hide`。其他值（含 null/数字）拒绝且不落盘。列表开关、模型新增/编辑、
   高级 JSON 保存和直连控制面共用该校验。读目录同样归一历史值，因此任一目录写入
@@ -265,6 +314,14 @@ deleteCodexCatalogModel`，载体铁律与 `readCodexCatalog` 相同（workspace
     如 query_params/http_headers/chat_stream）；token 仅在输入新值时产生编辑。
 - 目录模型列表经 `readCodexCatalogModels` 读取；slug→provider 分组显示与
   composer 下拉同口径。
+- 模型新增/编辑表单（`CodexCatalogModelFormView`）提供 slug、provider、
+  display_name、description 与独立 `context_window` 数字输入；上下文窗口留空
+  默认 `300000`，保存时覆盖 `context_window` 与 `max_context_window`。高级 JSON
+  折叠区继续编辑其余能力字段，并原样保留完整 `base_instructions`/`model_messages`。
+  上下文字段用 `<input type="number">`（`inputMode="numeric"`，占位 `300000`），
+  非正/非整数被视为无效表单；`codexModelFormFrom` 从条目回填已有值（缺失留空）。
+  目录读取成功但 `path=null`（缺 `model_catalog_json`）时不再隐藏「添加模型」入口，
+  面板提示改为「保存模型即自动创建目录并补键」；保存后由 bridge 缺键补齐流程完成。
 
 ## 验收场景
 
@@ -274,9 +331,10 @@ deleteCodexCatalogModel`，载体铁律与 `readCodexCatalog` 相同（workspace
    （chat_stream 等）保留。
 3. 设为默认供应商 → `config.model_provider` 更新，现有线程不中断。
 4. 删除默认供应商被拒绝；删除仍被模型引用的供应商给出提示。
-5. 添加模型（复制同供应商模板，改 slug/display_name）→ catalog 文件原子更新；
-   面板提示重启运行时刷新下拉；重启后 composer 下拉新模型出现在对应
-   provider 组。
+5. 添加模型（使用共享参考模板，填写 slug/display_name/description/上下文窗口，
+   留空上下文窗口默认 300000）→ catalog 文件原子更新，条目保留完整模板能力字段
+   （含 `base_instructions`、`model_messages` 与 `tool_mode="standard"` 等）；
+   面板提示重启运行时刷新下拉；重启后 composer 下拉新模型出现在对应 provider 组。
 6. 模型高级 JSON 编辑：修改 context_window 后保存，文件 JSON 合法且其他
    条目不变；非法 JSON 不落盘并提示。
 7. 列表关闭或表单隐藏保存写 `visibility: "hide"`；再开启写 `"list"`。
@@ -304,6 +362,12 @@ deleteCodexCatalogModel`，载体铁律与 `readCodexCatalog` 相同（workspace
 13. 首次启动时 `$CODEX_HOME` 下无 `config.toml` 与模型目录文件：bridge 启动时自动创建
     默认 `config.toml` 与 `models.json`，Codex 原生进程正常解析启动，GUI「模型供应商」
     面板可正常读取默认供应商与模型并继续添加新供应商与模型；已有文件绝不被覆盖。
+    若 `config.toml` 已存在但缺 `model_catalog_json`，bridge 启动时自动补键并播种
+    `models.json`；若 `model_catalog_json` 指向文件缺失，则自动创建该文件；若用户
+    配置为语法错误的 TOML，则不猜测修复。`catalog/writeModel` 在缺键时同样惰性
+    补齐后继续写入，不再以 `model_catalog_json is not configured` 作为终点错误。
+    GUI 在 `path=null` 时仍提供「添加模型」入口并提示保存后自动补键，不呈现
+    「无法管理」死胡同文案；读取失败仍 fail-closed，不显示该提示。
 14. 添加或编辑 `gemini` 供应商：协议下拉提供 `gemini`，保存后 `wire_api` 原样写入
     `model_providers.<id>.wire_api`；重新读取时仍显示 `gemini`，不被归一化为 `chat`。
     其他协议及未知值回退行为保持不变。本场景只验证配置管理，不替代 runtime 的

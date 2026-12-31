@@ -67,14 +67,17 @@ export const enProviders = {
   modelProvider: "Provider",
   modelDisplayName: "Display name",
   modelDescription: "Description",
+  modelContextWindow: "Context window (tokens)",
+  modelContextWindowHelp: "Leave empty for the default 300000. Also sets max_context_window.",
   modelHidden: "Hidden from the model picker",
   modelVisible: "Show in the model picker",
   modelAdvancedJson: "Advanced JSON",
   modelAdvancedJsonHelp:
-    "The full catalog entry. Identity fields (slug, provider, display name, description, visibility) are overwritten by the fields above on save.",
-  modelInvalid: "Invalid model entry: check slug/provider and the JSON syntax.",
+    "The full catalog entry. Identity fields (slug, provider, display name, description, context window, visibility) are overwritten by the fields above on save.",
+  modelInvalid:
+    "Invalid model entry: check slug/provider, the context window number and the JSON syntax.",
   modelNoCatalog:
-    "model_catalog_json is not configured, so catalog models cannot be managed. Configure it in config.toml first.",
+    "model_catalog_json is not configured yet. Save a model and Codez will create models.json and write the key to config.toml automatically.",
   modelCatalogStale:
     "Catalog saved; new turns can use the changes now. Restart app-server to refresh the model picker.",
   modelRestartRuntime: "Restart app-server",
@@ -146,13 +149,16 @@ export const zhProviders: Record<keyof typeof enProviders, string> = {
   modelProvider: "所属供应商",
   modelDisplayName: "显示名称",
   modelDescription: "描述",
+  modelContextWindow: "上下文窗口（token）",
+  modelContextWindowHelp: "留空默认 300000；同时写入 max_context_window。",
   modelHidden: "在模型下拉中隐藏",
   modelVisible: "在模型下拉中显示",
   modelAdvancedJson: "高级 JSON",
   modelAdvancedJsonHelp:
-    "完整的目录条目。保存时身份字段（slug、provider、显示名称、描述、可见性）以上方表单为准。",
-  modelInvalid: "模型条目无效：请检查 slug/provider 与 JSON 语法。",
-  modelNoCatalog: "未配置 model_catalog_json，无法管理目录模型。请先在 config.toml 中配置。",
+    "完整的目录条目。保存时身份字段（slug、provider、显示名称、描述、上下文窗口、可见性）以上方表单为准。",
+  modelInvalid: "模型条目无效：请检查 slug/provider、上下文窗口数字与 JSON 语法。",
+  modelNoCatalog:
+    "尚未配置 model_catalog_json。保存模型后，Codez 会自动创建 models.json 并把该键写入 config.toml。",
   modelCatalogStale: "目录已保存，新对话立即可用。重启 app-server 以刷新模型下拉。",
   modelRestartRuntime: "重启 app-server",
   modelConfirmRestart: "确认重启",

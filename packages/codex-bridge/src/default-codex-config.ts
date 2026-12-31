@@ -3,6 +3,7 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parse as parseToml } from "smol-toml";
+import { createCodexDefaultCatalogModel } from "@codez/shared";
 
 /**
  * 首次启动默认 Codex 配置与模型目录文件初始化（spec: specs/codex-model-provider-management.md）。
@@ -21,79 +22,31 @@ export const DEFAULT_CODEX_PROVIDER_ID = "openai-custom";
 export const DEFAULT_CODEX_MODEL_SLUG = "gpt-5.4";
 export const DEFAULT_CODEX_CATALOG_FILENAME = "models.json";
 
-const DEFAULT_BASE_INSTRUCTIONS =
-  "You are Codex, an AI coding agent. Collaborate with the user to inspect, modify, and verify the workspace safely and accurately.";
 
 export function resolveCodexHomeDir(env: NodeJS.ProcessEnv = process.env): string {
   const override = env.CODEX_HOME?.trim();
   return override ? override : join(homedir(), ".codex");
 }
 
+/**
+ * 参考模板模型条目（specs/codex-model-provider-management.md）。
+ * 能力字段与完整 base_instructions/model_messages 来自共享资源，bridge 首启播种与
+ * GUI 新增模型共用同一份定义；这里只参数化身份字段与上下文窗口（默认 300000）。
+ */
 export function createRecommendedCatalogModelEntry(options?: {
   slug?: string;
   provider?: string;
   displayName?: string;
+  description?: string;
+  contextWindow?: number;
 }): Record<string, unknown> {
-  const slug = options?.slug?.trim() || DEFAULT_CODEX_MODEL_SLUG;
-  const provider = options?.provider?.trim() || DEFAULT_CODEX_PROVIDER_ID;
-  const displayName = options?.displayName?.trim() || slug;
-  return {
-    slug,
-    provider,
-    display_name: displayName,
-    description: "Recommended default coding model.",
-    prefer_websockets: false,
-    support_verbosity: true,
-    default_verbosity: "low",
-    apply_patch_tool_type: "freeform",
-    web_search_tool_type: "text_and_image",
-    input_modalities: ["text", "image"],
-    supports_image_detail_original: true,
-    truncation_policy: {
-      mode: "tokens",
-      limit: 10000,
-    },
-    supports_parallel_tool_calls: true,
-    tool_mode: null,
-    use_responses_lite: true,
-    include_skills_usage_instructions: true,
-    auto_review_model_override: null,
-    context_window: 272000,
-    max_context_window: 272000,
-    auto_compact_token_limit: null,
-    comp_hash: "3000",
-    default_reasoning_summary: "auto",
-    default_reasoning_level: "high",
-    supported_reasoning_levels: [
-      {
-        effort: "low",
-        description: "Fast responses with lighter reasoning",
-      },
-      {
-        effort: "medium",
-        description: "Balances speed and reasoning depth for everyday tasks",
-      },
-      {
-        effort: "high",
-        description: "Greater reasoning depth for complex problems",
-      },
-      {
-        effort: "xhigh",
-        description: "Extra high reasoning depth for complex problems",
-      },
-    ],
-    shell_type: "shell_command",
-    visibility: "list",
-    supported_in_api: true,
-    availability_nux: null,
-    upgrade: null,
-    priority: 1,
-    experimental_supported_tools: [],
-    supports_search_tool: true,
-    default_service_tier: null,
-    supports_reasoning_summaries: true,
-    base_instructions: DEFAULT_BASE_INSTRUCTIONS,
-  };
+  return createCodexDefaultCatalogModel({
+    slug: options?.slug?.trim() || DEFAULT_CODEX_MODEL_SLUG,
+    provider: options?.provider?.trim() || DEFAULT_CODEX_PROVIDER_ID,
+    displayName: options?.displayName?.trim(),
+    description: options?.description?.trim(),
+    contextWindow: options?.contextWindow,
+  });
 }
 
 export function createRecommendedCodexConfigToml(options?: {
@@ -286,13 +239,29 @@ export async function ensureDefaultCodexConfigFiles(
     typeof parsed["model_catalog_json"] === "string" && parsed["model_catalog_json"].trim()
       ? parsed["model_catalog_json"].trim()
       : null;
+  const provider =
+    typeof parsed["model_provider"] === "string" && parsed["model_provider"].trim()
+      ? parsed["model_provider"].trim()
+      : DEFAULT_CODEX_PROVIDER_ID;
+  const slug =
+    typeof parsed["model"] === "string" && parsed["model"].trim()
+      ? parsed["model"].trim()
+      : DEFAULT_CODEX_MODEL_SLUG;
   if (!rawCatalogPath) {
+    // 修复原因：缺 model_catalog_json 时过去直接返回 null，GUI 进入「未配置」死胡同。
+    // 这里按参考模板以 wx 播种目录文件；配置键由 ensureDefaultCatalogKey 经原生
+    // config/batchWrite 补齐（此处不手写 TOML，也不覆盖用户已有内容）。
+    const catalogPath = join(codexHome, DEFAULT_CODEX_CATALOG_FILENAME);
+    const createdCatalog = await writeIfMissing(
+      catalogPath,
+      createRecommendedCatalogContent({ slug, provider }),
+    );
     return {
       codexHome,
       configPath,
-      catalogPath: null,
+      catalogPath,
       createdConfig: false,
-      createdCatalog: false,
+      createdCatalog,
     };
   }
 
@@ -307,14 +276,6 @@ export async function ensureDefaultCodexConfigFiles(
     };
   }
 
-  const provider =
-    typeof parsed["model_provider"] === "string" && parsed["model_provider"].trim()
-      ? parsed["model_provider"].trim()
-      : DEFAULT_CODEX_PROVIDER_ID;
-  const slug =
-    typeof parsed["model"] === "string" && parsed["model"].trim()
-      ? parsed["model"].trim()
-      : DEFAULT_CODEX_MODEL_SLUG;
   const catalogContent = createRecommendedCatalogContent({ slug, provider });
   const createdCatalog = await writeIfMissing(catalogPath, catalogContent);
   return {

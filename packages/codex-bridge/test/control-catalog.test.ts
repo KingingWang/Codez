@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+
+// 修复原因：缺键补齐会按 CODEX_HOME 读/写 config.toml；单测进程若未显式隔离，
+// 缺键用例会把测试条目写进开发者真实 ~/.codex（曾污染 model_catalog_json 指向的目录）。
+// 每个测试文件独立进程，这里把默认 CODEX_HOME 固定到本轮临时目录，绝不触碰真实 home。
+const isolatedCodexHome = await mkdtemp(join(tmpdir(), "codez-catalog-test-home-"));
+process.env["CODEX_HOME"] = isolatedCodexHome;
+test.after(() => rm(isolatedCodexHome, { recursive: true, force: true }));
 import * as s from "@codez/shared";
 import type { CodexRpcPort } from "../src/contract.js";
 import { handleCatalogRequest } from "../src/control-catalog.js";
 import { supportsControlMethod } from "../src/control-plane.js";
+import { DEFAULT_CODEX_CATALOG_FILENAME } from "../src/default-codex-config.js";
 
 function rpcWithConfig(config: Record<string, unknown>): CodexRpcPort {
   return {
@@ -17,6 +25,32 @@ function rpcWithConfig(config: Record<string, unknown>): CodexRpcPort {
     async respond() {},
     async respondError() {},
   };
+}
+
+/**
+ * 缺键补齐会经 config/batchWrite 写入临时 CODEX_HOME 的 config.toml：测试替身必须
+ * 记录该写入、不落真实 home，且在写后让 config/read 能读到新键。
+ */
+function isolatedHomeContext(
+  root: string,
+  initialConfig: Record<string, unknown>,
+): { context: { rpc: CodexRpcPort; cwd: string; env: NodeJS.ProcessEnv }; writes: unknown[] } {
+  const config = { ...initialConfig };
+  const writes: unknown[] = [];
+  const env = { CODEX_HOME: join(root, ".codex") };
+  const rpc: CodexRpcPort = {
+    request<T = unknown>(method: string, params?: unknown): Promise<T> {
+      if (method === "config/batchWrite") {
+        writes.push(params);
+        return Promise.resolve({} as T);
+      }
+      assert.equal(method, "config/read", "catalog/read 只允许经 config/read 解析目录路径");
+      return Promise.resolve({ config, origins: {}, layers: null } as T);
+    },
+    async respond() {},
+    async respondError() {},
+  };
+  return { context: { rpc, cwd: join(root, "workspace"), env }, writes };
 }
 
 async function fixture(catalogContent?: string) {
@@ -291,20 +325,46 @@ test("catalog/writeModel creates a missing catalog file from an empty model list
   ]);
 });
 
-test("catalog/writeModel requires a configured catalog path and a valid entry", async () => {
+test("catalog/writeModel backfills a missing catalog key instead of dead-ending, and rejects invalid entries", async (t) => {
   const f = await fixture();
-  const noPath = { rpc: rpcWithConfig({ model_provider: "openai" }), cwd: f.cwd };
-  await assert.rejects(
-    handleCatalogRequest(
-      "catalog/writeModel",
-      {
-        workspace: { workspacePath: f.cwd, workspaceKey: f.cwd },
-        model: { slug: "x", provider: "ollama1" },
-      },
-      noPath,
-    ),
-    /model_catalog_json is not configured/,
+  t.after(() => rm(f.root, { recursive: true, force: true }));
+  // 已存在 config.toml 但缺 model_catalog_json 键：bridge 播种目录并经原生
+  // config/batchWrite 补键，本次目录写入继续成功而非以 not configured 终止。
+  await mkdir(join(f.root, ".codex"), { recursive: true });
+  const configToml = join(f.root, ".codex", "config.toml");
+  const originalConfig = 'model_provider = "ollama1"\nmodel = "kimi-k3"\n';
+  await writeFile(configToml, originalConfig, "utf8");
+  const { context: backfillContext, writes } = isolatedHomeContext(f.root, {
+    model_provider: "ollama1",
+    model: "kimi-k3",
+  });
+  const workspace = { workspace: { workspacePath: f.cwd, workspaceKey: f.cwd } };
+  await handleCatalogRequest(
+    "catalog/writeModel",
+    { ...workspace, model: { slug: "x", provider: "ollama1" } },
+    backfillContext,
   );
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0], {
+    edits: [
+      {
+        keyPath: "model_catalog_json",
+        value: join(f.root, ".codex", DEFAULT_CODEX_CATALOG_FILENAME),
+        mergeStrategy: "replace",
+      },
+    ],
+    reloadUserConfig: true,
+  });
+  // 补键走原生编辑器，不手写覆盖用户 config.toml。
+  assert.equal(await readFile(configToml, "utf8"), originalConfig);
+  const seeded = JSON.parse(
+    await readFile(join(f.root, ".codex", DEFAULT_CODEX_CATALOG_FILENAME), "utf8"),
+  ) as { models: Array<{ slug: string }> };
+  assert.deepEqual(
+    seeded.models.map((model) => model.slug),
+    ["kimi-k3", "x"],
+  );
+
   const context = {
     rpc: rpcWithConfig({ model_catalog_json: f.catalogPath }),
     cwd: f.cwd,
@@ -312,9 +372,10 @@ test("catalog/writeModel requires a configured catalog path and a valid entry", 
   await assert.rejects(
     handleCatalogRequest(
       "catalog/writeModel",
-      { workspace: { workspacePath: f.cwd, workspaceKey: f.cwd }, model: { provider: "ollama1" } },
+      { ...workspace, model: { provider: "ollama1" } },
       context,
     ),
+    /Invalid parameters for catalog\/writeModel/,
   );
 });
 

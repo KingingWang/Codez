@@ -82,6 +82,8 @@ export interface CodexProcess extends CodexRpcPort {
 export interface BridgeControlContext {
   rpc: CodexRpcPort;
   cwd: string;
+  /** 缺 `model_catalog_json` 时补齐默认目录键的环境；省略时用 bridge 进程环境。 */
+  env?: NodeJS.ProcessEnv;
   /** 当前原生连接的唯一 pending/timer owner；独立只读 control context 可不提供。 */
   interactionPreferences?: {
     updatePreferences(enabled: boolean): Promise<{

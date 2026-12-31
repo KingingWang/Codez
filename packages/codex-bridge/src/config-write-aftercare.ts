@@ -91,9 +91,19 @@ export function createConfigWriteAftercare(ports: ConfigWriteAftercarePorts) {
     const catalogPath = join(dirname(configPath), DEFAULT_CODEX_CATALOG_FILENAME);
     // 与首启播种同口径：不覆盖已有目录文件；先落盘目录再写引用键，避免悬空引用。
     await writeFileIfMissing(catalogPath, createRecommendedCatalogContent({ slug, provider }));
+    // 修复原因：原生 config/batchWrite 的线格式是 camelCase（keyPath/mergeStrategy/
+    // reloadUserConfig），且 model_catalog_json 必须为绝对路径；旧 snake_case/相对
+    // 文件名调用会被原生拒绝（AbsolutePathBuf deserialized without a base path），
+    // 导致重建配置后目录键永远补不上。
     await ports.requestNative("config/batchWrite", {
-      edits: [{ key_path: "model_catalog_json", value: DEFAULT_CODEX_CATALOG_FILENAME }],
-      reload_user_config: true,
+      edits: [
+        {
+          keyPath: "model_catalog_json",
+          value: catalogPath,
+          mergeStrategy: "replace",
+        },
+      ],
+      reloadUserConfig: true,
     });
   }
 

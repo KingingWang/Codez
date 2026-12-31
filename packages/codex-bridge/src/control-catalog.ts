@@ -3,6 +3,7 @@ import * as s from "@codez/shared";
 import type { BridgeControlContext } from "./contract.js";
 import { ControlError, checkWorkspace, input, requestCoalescedRead } from "./control-common.js";
 import { readCatalogFile, writeCatalogFileAtomic } from "./catalog-file.js";
+import { ensureDefaultCatalogKey } from "./catalog-defaults.js";
 
 // Codex 模型目录（model_catalog_json）读取。catalog/* 是 bridge 本地 fs 控制面
 // 方法族——codex app-server 的 model/list 不携带 per-model provider（v2 Model 无
@@ -20,7 +21,7 @@ function failure(method: string, reason: string): never {
  * 任意路径读写面），而是经 config/read 取 codex 解析后的 model_catalog_json
  * （含 profile/托管层合并）。返回 null = 未配置目录文件。
  */
-async function resolveCatalogPath(context: BridgeControlContext): Promise<string | null> {
+async function readConfiguredCatalogPath(context: BridgeControlContext): Promise<string | null> {
   const config = z
     .object({
       config: z.object({ model_catalog_json: z.string().nullish() }).passthrough(),
@@ -36,6 +37,37 @@ async function resolveCatalogPath(context: BridgeControlContext): Promise<string
     config.config.model_catalog_json.trim()
     ? config.config.model_catalog_json.trim()
     : null;
+}
+
+/**
+ * 解析宿主 catalog 文件路径；未配置且需要写入时，先按参考模板补齐默认目录与配置键，
+ * 再重新读取。读操作不触发补键，保持只读语义（specs/codex-model-provider-management.md）。
+ */
+async function resolveCatalogPath(
+  context: BridgeControlContext,
+  method: string,
+  options?: { backfill?: boolean },
+): Promise<string | null> {
+  const configured = await readConfiguredCatalogPath(context);
+  if (configured) return configured;
+  if (!options?.backfill) return null;
+  const backfill = await ensureDefaultCatalogKey({
+    rpc: context.rpc,
+    env: context.env ?? process.env,
+  });
+  if (backfill.configUnparseable) {
+    // 用户手编了语法错误的 TOML：不猜测、不手写配置，抛出明确错误交给原生诊断。
+    throw new ControlError(
+      -32000,
+      "model_catalog_json could not be backfilled because config.toml is not valid TOML",
+      { method, reason: "config_unparseable" },
+    );
+  }
+  if (backfill.backfilled || backfill.catalogPath) {
+    const refreshed = await readConfiguredCatalogPath(context);
+    if (refreshed) return refreshed;
+  }
+  return backfill.catalogPath;
 }
 
 function catalogMapping(
@@ -59,7 +91,7 @@ export async function readCatalogProviderMap(
   context: BridgeControlContext,
   method: string,
 ): Promise<s.CodezCatalogReadResult> {
-  const path = await resolveCatalogPath(context);
+  const path = await resolveCatalogPath(context, method);
   if (!path) return catalogMapping(null, []);
   return catalogMapping(path, (await readCatalogFile(method, path, false)).models);
 }
@@ -69,7 +101,7 @@ async function readCatalogModels(
   context: BridgeControlContext,
   method: string,
 ): Promise<s.CodezCatalogReadModelsResult> {
-  const path = await resolveCatalogPath(context);
+  const path = await resolveCatalogPath(context, method);
   if (!path) return s.codezCatalogReadModelsResultSchema.parse({ path: null, models: [] });
   return s.codezCatalogReadModelsResultSchema.parse({
     path,
@@ -102,7 +134,7 @@ async function writeCatalogModel(
   originalSlug?: string,
 ): Promise<s.CodezCatalogReadResult> {
   const normalizedModel = normalizeCatalogModelEntry(model);
-  const path = await resolveCatalogPath(context);
+  const path = await resolveCatalogPath(context, method, { backfill: true });
   if (!path) failure(method, "model_catalog_json is not configured");
   const existing = await readCatalogFile(method, path, true);
   const index = existing.models.findIndex((entry) =>
@@ -134,7 +166,7 @@ async function deleteCatalogModel(
   method: string,
   slug: string,
 ): Promise<s.CodezCatalogReadResult> {
-  const path = await resolveCatalogPath(context);
+  const path = await resolveCatalogPath(context, method, { backfill: true });
   if (!path) failure(method, "model_catalog_json is not configured");
   const existing = await readCatalogFile(method, path, true);
   const models = existing.models.filter((entry) => entry.slug !== slug);

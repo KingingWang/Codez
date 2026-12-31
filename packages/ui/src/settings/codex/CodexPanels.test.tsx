@@ -20,6 +20,7 @@ import { CodexSkillsPanel, CodexPluginsPanel } from "./CodexResourcesPanel.js";
 import { CodexHistoryPanel, HistoryRunRow } from "./CodexHistoryPanel.js";
 import { CodexMemoryPanel } from "./CodexMemoryPanel.js";
 import { CodexProvidersPanel } from "./CodexProvidersPanel.js";
+import { CodexCatalogModelFormView } from "./CodexProviderForms.js";
 import { CodexSettingsSection } from "./CodexSettingsSection.js";
 import { codexVisibleConfig } from "./CodexSettingsParts.js";
 import { formatCodexTemplate, useCodexMessages } from "./messages.js";
@@ -695,6 +696,32 @@ test("Codex thread history is read-only and fails closed without an active nativ
     codex: { readOnlyWorkflowHistory: "unsupported" },
   }).readOnlyWorkflowHistory;
   assert.equal(codexCapabilityGate(unsupported).disabled, true);
+});
+
+test("catalog model form exposes a context window number input defaulting to 300000", () => {
+  const markup = render(
+    <CodexCatalogModelFormView
+      form={{
+        slug: "my-model",
+        provider: "ollama1",
+        displayName: "",
+        description: "",
+        contextWindow: "",
+        hidden: false,
+        rawJson: "{}",
+      }}
+      creating
+      providers={[{ id: "ollama1", name: "Ollama One", wireApi: "chat", requiresOpenaiAuth: false, hasBearerToken: false, hasAuthCommand: false, isDefault: true, modelCount: 0 }]}
+      disabled={false}
+      error={null}
+      onChange={() => {}}
+      onSubmit={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  assert.match(markup, /Context window \(tokens\)/);
+  assert.match(markup, /type="number"/);
+  assert.match(markup, /placeholder="300000"/);
 });
 
 test("providers panel renders provider facts without ever exposing the bearer token", () => {

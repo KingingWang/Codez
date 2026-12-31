@@ -24,6 +24,7 @@ import { createCodexProviderKeyGate, parseBlockedCodexProviderIds } from "./prov
 import { ensureDefaultCodexConfigFiles } from "./default-codex-config.js";
 import { createConfigWriteAftercare, isConfigWriteMethod } from "./config-write-aftercare.js";
 import { migrateLegacyCatalogVisibility } from "./catalog-file.js";
+import { ensureDefaultCatalogKey } from "./catalog-defaults.js";
 
 // 此闭合方法表与 Host 侧 codexBridgeTitleDiagnostic.ts 同步；未知方法不输出原文。
 const observedFrameMethods = new Set([
@@ -145,6 +146,14 @@ async function main(): Promise<void> {
     void stop(false);
   });
   await rpc.initialize();
+  // 修复原因：config.toml 已存在但缺 model_catalog_json 时，首启播种只建目录不写键，
+  // GUI 进入「未配置」死胡同。原生进程启动后再经 config/batchWrite 补键（原生编辑器
+  // 唯一写者，不覆写用户已有内容），并把新建目录中的历史 hidden 归一。TOML 语法
+  // 错误时 ensureDefaultCatalogKey 返回 configUnparseable，不猜测修复，交原生诊断。
+  const backfilledCatalog = await ensureDefaultCatalogKey({ rpc, env: process.env });
+  if (backfilledCatalog.catalogPath && backfilledCatalog.backfilled) {
+    await migrateLegacyCatalogVisibility(backfilledCatalog.catalogPath);
+  }
   // 本机临时 Key 门禁：Host 在 spawn 时注入缺凭据的供应商 id；缺省为空集即全部放行。
   const providerKeyGate = createCodexProviderKeyGate({
     rpc,

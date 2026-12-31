@@ -314,12 +314,15 @@ export async function verifySingleCatalogModelAndRestart(page, settings, result,
     "true",
     "Native hide must remain hidden in the edit form",
   );
+  // 上下文窗口改为表单独立数字输入；高级 JSON 继续负责其余能力字段与 visibility。
+  await catalogModels
+    .getByRole("spinbutton", { name: "Context window (tokens)", exact: true })
+    .fill("128000");
   await catalogModels.getByText("Advanced JSON", { exact: true }).click();
   const advancedJson = catalogModels.getByRole("textbox", { name: "Advanced JSON", exact: true });
   await advancedJson.fill(
     JSON.stringify({
       ...JSON.parse(await advancedJson.inputValue()),
-      context_window: 128000,
       visibility: "none",
     }),
   );
@@ -335,6 +338,7 @@ export async function verifySingleCatalogModelAndRestart(page, settings, result,
       description: "second-model",
       visibility: "none",
       context_window: 128000,
+      max_context_window: 128000,
     },
     originalSlug: "second-model",
   });
@@ -451,6 +455,7 @@ export async function verifySingleCatalogModelAndRestart(page, settings, result,
   const created = await inspectRpcLog(page, result);
   assert.equal(created.catalogLastWrite.model.visibility, "hide");
   assert.equal(created.catalogLastWrite.model.context_window, 128000);
+  assert.equal(created.catalogLastWrite.model.max_context_window, 128000);
   assert.equal(created.catalogLastWrite.originalSlug, undefined);
   checks.push("New models copied from a hidden template keep capabilities and write native hide");
   await pendingHint.waitFor();

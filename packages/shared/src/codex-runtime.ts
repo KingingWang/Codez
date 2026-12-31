@@ -1,4 +1,5 @@
 import { z } from "zod";
+import codexDefaultModelTemplate from "./codex-default-model-template.json" with { type: "json" };
 
 export const codexTitleModelSchema = z
   .object({
@@ -11,6 +12,52 @@ export const DEFAULT_CODEX_TITLE_MODEL: CodexTitleModel = {
   providerId: "openai",
   modelId: "gpt-5.6-luna",
 };
+
+/**
+ * 参考目录模型模板（specs/codex-model-provider-management.md）。
+ * 共享层只保存资源与参数化构造逻辑；bridge 首启播种与 GUI 新增模型共用同一能力定义，
+ * 避免 UI 直连 bridge 实现或两边默认参数漂移。
+ */
+export const CODEX_DEFAULT_MODEL_CONTEXT_WINDOW = 300000;
+
+const CODEX_DEFAULT_MODEL_TEMPLATE = codexDefaultModelTemplate as Record<string, unknown>;
+
+function normalizeDefaultModelContextWindow(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? Math.floor(value)
+    : CODEX_DEFAULT_MODEL_CONTEXT_WINDOW;
+}
+
+export function createCodexDefaultCatalogModel(options?: {
+  slug?: string;
+  provider?: string;
+  displayName?: string;
+  description?: string;
+  contextWindow?: number;
+}): Record<string, unknown> {
+  const templateSlug =
+    typeof CODEX_DEFAULT_MODEL_TEMPLATE.slug === "string"
+      ? CODEX_DEFAULT_MODEL_TEMPLATE.slug
+      : "qwen4-max";
+  const templateProvider =
+    typeof CODEX_DEFAULT_MODEL_TEMPLATE.provider === "string"
+      ? CODEX_DEFAULT_MODEL_TEMPLATE.provider
+      : "ollama1";
+  const slug = options?.slug?.trim() || templateSlug;
+  const provider = options?.provider?.trim() || templateProvider;
+  const displayName = options?.displayName?.trim() || slug;
+  const description = options?.description?.trim() || displayName;
+  const contextWindow = normalizeDefaultModelContextWindow(options?.contextWindow);
+  return {
+    ...CODEX_DEFAULT_MODEL_TEMPLATE,
+    slug,
+    provider,
+    display_name: displayName,
+    description,
+    context_window: contextWindow,
+    max_context_window: contextWindow,
+  };
+}
 
 export function resolveCodexTitleModel(
   settings: {
@@ -264,12 +311,7 @@ export const codexHookSourceSchema = z.enum([
 ]);
 export type CodexHookSource = z.infer<typeof codexHookSourceSchema>;
 
-export const codexHookTrustStatusSchema = z.enum([
-  "managed",
-  "untrusted",
-  "trusted",
-  "modified",
-]);
+export const codexHookTrustStatusSchema = z.enum(["managed", "untrusted", "trusted", "modified"]);
 export type CodexHookTrustStatus = z.infer<typeof codexHookTrustStatusSchema>;
 
 export const codexHookMetadataSchema = z

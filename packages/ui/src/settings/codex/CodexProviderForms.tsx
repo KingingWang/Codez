@@ -37,9 +37,7 @@ function Field({
         {label}
       </label>
       {children}
-      {help ? (
-        <p className="text-ui-sm text-foreground-subtlest">{help}</p>
-      ) : null}
+      {help ? <p className="text-ui-sm text-foreground-subtlest">{help}</p> : null}
     </div>
   );
 }
@@ -81,8 +79,7 @@ export function CodexProviderFormView({
       : keySourceSupported
         ? null
         : text.providerKeySourceUnsupported;
-  const runtimeEnvSelected =
-    form.keySource === "runtime-env" && !keySourceLockedReason;
+  const runtimeEnvSelected = form.keySource === "runtime-env" && !keySourceLockedReason;
   return (
     <div className="space-y-3 rounded-lg border border-border bg-surface p-3">
       <Field
@@ -113,9 +110,7 @@ export function CodexProviderFormView({
           value={form.baseUrl}
           disabled={disabled}
           placeholder="https://api.example.com/v1"
-          onChange={(event) =>
-            onChange({ ...form, baseUrl: event.target.value })
-          }
+          onChange={(event) => onChange({ ...form, baseUrl: event.target.value })}
         />
       </Field>
       <Field id="codex-provider-wire-api" label={text.providerWireApi}>
@@ -129,10 +124,7 @@ export function CodexProviderFormView({
             })
           }
         >
-          <SelectTrigger
-            id="codex-provider-wire-api"
-            aria-label={text.providerWireApi}
-          >
+          <SelectTrigger id="codex-provider-wire-api" aria-label={text.providerWireApi}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -152,27 +144,19 @@ export function CodexProviderFormView({
             onValueChange={(value) =>
               onChange({
                 ...form,
-                keySource:
-                  value === "runtime-env" ? "runtime-env" : "config-file",
+                keySource: value === "runtime-env" ? "runtime-env" : "config-file",
                 // 切换来源时清空草稿，避免把待写明文误当作待保存的本机 Key。
                 bearerToken: "",
                 clearBearerToken: false,
               })
             }
           >
-            <SelectTrigger
-              id="codex-provider-key-source"
-              aria-label={text.providerKeySource}
-            >
+            <SelectTrigger id="codex-provider-key-source" aria-label={text.providerKeySource}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="config-file">
-                {text.providerKeySourceConfigFile}
-              </SelectItem>
-              <SelectItem value="runtime-env">
-                {text.providerKeySourceRuntimeEnv}
-              </SelectItem>
+              <SelectItem value="config-file">{text.providerKeySourceConfigFile}</SelectItem>
+              <SelectItem value="runtime-env">{text.providerKeySourceRuntimeEnv}</SelectItem>
             </SelectContent>
           </Select>
         </Field>
@@ -189,9 +173,7 @@ export function CodexProviderFormView({
         </p>
       ) : null}
       {keySourceLockedReason && form.keySource === "runtime-env" ? (
-        <p className="text-ui-sm text-foreground-subtlest">
-          {keySourceLockedReason}
-        </p>
+        <p className="text-ui-sm text-foreground-subtlest">{keySourceLockedReason}</p>
       ) : null}
       <Field
         id="codex-provider-token"
@@ -211,21 +193,15 @@ export function CodexProviderFormView({
           disabled={disabled || form.clearBearerToken}
           placeholder={text.providerTokenConfigured}
           autoComplete="off"
-          onChange={(event) =>
-            onChange({ ...form, bearerToken: event.target.value })
-          }
+          onChange={(event) => onChange({ ...form, bearerToken: event.target.value })}
         />
       </Field>
       {form.keySource === "runtime-env" && managedKeyConfigured === false ? (
-        <p className="text-ui-sm text-foreground-subtle">
-          {text.providerKeyNotInstalled}
-        </p>
+        <p className="text-ui-sm text-foreground-subtle">{text.providerKeyNotInstalled}</p>
       ) : null}
       {form.keySource === "config-file" ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-ui-sm text-foreground-subtle">
-            {text.providerTokenClear}
-          </p>
+          <p className="text-ui-sm text-foreground-subtle">{text.providerTokenClear}</p>
           <Switch
             aria-label={text.providerTokenClear}
             checked={form.clearBearerToken}
@@ -237,9 +213,7 @@ export function CodexProviderFormView({
         </div>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-ui-sm text-foreground-subtle">
-          {text.providerRequiresOpenaiAuth}
-        </p>
+        <p className="text-ui-sm text-foreground-subtle">{text.providerRequiresOpenaiAuth}</p>
         <Switch
           aria-label={text.providerRequiresOpenaiAuth}
           checked={form.requiresOpenaiAuth}
@@ -254,19 +228,12 @@ export function CodexProviderFormView({
           }
         />
       </div>
-      {error ? (
-        <p className="text-ui-sm text-red-600 dark:text-red-400">{error}</p>
-      ) : null}
+      {error ? <p className="text-ui-sm text-red-600 dark:text-red-400">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={disabled} onClick={onSubmit}>
           {text.providerSave}
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={disabled}
-          onClick={onCancel}
-        >
+        <Button size="sm" variant="ghost" disabled={disabled} onClick={onCancel}>
           {text.providerCancel}
         </Button>
       </div>
@@ -315,10 +282,7 @@ export function CodexCatalogModelFormView({
           disabled={disabled}
           onValueChange={(value) => onChange({ ...form, provider: value })}
         >
-          <SelectTrigger
-            id="codex-model-provider"
-            aria-label={text.modelProvider}
-          >
+          <SelectTrigger id="codex-model-provider" aria-label={text.modelProvider}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -335,12 +299,8 @@ export function CodexCatalogModelFormView({
           id="codex-model-display-name"
           value={form.displayName}
           disabled={disabled}
-          placeholder={
-            form.description.trim() || form.slug.trim() || "my-model-v1"
-          }
-          onChange={(event) =>
-            onChange({ ...form, displayName: event.target.value })
-          }
+          placeholder={form.description.trim() || form.slug.trim() || "my-model-v1"}
+          onChange={(event) => onChange({ ...form, displayName: event.target.value })}
         />
       </Field>
       <Field id="codex-model-description" label={text.modelDescription}>
@@ -348,12 +308,25 @@ export function CodexCatalogModelFormView({
           id="codex-model-description"
           value={form.description}
           disabled={disabled}
-          placeholder={
-            form.displayName.trim() || form.slug.trim() || "my-model-v1"
-          }
-          onChange={(event) =>
-            onChange({ ...form, description: event.target.value })
-          }
+          placeholder={form.displayName.trim() || form.slug.trim() || "my-model-v1"}
+          onChange={(event) => onChange({ ...form, description: event.target.value })}
+        />
+      </Field>
+      <Field
+        id="codex-model-context-window"
+        label={text.modelContextWindow}
+        help={text.modelContextWindowHelp}
+      >
+        <Input
+          id="codex-model-context-window"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          step={1}
+          value={form.contextWindow}
+          disabled={disabled}
+          placeholder="300000"
+          onChange={(event) => onChange({ ...form, contextWindow: event.target.value })}
         />
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -375,27 +348,16 @@ export function CodexCatalogModelFormView({
           value={form.rawJson}
           disabled={disabled}
           spellCheck={false}
-          onChange={(event) =>
-            onChange({ ...form, rawJson: event.target.value })
-          }
+          onChange={(event) => onChange({ ...form, rawJson: event.target.value })}
         />
-        <p className="text-ui-sm text-foreground-subtlest">
-          {text.modelAdvancedJsonHelp}
-        </p>
+        <p className="text-ui-sm text-foreground-subtlest">{text.modelAdvancedJsonHelp}</p>
       </details>
-      {error ? (
-        <p className="text-ui-sm text-red-600 dark:text-red-400">{error}</p>
-      ) : null}
+      {error ? <p className="text-ui-sm text-red-600 dark:text-red-400">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={disabled} onClick={onSubmit}>
           {text.modelSave}
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={disabled}
-          onClick={onCancel}
-        >
+        <Button size="sm" variant="ghost" disabled={disabled} onClick={onCancel}>
           {text.providerCancel}
         </Button>
       </div>

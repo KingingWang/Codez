@@ -59,12 +59,21 @@ test("config created by the write seeds catalog bound to the new provider and mo
   assert.equal(catalog.models.length, 1);
   assert.equal(catalog.models[0]?.provider, "tokenswitch");
   assert.equal(catalog.models[0]?.slug, "GPT-6.2-Sol");
+  // 修复原因：原生 config/batchWrite 线格式是 camelCase（keyPath/mergeStrategy/
+  // reloadUserConfig），且 model_catalog_json 必须为绝对路径；旧 snake_case/相对
+  // 文件名会被原生以 missing field `keyPath` 或 AbsolutePathBuf 拒绝。
   assert.deepEqual(harness.calls, [
     {
       method: "config/batchWrite",
       params: {
-        edits: [{ key_path: "model_catalog_json", value: "models.json" }],
-        reload_user_config: true,
+        edits: [
+          {
+            keyPath: "model_catalog_json",
+            value: join(home, "models.json"),
+            mergeStrategy: "replace",
+          },
+        ],
+        reloadUserConfig: true,
       },
     },
   ]);

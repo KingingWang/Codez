@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -102,6 +102,36 @@ test("ensureDefaultCodexConfigFiles preserves existing config.toml and backfills
   assert.equal(catalog.models.length, 1);
   assert.equal(catalog.models[0]?.slug, "my-model");
   assert.equal(catalog.models[0]?.provider, "my-provider");
+});
+
+test("ensureDefaultCodexConfigFiles seeds a catalog for an existing config without model_catalog_json but never writes the key itself", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "codez-missing-catalog-key-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const codexHome = join(root, ".codex");
+  await mkdir(codexHome, { recursive: true });
+  const configPath = join(codexHome, "config.toml");
+  const original = [
+    'model_provider = "ollama1"',
+    'model = "kimi-k3"',
+    "[model_providers.ollama1]",
+    'name = "Ollama One"',
+    'base_url = "http://127.0.0.1:39080/v1"',
+    'wire_api = "chat"',
+    "",
+  ].join("\n");
+  await writeFile(configPath, original, "utf8");
+
+  const result = await ensureDefaultCodexConfigFiles({ CODEX_HOME: codexHome });
+  // bridge 在 spawn 前只播种目录（wx）；配置键由 initialize 后的 ensureDefaultCatalogKey 经原生 config/batchWrite 补齐。
+  assert.equal(result.catalogPath, join(codexHome, DEFAULT_CODEX_CATALOG_FILENAME));
+  assert.equal(result.createdCatalog, true);
+  assert.equal(await readFile(configPath, "utf8"), original);
+  const catalog = JSON.parse(await readFile(result.catalogPath!, "utf8")) as {
+    models: Array<{ slug: string; provider: string; context_window: number }>;
+  };
+  assert.equal(catalog.models[0]?.slug, "kimi-k3");
+  assert.equal(catalog.models[0]?.provider, "ollama1");
+  assert.equal(catalog.models[0]?.context_window, 300000);
 });
 
 test(

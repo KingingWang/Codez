@@ -377,7 +377,10 @@ export function CodexProvidersPanel({
               count={shownModelGroups.reduce((total, group) => total + group.entries.length, 0)}
               title={text.providerModels}
               actions={
-                catalog?.path ? (
+                // 修复原因：缺 model_catalog_json 时过去隐藏「添加模型」按钮，用户进入
+                // 无法修复的死胡同；现在保存首条模型时 bridge 会自动补齐目录键，按钮
+                // 在目录成功读取后即开放（读取失败仍 fail-closed）。
+                catalogReady ? (
                   <Button
                     variant="outline"
                     size="sm"
