@@ -275,6 +275,138 @@
         "created_by": "aoci-init",
         "order": 119,
         "enabled": true
+      },
+      {
+        "rule_id": "cli-runtime-codex-migration",
+        "action": "observe",
+        "pattern": "apps/codez-cli/**",
+        "pattern_kind": "glob",
+        "reason": "Desktop default runtime migrated to the codex bridge; the legacy codez-cli tree remains in-repo as a legacy fallback but is no longer a focus of repository cognition (user decision 2026-12-31)",
+        "source": "user",
+        "created_by": "human",
+        "order": 200,
+        "enabled": true
+      },
+      {
+        "rule_id": "agent-skills-observe",
+        "action": "observe",
+        "pattern": ".agents/skills/**",
+        "pattern_kind": "glob",
+        "reason": "Agent working skills are read on demand via the skills system, not product system cognition (user decision 2026-12-31)",
+        "source": "user",
+        "created_by": "human",
+        "order": 210,
+        "enabled": true
+      },
+      {
+        "rule_id": "desktop-test-observe",
+        "action": "observe",
+        "pattern": "packages/desktop/test/**",
+        "pattern_kind": "glob",
+        "reason": "Desktop E2E/security test fixture cognition observed not indexed; tests remain and run via their own entrypoints (user decision 2026-12-31)",
+        "source": "user",
+        "created_by": "human",
+        "order": 210,
+        "enabled": true
+      },
+      {
+        "rule_id": "docs-sediment-observe",
+        "action": "observe",
+        "pattern": "docs/**",
+        "pattern_kind": "glob",
+        "reason": "Historical sediment and reference notes (working-memory, superpowers, issues, knip, archive, plans, v4-refactor, electron upgrade notes, feature notes) are observed not indexed; files remain readable on demand (user decision 2026-12-31)",
+        "source": "user",
+        "created_by": "human",
+        "order": 210,
+        "enabled": true
+      },
+      {
+        "rule_id": "scripts-test-observe",
+        "action": "observe",
+        "pattern": "scripts/test/**",
+        "pattern_kind": "glob",
+        "reason": "Engineering test script cognition observed not indexed (user decision 2026-12-31)",
+        "source": "user",
+        "created_by": "human",
+        "order": 210,
+        "enabled": true
+      },
+      {
+        "rule_id": "ui-test-observe",
+        "action": "observe",
+        "pattern": "packages/ui/test/**",
+        "pattern_kind": "glob",
+        "reason": "UI browser test fixture cognition observed not indexed (user decision 2026-12-31)",
+        "source": "user",
+        "created_by": "human",
+        "order": 210,
+        "enabled": true
+      },
+      {
+        "rule_id": "docs-keep-testing",
+        "action": "index",
+        "pattern": "docs/testing/**",
+        "pattern_kind": "glob",
+        "reason": "Authoritative testing specs referenced by AGENTS.md stay indexed",
+        "source": "user",
+        "created_by": "human",
+        "order": 220,
+        "enabled": true
+      },
+      {
+        "rule_id": "docs-keep-architecture",
+        "action": "index",
+        "pattern": "docs/architecture/**",
+        "pattern_kind": "glob",
+        "reason": "Current architecture docs stay indexed",
+        "source": "user",
+        "created_by": "human",
+        "order": 221,
+        "enabled": true
+      },
+      {
+        "rule_id": "docs-keep-specs",
+        "action": "index",
+        "pattern": "docs/specs/**",
+        "pattern_kind": "glob",
+        "reason": "Authoritative specs stay indexed",
+        "source": "user",
+        "created_by": "human",
+        "order": 222,
+        "enabled": true
+      },
+      {
+        "rule_id": "docs-keep-web-remote",
+        "action": "index",
+        "pattern": "docs/web-remote-control/**",
+        "pattern_kind": "glob",
+        "reason": "Current web remote control design docs stay indexed",
+        "source": "user",
+        "created_by": "human",
+        "order": 223,
+        "enabled": true
+      },
+      {
+        "rule_id": "docs-keep-adr",
+        "action": "index",
+        "pattern": "docs/adr/**",
+        "pattern_kind": "glob",
+        "reason": "Architecture decision records are high-value system cognition",
+        "source": "user",
+        "created_by": "human",
+        "order": 224,
+        "enabled": true
+      },
+      {
+        "rule_id": "docs-keep-security",
+        "action": "index",
+        "pattern": "docs/security/**",
+        "pattern_kind": "glob",
+        "reason": "Security docs are high-value system cognition",
+        "source": "user",
+        "created_by": "human",
+        "order": 225,
+        "enabled": true
       }
     ]
   },
